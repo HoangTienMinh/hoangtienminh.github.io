@@ -16,11 +16,7 @@
       overflow-x: hidden;
       font-family: 'Be Vietnam Pro', Arial, sans-serif;
       color: #f4f7fb;
-      background:
-        linear-gradient(125deg, transparent 20%, rgba(56, 189, 248, 0.06) 45%, rgba(139, 92, 246, 0.07) 55%, transparent 80%),
-        radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.12), transparent 38%),
-        radial-gradient(circle at 82% 18%, rgba(168, 85, 247, 0.12), transparent 42%),
-        radial-gradient(ellipse at bottom, #131d2b 0%, #06080d 100%);
+      background: radial-gradient(ellipse at bottom, #0f1726 0%, #05070c 100%);
       position: relative;
       display: flex;
       flex-direction: column;
@@ -144,45 +140,25 @@
       100% { transform: rotate(360deg); }
     }
 
-    .avatar {
+    .avatar-inner {
       position: relative;
       z-index: 1;
       width: 100%;
       height: 100%;
       border-radius: 50%;
+      overflow: hidden;
       background: #050505;
       border: 3px solid rgba(255, 255, 255, 0.92);
-      object-fit: cover;
-      display: block;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
     }
 
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: #e2e8f0;
-      background: rgba(15, 23, 42, 0.68);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #38ef7d;
-      box-shadow: 0 0 8px #38ef7d;
-      animation: pulseDot 2s infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
+    .avatar {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 65% 8%;
+      transform: scale(1.15);
+      display: block;
     }
 
     .hero-heading {
@@ -459,12 +435,7 @@
     @media (max-width: 600px) {
       body {
         padding: 54px 16px 60px;
-        background:
-          linear-gradient(155deg, transparent 10%, rgba(56, 189, 248, 0.14) 38%, rgba(139, 92, 246, 0.16) 62%, transparent 90%),
-          radial-gradient(circle at 15% 18%, rgba(56, 189, 248, 0.24), transparent 46%),
-          radial-gradient(circle at 85% 24%, rgba(168, 85, 247, 0.24), transparent 48%),
-          radial-gradient(circle at 50% 62%, rgba(129, 140, 248, 0.14), transparent 55%),
-          radial-gradient(ellipse at bottom, #162236 0%, #06080d 100%);
+        background: radial-gradient(ellipse at bottom, #121c2e 0%, #05070c 100%);
       }
 
       .top-controls {
@@ -496,11 +467,6 @@
         width: 196px;
         height: 196px;
         margin-bottom: 20px;
-      }
-
-      .status-pill {
-        font-size: 0.78rem;
-        padding: 5px 12px;
       }
 
       .hero-heading {
@@ -551,8 +517,11 @@
   <main class="container">
     <header class="hero">
       <div class="avatar-container">
-        <img class="avatar" src="https://cdn.upanhlaylink.com/i/h7cPGmXJ.png" alt="Hoàng Tiến Minh">
+        <div class="avatar-inner">
+          <img class="avatar" src="hacker.png" alt="Hoàng Tiến Minh">
+        </div>
       </div>
+
       <div class="hero-heading">
         <div class="heading-line">
           <span class="galaxy-emoji" aria-hidden="true">🌌</span>
@@ -684,6 +653,7 @@
   <footer>© 2026 HoangTienMinh. All rights reserved.</footer>
 
   <script>
+    // --- CARD HOVER GLOW & COPY ---
     document.querySelectorAll(".card").forEach((card, idx) => {
       card.style.animationDelay = `${0.08 + idx * 0.04}s`;
       card.addEventListener("mousemove", (e) => {
@@ -713,7 +683,7 @@
       });
     });
 
-    // Điều khiển nhạc nền & phát ngẫu nhiên 5 bài hát
+    // --- ĐIỀU KHIỂN NHẠC NỀN & TỰ ĐỘNG CHUYỂN BÀI KHI HẾT ---
     const bgMusic = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
     const switchMusicBtn = document.getElementById("switch-music-btn");
@@ -729,6 +699,7 @@
       "ChiaTayTrongMưaGTA6.mp3",
     ];
     let currentTrack = "";
+    let autoSwitching = false;
 
     function syncPlayState() {
       if (!bgMusic.paused) {
@@ -747,8 +718,10 @@
     }
 
     function playTrack(fileName) {
+      autoSwitching = false;
       currentTrack = fileName;
       bgMusic.src = fileName;
+      bgMusic.load();
       bgMusic.play().then(() => {
         syncPlayState();
         showToast(`Đang phát: ${fileName}`);
@@ -756,6 +729,13 @@
         syncPlayState();
         showToast(`Không thể phát tệp ${fileName}!`);
       });
+    }
+
+    function triggerAutoNextTrack() {
+      if (autoSwitching) return;
+      autoSwitching = true;
+      const nextTrack = pickRandomTrack();
+      playTrack(nextTrack);
     }
 
     musicBtn.addEventListener("click", () => {
@@ -775,41 +755,44 @@
         syncPlayState();
       }
     });
+
     switchMusicBtn.addEventListener("click", () => {
       const nextTrack = pickRandomTrack();
       playTrack(nextTrack);
     });
 
     bgMusic.addEventListener("ended", () => {
-      if (currentTrack) {
-        playTrack(pickRandomTrack());
-      } else {
-        bgMusic.currentTime = 0;
-        bgMusic.play().catch(() => {});
+      triggerAutoNextTrack();
+    });
+
+    bgMusic.addEventListener("timeupdate", () => {
+      if (!bgMusic.paused && bgMusic.duration > 0 && bgMusic.duration - bgMusic.currentTime <= 0.12) {
+        triggerAutoNextTrack();
       }
     });
 
+    // --- CỰC QUANG XANH TÍM DỊU CHẬM + SAO TRẮNG ĐỔI MÀU THEO NỀN KHI NỐI ---
     const canvas = document.getElementById("sky-canvas");
     const ctx = canvas.getContext("2d");
 
     let width, height, stars = [], shootingStars = [];
     let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
-
-    const STAR_COLORS = [
-      "255, 255, 255",
-      "210, 232, 255",
-      "255, 244, 224"
-    ];
+    let pointerX = -9999, pointerY = -9999;
+    let shootingTimer = null;
+    let lastFrameTime = performance.now();
+    let auroraTime = 0;
+    let rafId = null;
 
     function resize() {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
       const starCount = Math.min(420, Math.floor((width * height) / 3400));
 
-      stars = Array.from({ length: starCount }, () => {
+      stars = Array.from({ length: starCount }, (_, id) => {
         const twinkles = Math.random() < 0.38;
         const depth = Math.random() * 0.8 + 0.2;
         return {
+          id,
           x: Math.random() * width,
           y: Math.random() * height,
           r: (Math.random() * 1.1 + 0.35) * (0.6 + depth * 0.6),
@@ -819,21 +802,31 @@
           delta: twinkles
             ? (Math.random() * 0.0035 + 0.0015) * (Math.random() < 0.5 ? 1 : -1)
             : (Math.random() * 0.0006 + 0.0002) * (Math.random() < 0.5 ? 1 : -1),
-          color: STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)],
           depth
         };
       });
     }
 
+    function clearShootingSchedule() {
+      if (shootingTimer !== null) {
+        clearTimeout(shootingTimer);
+        shootingTimer = null;
+      }
+    }
+
     function scheduleShootingStar() {
+      clearShootingSchedule();
+      if (document.hidden) return;
       const delay = Math.random() * 3500 + 2500;
-      setTimeout(() => {
+      shootingTimer = setTimeout(() => {
+        if (document.hidden) return;
         spawnShootingStar();
         scheduleShootingStar();
       }, delay);
     }
 
     function spawnShootingStar() {
+      if (document.hidden) return;
       const angle = (Math.random() * 14 + 32) * (Math.PI / 180);
       const speed = Math.random() * 5 + 11;
       shootingStars.push({
@@ -844,7 +837,7 @@
         len: Math.random() * 90 + 80,
         speed,
         life: 1,
-        decay: Math.random() * 0.008 + 0.022
+        decayPerSec: Math.random() * 0.5 + 1.35
       });
     }
 
@@ -853,50 +846,223 @@
       setTimeout(spawnShootingStar, 220);
     });
 
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        clearShootingSchedule();
+        shootingStars = [];
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else {
+        lastFrameTime = performance.now();
+        scheduleShootingStar();
+        if (rafId === null) {
+          rafId = requestAnimationFrame(draw);
+        }
+      }
+    });
+
     window.addEventListener("mousemove", (e) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
       targetX = (e.clientX - width / 2) * 0.018;
       targetY = (e.clientY - height / 2) * 0.018;
     });
 
-    function draw() {
+    window.addEventListener("mouseleave", () => {
+      pointerX = -9999;
+      pointerY = -9999;
+    });
+
+    // Tính trạng thái cực quang hiện tại (0 = xanh sky/cyan, 1 = tím violet) và vẽ nền dịu mắt, chậm rãi
+    function getAuroraState(isMobile) {
+      const diag = Math.hypot(width, height);
+      const boost = isMobile ? 1.15 : 1;
+
+      const cyanX = width * (0.5 + 0.34 * Math.cos(auroraTime * 0.19));
+      const cyanY = height * (0.5 + 0.32 * Math.sin(auroraTime * 0.15));
+      const cyanRadius = diag * (isMobile ? 0.56 : 0.48);
+      const cyanMix = 0.5 + 0.5 * Math.sin(auroraTime * 0.24);
+      const cyanAlpha = (0.065 + 0.08 * cyanMix) * boost;
+
+      const cyanGrad = ctx.createRadialGradient(cyanX, cyanY, 0, cyanX, cyanY, cyanRadius);
+      cyanGrad.addColorStop(0, `rgba(56, 189, 248, ${cyanAlpha.toFixed(3)})`);
+      cyanGrad.addColorStop(0.5, `rgba(45, 212, 191, ${(cyanAlpha * 0.45).toFixed(3)})`);
+      cyanGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+
+      ctx.fillStyle = cyanGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      const violetX = width * (0.5 - 0.34 * Math.cos(auroraTime * 0.17 + 0.9));
+      const violetY = height * (0.5 - 0.32 * Math.sin(auroraTime * 0.21 + 0.6));
+      const violetRadius = diag * (isMobile ? 0.58 : 0.5);
+      const violetMix = 1 - cyanMix;
+      const violetAlpha = (0.065 + 0.085 * violetMix) * boost;
+
+      const violetGrad = ctx.createRadialGradient(violetX, violetY, 0, violetX, violetY, violetRadius);
+      violetGrad.addColorStop(0, `rgba(168, 85, 247, ${violetAlpha.toFixed(3)})`);
+      violetGrad.addColorStop(0.5, `rgba(129, 140, 248, ${(violetAlpha * 0.45).toFixed(3)})`);
+      violetGrad.addColorStop(1, "rgba(168, 85, 247, 0)");
+
+      ctx.fillStyle = violetGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // violetRatio: 0 -> thiên hẳn xanh (56, 189, 248), 1 -> thiên hẳn tím (168, 85, 247)
+      const totalWeight = cyanMix + violetMix || 1;
+      const violetRatio = violetMix / totalWeight;
+      return { violetRatio };
+    }
+
+    // Trả về RGB [r, g, b] khớp với màu cực quang hiện tại theo thời gian thực
+    function getRealtimeAuroraRgb(violetRatio, localVioletBias = 0) {
+      const t = Math.min(1, Math.max(0, violetRatio * 0.75 + localVioletBias * 0.25));
+      // Xanh sky: rgb(56, 189, 248) -> Tím violet: rgb(168, 85, 247)
+      const r = Math.round(56 + (168 - 56) * t);
+      const g = Math.round(189 + (85 - 189) * t);
+      const b = Math.round(248 + (247 - 248) * t);
+      return { r, g, b };
+    }
+
+    function draw(now = performance.now()) {
+      const rawDt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+      const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+      const frameScale = dt * 60;
+      auroraTime += dt;
+
       ctx.clearRect(0, 0, width, height);
 
-      mouseX += (targetX - mouseX) * 0.04;
-      mouseY += (targetY - mouseY) * 0.04;
-
       const isMobile = width <= 600;
+      const { violetRatio } = getAuroraState(isMobile);
 
-      for (const s of stars) {
-        s.alpha += s.delta;
+      const lerpFactor = 1 - Math.pow(1 - 0.04, frameScale);
+      mouseX += (targetX - mouseX) * lerpFactor;
+      mouseY += (targetY - mouseY) * lerpFactor;
+
+      const nearMouseStars = [];
+      const mouseRadius = isMobile ? 120 : 175;
+      const linkDist = isMobile ? 95 : 135;
+      const starLinkStrength = new Map();
+
+      const starPositions = stars.map((s) => {
+        s.alpha += s.delta * frameScale;
         if (s.alpha <= s.minAlpha || s.alpha >= s.maxAlpha) {
+          s.alpha = Math.min(s.maxAlpha, Math.max(s.minAlpha, s.alpha));
           s.delta *= -1;
         }
 
         const drawX = (s.x - mouseX * s.depth + width) % width;
         const drawY = (s.y - mouseY * s.depth + height) % height;
+        const distToMouse = Math.hypot(drawX - pointerX, drawY - pointerY);
+        const proximity = distToMouse < mouseRadius ? 1 - distToMouse / mouseRadius : 0;
 
-        ctx.beginPath();
-        ctx.arc(drawX, drawY, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${s.color}, ${s.alpha.toFixed(3)})`;
-        ctx.fill();
+        if (proximity > 0) {
+          nearMouseStars.push({
+            id: s.id,
+            x: drawX,
+            y: drawY,
+            proximity
+          });
+        }
 
-        // Quầng sáng xanh - tím nhẹ cho một số ngôi sao trên màn hình điện thoại
-        if (isMobile && s.r > 0.85) {
-          const glowColor = s.color === "210, 232, 255"
-            ? `rgba(56, 189, 248, ${(s.alpha * 0.22).toFixed(3)})`
-            : `rgba(168, 85, 247, ${(s.alpha * 0.18).toFixed(3)})`;
+        return { s, drawX, drawY, proximity };
+      });
+
+      const candidateLinks = [];
+      if (nearMouseStars.length > 1) {
+        for (let i = 0; i < nearMouseStars.length; i++) {
+          for (let j = i + 1; j < nearMouseStars.length; j++) {
+            const a = nearMouseStars[i];
+            const b = nearMouseStars[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+
+            if (dist < linkDist) {
+              const distFade = Math.pow(1 - dist / linkDist, 1.5);
+              const cursorFade = Math.pow(Math.min(a.proximity, b.proximity), 0.85);
+              const strength = distFade * cursorFade;
+              const opacity = strength * 0.58;
+
+              if (opacity <= 0.008) continue;
+
+              candidateLinks.push({ a, b, distFade, opacity, strength });
+              starLinkStrength.set(a.id, Math.max(starLinkStrength.get(a.id) || 0, strength));
+              starLinkStrength.set(b.id, Math.max(starLinkStrength.get(b.id) || 0, strength));
+            }
+          }
+        }
+      }
+
+      // Vẽ các ngôi sao: mặc định màu trắng; chỉ đổi sang màu cực quang khi đang nối
+      for (const item of starPositions) {
+        const { s, drawX, drawY } = item;
+        const linkStrength = starLinkStrength.get(s.id) || 0;
+
+        if (linkStrength > 0.01) {
+          const localBias = (drawX / Math.max(1, width)) * 0.35 + (drawY / Math.max(1, height)) * 0.15;
+          const { r, g, b } = getRealtimeAuroraRgb(violetRatio, localBias);
+          const blend = Math.min(1, linkStrength * 1.4);
+          const sr = Math.round(255 + (r - 255) * blend);
+          const sg = Math.round(255 + (g - 255) * blend);
+          const sb = Math.round(255 + (b - 255) * blend);
+          const starAlpha = Math.min(1, s.alpha + blend * 0.3);
+          const starRadius = s.r + blend * 0.85;
+
           ctx.beginPath();
-          ctx.arc(drawX, drawY, s.r * 3.4, 0, Math.PI * 2);
+          ctx.arc(drawX, drawY, starRadius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${sr}, ${sg}, ${sb}, ${starAlpha.toFixed(3)})`;
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(drawX, drawY, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        if (isMobile && s.r > 0.85) {
+          const glowColor = s.id % 2 === 0
+            ? `rgba(56, 189, 248, ${(s.alpha * 0.14).toFixed(3)})`
+            : `rgba(168, 85, 247, ${(s.alpha * 0.14).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(drawX, drawY, s.r * 3.2, 0, Math.PI * 2);
           ctx.fillStyle = glowColor;
           ctx.fill();
         }
       }
 
+      // Vẽ đường nối đồng bộ màu cực quang thời gian thực, mờ dần khi ra xa
+      if (candidateLinks.length > 0) {
+        ctx.save();
+        ctx.lineCap = "round";
+
+        for (const link of candidateLinks) {
+          const { a, b, distFade, opacity } = link;
+          const midX = (a.x + b.x) * 0.5;
+          const midY = (a.y + b.y) * 0.5;
+          const localBias = (midX / Math.max(1, width)) * 0.35 + (midY / Math.max(1, height)) * 0.15;
+          const { r, g, b: bl } = getRealtimeAuroraRgb(violetRatio, localBias);
+
+          const lineGrad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+          lineGrad.addColorStop(0, `rgba(${r}, ${g}, ${bl}, ${(opacity * 0.72).toFixed(3)})`);
+          lineGrad.addColorStop(0.5, `rgba(${r}, ${g}, ${bl}, ${opacity.toFixed(3)})`);
+          lineGrad.addColorStop(1, `rgba(${r}, ${g}, ${bl}, ${(opacity * 0.72).toFixed(3)})`);
+
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = lineGrad;
+          ctx.lineWidth = 0.65 + distFade * 0.65;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
       for (let i = shootingStars.length - 1; i >= 0; i--) {
         const st = shootingStars[i];
-        st.x += st.vx;
-        st.y += st.vy;
-        st.life -= st.decay;
+        st.x += st.vx * frameScale;
+        st.y += st.vy * frameScale;
+        st.life -= st.decayPerSec * dt;
 
         if (st.life <= 0 || st.x < -200 || st.y > height + 200) {
           shootingStars.splice(i, 1);
@@ -925,14 +1091,18 @@
         ctx.fill();
       }
 
-      requestAnimationFrame(draw);
+      if (!document.hidden) {
+        rafId = requestAnimationFrame(draw);
+      } else {
+        rafId = null;
+      }
     }
 
     window.addEventListener("resize", resize);
     resize();
     setTimeout(spawnShootingStar, 1200);
     scheduleShootingStar();
-    draw();
+    rafId = requestAnimationFrame(draw);
   </script>
 </body>
 </html>
