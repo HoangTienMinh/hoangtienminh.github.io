@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="HoangTienMinh | Website Cá Nhân">
   <meta property="og:description" content="Khám phá thông tin cá nhân, dự án và các liên kết của Hoàng Tiến Minh.">
-  <link rel="icon" type="image/png" sizes="32x32" href="https://media.dolenglish.vn/PUBLIC/MEDIA/5MiT7vLYayJ9E9Vc5JcAP.png">
+  <link rel="icon" type="image/png" href="https://media.dolenglish.vn/PUBLIC/MEDIA/5MiT7vLYayJ9E9Vc5JcAP.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -201,7 +201,6 @@
       background-clip: text;
       color: transparent;
       animation: spectralShift 15s linear infinite;
-      filter: drop-shadow(0 0 14px rgba(0, 255, 255, 0.15));
     }
 
     .spectral-highlight {
@@ -211,7 +210,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: spectralShift 14s linear infinite;
+      animation: spectralShift 8s linear infinite paused;
     }
 
     @keyframes spectralShift {
@@ -240,7 +239,6 @@
       background-clip: text;
       color: transparent;
       animation: subtitleWave 10s ease-in-out infinite;
-      filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.2));
     }
 
     @keyframes subtitleWave {
@@ -341,6 +339,22 @@
       color: #94a3b8;
       line-height: 1.35;
       word-break: break-word;
+    }
+
+    .icon-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      display: inline-block;
+      vertical-align: -4px;
+      color: #7dd3fc;
+      fill: currentColor;
     }
 
     .badge {
@@ -530,12 +544,44 @@
         word-break: break-all;
       }
     }
+
+    /* ===== Cải tiến ===== */
+    .card:hover .spectral-highlight,
+    .card:focus-within .spectral-highlight { animation-play-state: running; }
+    .card:active { transform: scale(0.985); }
+
+    /* Cả thẻ Phone/Email đều bấm được */
+    .card-main.card-link { position: static; z-index: auto; }
+    .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+
+    .section-title { display: flex; align-items: center; gap: 14px; }
+    .section-title::after {
+      content: ""; flex: 1; height: 1px;
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.4), transparent);
+    }
+
+    @media (max-width: 600px) {
+      body { padding-top: 92px; }
+      .card, .ctrl-btn {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgba(15, 23, 42, 0.8);
+      }
+      .toast { left: 16px; right: 16px; bottom: 48px; text-align: center; }
+    }
   </style>
 </head>
 <body>
   <canvas id="sky-canvas"></canvas>
 
-  <audio id="bg-music" src="ĐếnKhiNào.mp3" preload="auto"></audio>
+  <!-- Bộ biểu tượng SVG nội tuyến cho Email, Facebook, TikTok giống Code 2 -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.4l9 6.1 9-6.1V7H3Zm18 10V9.8l-8.44 5.72a1 1 0 0 1-1.12 0L3 9.8V17h18Z"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4Z"/></symbol>
+    <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M19.6 8.2a7.3 7.3 0 0 1-4.4-1.5v7.1a5.8 5.8 0 1 1-5-5.7v3a2.8 2.8 0 1 0 2 2.7V2.5h3a4.4 4.4 0 0 0 4.4 4.4v1.3Z"/></symbol>
+  </svg>
+
+  <audio id="bg-music" src="ĐếnKhiNào.mp3" preload="none"></audio>
 
   <div class="top-controls">
     <button type="button" class="ctrl-btn" id="wish-btn">🌠 Gọi sao băng</button>
@@ -548,23 +594,21 @@
     <header class="hero">
       <div class="avatar-container">
         <div class="avatar-inner">
-          <img class="avatar" src="hacker.png" alt="Hoàng Tiến Minh">
+          <img class="avatar" src="hacker.png" alt="Hoàng Tiến Minh" width="248" height="248" decoding="async">
         </div>
       </div>
 
-      <div class="hero-heading">
-        <div class="heading-line">
-          <h1 class="spectral-title">Chào Mừng Đến Với Website Của</h1>
-        </div>
-        <h1 class="spectral-title">Hoàng Tiến Minh</h1>
-      </div>
+      <h1 class="hero-heading">
+        <span class="heading-line"><span class="spectral-title">Chào Mừng Đến Với Website Của</span></span>
+        <span class="spectral-title">Hoàng Tiến Minh</span>
+      </h1>
       <p class="subtitle">Website Cá Nhân Của Tôi - Nơi Để Chúng Ta Chia Sẻ Và Kết Nối Với Nhau :)</p>
     </header>
 
     <h2 class="section-title">Liên Hệ & Mạng Xã Hội</h2>
     <div class="grid">
       <div class="card">
-        <a class="card-main card-link" href="tel:0915517511" aria-label="Gọi điện đến 0915517511">
+        <a class="card-main card-link" href="tel:+84915517511" aria-label="Gọi điện đến 0915517511">
           <div class="card-top">
             <span class="card-label">📱 Phone</span>
           </div>
@@ -579,7 +623,7 @@
       <div class="card">
         <a class="card-main card-link" href="mailto:hoangtienminh2982011@gmail.com" aria-label="Gửi email đến Hoàng Tiến Minh">
           <div class="card-top">
-            <span class="card-label">📧 Email</span>
+            <span class="card-label icon-label"><svg class="brand-icon" aria-hidden="true"><use href="#i-mail"/></svg>Email</span>
           </div>
           <span class="card-value spectral-highlight">hoangtienminh2982011@gmail.com</span>
         </a>
@@ -592,7 +636,7 @@
       <a class="card" href="https://www.facebook.com/HoangTienMinh2982011" target="_blank" rel="noopener noreferrer">
         <div class="card-main">
           <div class="card-top">
-            <span class="card-label">🌐 Facebook</span>
+            <span class="card-label icon-label"><svg class="brand-icon" aria-hidden="true"><use href="#i-facebook"/></svg>Facebook</span>
           </div>
           <span class="card-value spectral-highlight">Hoàng Tiến Minh</span>
         </div>
@@ -602,13 +646,14 @@
       <a class="card" href="https://tiktok.com/@no_name_2982011" target="_blank" rel="noopener noreferrer">
         <div class="card-main">
           <div class="card-top">
-            <span class="card-label">🔗 TikTok</span>
+            <span class="card-label icon-label"><svg class="brand-icon" aria-hidden="true"><use href="#i-tiktok"/></svg>TikTok</span>
           </div>
           <span class="card-value spectral-highlight">công chúa nhỏ 🥺🎀🧸</span>
         </div>
         <span class="arrow">→</span>
       </a>
-          <a class="card" href="https://hoangtienminh.io.vn/chess/" target="_blank" rel="noopener noreferrer">
+
+      <a class="card" href="https://hoangtienminh.io.vn/chess/" target="_blank" rel="noopener noreferrer">
         <div class="card-main">
           <div class="card-top">
             <span class="card-label">♟️ Chơi Cờ Vua</span>
@@ -668,10 +713,10 @@
       <a class="card" href="https://app.mediafire.com/folder/2g9uzwyvw73sw" target="_blank" rel="noopener noreferrer">
         <div class="card-main">
           <div class="card-top">
-            <span class="card-label">🧪 Dự Án Thử Nghiệm Của Tôi</span>
+            <span class="card-label">📁 Virus Do Tôi Tự Lập Trình 😈</span>
             <span class="badge warn">Lab</span>
           </div>
-          <span class="card-value spectral-highlight">Virus Lab · Chỉ thử nghiệm an toàn</span>
+          <span class="card-value spectral-highlight">Virus.exe Download ⚠️</span>
         </div>
         <span class="arrow">→</span>
       </a>
@@ -762,6 +807,9 @@
       "ChiaTayTrongMưaGTA6.mp3",
     ];
     const TARGET_VOLUME = 1;
+    // iOS không cho đổi volume bằng JS → bỏ fade để khỏi bị trễ vô ích
+    const VOLUME_SUPPORTED = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
+    const prettyName = (f) => f.replace(/\.mp3$/i, "").replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ");
     let currentTrack = "";
     let autoSwitching = false;
     let fadeRafId = null;
@@ -778,7 +826,7 @@
       cancelVolumeFade();
       const startVol = Math.max(0, Math.min(1, bgMusic.volume));
       const diff = targetVol - startVol;
-      if (durationMs <= 0 || Math.abs(diff) < 0.005) {
+      if (!VOLUME_SUPPORTED || durationMs <= 0 || Math.abs(diff) < 0.005) {
         bgMusic.volume = targetVol;
         if (onComplete) onComplete();
         return;
@@ -822,6 +870,7 @@
 
     function startTrackImmediately(fileName, { fadeIn = true, announce = true } = {}) {
       currentTrack = fileName;
+      bgMusic.dataset.started = "1";
       bgMusic.src = fileName;
       bgMusic.load();
       bgMusic.volume = fadeIn ? 0.02 : TARGET_VOLUME;
@@ -835,14 +884,14 @@
         } else {
           bgMusic.volume = TARGET_VOLUME;
         }
-        if (announce) showToast(`Đang phát: ${fileName}`);
+        if (announce) showToast(`Đang phát: ${prettyName(fileName)}`);
       }).catch((error) => {
         autoSwitching = false;
         isSwitchingTrack = false;
         console.warn("Không phát được bài nhạc:", fileName, error);
         bgMusic.volume = TARGET_VOLUME;
         syncPlayState();
-        if (announce) showToast(`Không thể phát tệp ${fileName}!`);
+        if (announce) showToast(`Không thể phát tệp ${prettyName(fileName)}!`);
       });
     }
 
@@ -853,7 +902,7 @@
       if (!bgMusic.paused && bgMusic.currentTime > 0 && bgMusic.volume > 0.02) {
         isSwitchingTrack = true;
         syncPlayState();
-        if (announce) showToast(`Đang đổi bài: ${nextFile}...`);
+        if (announce) showToast(`Đang đổi bài: ${prettyName(nextFile)}...`);
         fadeVolumeTo(0, 1600, () => {
           bgMusic.pause();
           startTrackImmediately(nextFile, { fadeIn: true, announce: true });
@@ -917,7 +966,7 @@
     bgMusic.addEventListener("pause", syncPlayState);
 
     bgMusic.addEventListener("timeupdate", () => {
-      if (!bgMusic.paused && !isSwitchingTrack && bgMusic.duration > 0 && bgMusic.duration - bgMusic.currentTime <= 0.12) {
+      if (!bgMusic.paused && !isSwitchingTrack && bgMusic.duration > 0 && bgMusic.duration - bgMusic.currentTime <= (VOLUME_SUPPORTED ? 1.7 : 0.12)) {
         triggerAutoNextTrack();
       }
     });
@@ -934,7 +983,7 @@
     let auroraTime = 0;
     let rafId = null;
 
-    function resize() {
+    function resize(rebuild = true) {
       width = Math.max(1, window.innerWidth);
       height = Math.max(1, window.innerHeight);
       pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -945,7 +994,7 @@
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       const starCount = Math.min(420, Math.floor((width * height) / 3400));
 
-      stars = Array.from({ length: starCount }, (_, id) => {
+      if (rebuild || !stars.length) stars = Array.from({ length: starCount }, (_, id) => {
         const twinkles = Math.random() < 0.38;
         const depth = Math.random() * 0.8 + 0.2;
         return {
@@ -1032,7 +1081,7 @@
       targetY = (event.clientY - height / 2) * 0.018;
     }, { passive: true });
 
-    window.addEventListener("pointerleave", () => {
+    document.documentElement.addEventListener("pointerleave", () => {
       pointerX = -9999;
       pointerY = -9999;
     }, { passive: true });
@@ -1283,8 +1332,11 @@
       }
     }
 
+    let lastW = window.innerWidth;
     window.addEventListener("resize", () => {
-      resize();
+      const rebuild = window.innerWidth !== lastW || Math.abs(window.innerHeight - height) > 160;
+      lastW = window.innerWidth;
+      resize(rebuild);
       if (prefersReducedMotion && !document.hidden) draw();
     }, { passive: true });
     resize();
