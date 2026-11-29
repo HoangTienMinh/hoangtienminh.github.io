@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HoangTienMinh | Trang Web Cá Nhân Của Hoàng Tiến Minh</title>
+  <meta name="description" content="Website cá nhân của Hoàng Tiến Minh — nơi chia sẻ thông tin, dự án và các liên kết của tôi.">
+  <meta name="theme-color" content="#05070c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HoangTienMinh | Website Cá Nhân">
+  <meta property="og:description" content="Khám phá thông tin cá nhân, dự án và các liên kết của Hoàng Tiến Minh.">
   <link rel="icon" type="image/png" sizes="32x32" href="https://media.dolenglish.vn/PUBLIC/MEDIA/5MiT7vLYayJ9E9Vc5JcAP.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -300,6 +305,20 @@
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
     }
 
+    .card:focus-visible,
+    .ctrl-btn:focus-visible,
+    .copy-btn:focus-visible,
+    .card-link:focus-visible {
+      outline: 2px solid #7dd3fc;
+      outline-offset: 4px;
+    }
+
+    .card-link {
+      min-width: 0;
+      color: inherit;
+      text-decoration: none;
+    }
+
     .card-main {
       position: relative;
       z-index: 1;
@@ -431,6 +450,17 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+      .avatar-container:hover,
+      .card:hover { transform: none; }
+    }
+
     /* --- TỐI ƯU RIÊNG CHO MÀN HÌNH ĐIỆN THOẠI --- */
     @media (max-width: 600px) {
       body {
@@ -533,31 +563,31 @@
 
     <h2 class="section-title">Liên Hệ & Mạng Xã Hội</h2>
     <div class="grid">
-      <a class="card" href="tel:0915517511">
-        <div class="card-main">
+      <div class="card">
+        <a class="card-main card-link" href="tel:0915517511" aria-label="Gọi điện đến 0915517511">
           <div class="card-top">
             <span class="card-label">📱 Phone</span>
           </div>
           <span class="card-value spectral-highlight">0915517511</span>
-        </div>
+        </a>
         <div class="card-actions">
-          <button type="button" class="copy-btn" data-copy="0915517511">Copy</button>
-          <span class="arrow">→</span>
+          <button type="button" class="copy-btn" data-copy="0915517511" aria-label="Sao chép số điện thoại">Copy</button>
+          <span class="arrow" aria-hidden="true">→</span>
         </div>
-      </a>
+      </div>
 
-      <a class="card" href="mailto:hoangtienminh2982011@gmail.com">
-        <div class="card-main">
+      <div class="card">
+        <a class="card-main card-link" href="mailto:hoangtienminh2982011@gmail.com" aria-label="Gửi email đến Hoàng Tiến Minh">
           <div class="card-top">
             <span class="card-label">📧 Email</span>
           </div>
           <span class="card-value spectral-highlight">hoangtienminh2982011@gmail.com</span>
-        </div>
+        </a>
         <div class="card-actions">
-          <button type="button" class="copy-btn" data-copy="hoangtienminh2982011@gmail.com">Copy</button>
-          <span class="arrow">→</span>
+          <button type="button" class="copy-btn" data-copy="hoangtienminh2982011@gmail.com" aria-label="Sao chép địa chỉ email">Copy</button>
+          <span class="arrow" aria-hidden="true">→</span>
         </div>
-      </a>
+      </div>
 
       <a class="card" href="https://www.facebook.com/HoangTienMinh2982011" target="_blank" rel="noopener noreferrer">
         <div class="card-main">
@@ -638,31 +668,42 @@
       <a class="card" href="https://app.mediafire.com/folder/2g9uzwyvw73sw" target="_blank" rel="noopener noreferrer">
         <div class="card-main">
           <div class="card-top">
-            <span class="card-label">📁 Virus Do Tôi Tự Lập Trình 😈</span>
+            <span class="card-label">🧪 Dự Án Thử Nghiệm Của Tôi</span>
             <span class="badge warn">Lab</span>
           </div>
-          <span class="card-value spectral-highlight">Virus.exe Download ⚠️</span>
+          <span class="card-value spectral-highlight">Virus Lab · Chỉ thử nghiệm an toàn</span>
         </div>
         <span class="arrow">→</span>
       </a>
     </div>
   </main>
 
-  <div id="toast" class="toast">Đã sao chép!</div>
+  <div id="toast" class="toast" role="status" aria-live="polite">Đã sao chép!</div>
   <footer>© 2026 HoangTienMinh. All rights reserved.</footer>
 
   <script>
     // --- CARD HOVER GLOW & COPY ---
     document.querySelectorAll(".card").forEach((card, idx) => {
       card.style.animationDelay = `${0.08 + idx * 0.04}s`;
-      card.addEventListener("mousemove", (e) => {
+      card.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch") return;
         const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
-      });
+        card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+      }, { passive: true });
     });
 
     const toast = document.getElementById("toast");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const avatar = document.querySelector(".avatar");
+    if (avatar) {
+      avatar.addEventListener("error", () => {
+        avatar.style.display = "none";
+        avatar.parentElement.style.background =
+          "radial-gradient(circle at 35% 30%, #334155, #0f172a 65%, #020617)";
+        avatar.parentElement.setAttribute("aria-label", "Ảnh đại diện hiện không khả dụng");
+      }, { once: true });
+    }
     let toastTimer;
     function showToast(msg) {
       toast.textContent = msg;
@@ -671,14 +712,37 @@
       toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
     }
 
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      helper.style.pointerEvents = "none";
+      document.body.appendChild(helper);
+      helper.select();
+      const copied = document.execCommand("copy");
+      helper.remove();
+      if (!copied) throw new Error("Clipboard copy was rejected");
+    }
+
     document.querySelectorAll(".copy-btn").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const text = btn.dataset.copy;
-        navigator.clipboard.writeText(text).then(() => {
-          showToast(`Đã sao chép: ${text}`);
-        });
+      btn.addEventListener("click", async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const value = btn.dataset.copy || "";
+        try {
+          await copyText(value);
+          showToast("Đã sao chép thành công!");
+        } catch (error) {
+          console.error("Không thể sao chép:", error);
+          showToast("Không thể sao chép. Hãy chọn và sao chép thủ công.");
+        }
       });
     });
 
@@ -757,13 +821,13 @@
     }
 
     function startTrackImmediately(fileName, { fadeIn = true, announce = true } = {}) {
-      autoSwitching = false;
       currentTrack = fileName;
       bgMusic.src = fileName;
       bgMusic.load();
       bgMusic.volume = fadeIn ? 0.02 : TARGET_VOLUME;
 
       bgMusic.play().then(() => {
+        autoSwitching = false;
         isSwitchingTrack = false;
         syncPlayState();
         if (fadeIn) {
@@ -772,8 +836,10 @@
           bgMusic.volume = TARGET_VOLUME;
         }
         if (announce) showToast(`Đang phát: ${fileName}`);
-      }).catch(() => {
+      }).catch((error) => {
+        autoSwitching = false;
         isSwitchingTrack = false;
+        console.warn("Không phát được bài nhạc:", fileName, error);
         bgMusic.volume = TARGET_VOLUME;
         syncPlayState();
         if (announce) showToast(`Không thể phát tệp ${fileName}!`);
@@ -798,10 +864,11 @@
     }
 
     function triggerAutoNextTrack() {
-      if (autoSwitching || isSwitchingTrack) return;
+      if (autoSwitching || isSwitchingTrack || randomPlaylist.length === 0) return;
       autoSwitching = true;
       const nextTrack = pickRandomTrack();
-      startTrackImmediately(nextTrack, { fadeIn: true, announce: true });
+      // Dùng chung luồng chuyển bài để tránh ended/timeupdate kích hoạt hai lần.
+      switchTrackWithFade(nextTrack, { announce: true });
     }
 
     musicBtn.addEventListener("click", () => {
@@ -839,6 +906,16 @@
       triggerAutoNextTrack();
     });
 
+    bgMusic.addEventListener("error", () => {
+      autoSwitching = false;
+      isSwitchingTrack = false;
+      syncPlayState();
+      showToast("Không tìm thấy tệp nhạc hoặc định dạng không được hỗ trợ.");
+    });
+
+    bgMusic.addEventListener("play", syncPlayState);
+    bgMusic.addEventListener("pause", syncPlayState);
+
     bgMusic.addEventListener("timeupdate", () => {
       if (!bgMusic.paused && !isSwitchingTrack && bgMusic.duration > 0 && bgMusic.duration - bgMusic.currentTime <= 0.12) {
         triggerAutoNextTrack();
@@ -849,7 +926,7 @@
     const canvas = document.getElementById("sky-canvas");
     const ctx = canvas.getContext("2d");
 
-    let width, height, stars = [], shootingStars = [];
+    let width, height, pixelRatio = 1, stars = [], shootingStars = [];
     let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
     let pointerX = -9999, pointerY = -9999;
     let shootingTimer = null;
@@ -858,8 +935,14 @@
     let rafId = null;
 
     function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      width = Math.max(1, window.innerWidth);
+      height = Math.max(1, window.innerHeight);
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       const starCount = Math.min(420, Math.floor((width * height) / 3400));
 
       stars = Array.from({ length: starCount }, (_, id) => {
@@ -890,7 +973,7 @@
 
     function scheduleShootingStar() {
       clearShootingSchedule();
-      if (document.hidden) return;
+      if (document.hidden || prefersReducedMotion) return;
       const delay = Math.random() * 3500 + 2500;
       shootingTimer = setTimeout(() => {
         if (document.hidden) return;
@@ -900,7 +983,7 @@
     }
 
     function spawnShootingStar() {
-      if (document.hidden) return;
+      if (document.hidden || prefersReducedMotion) return;
       const angle = (Math.random() * 14 + 32) * (Math.PI / 180);
       const speed = Math.random() * 5 + 11;
       shootingStars.push({
@@ -916,6 +999,10 @@
     }
 
     document.getElementById("wish-btn").addEventListener("click", () => {
+      if (prefersReducedMotion) {
+        showToast("Chế độ giảm chuyển động đang bật.");
+        return;
+      }
       spawnShootingStar();
       setTimeout(spawnShootingStar, 220);
     });
@@ -937,17 +1024,18 @@
       }
     });
 
-    window.addEventListener("mousemove", (e) => {
-      pointerX = e.clientX;
-      pointerY = e.clientY;
-      targetX = (e.clientX - width / 2) * 0.018;
-      targetY = (e.clientY - height / 2) * 0.018;
-    });
+    window.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch") return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      targetX = (event.clientX - width / 2) * 0.018;
+      targetY = (event.clientY - height / 2) * 0.018;
+    }, { passive: true });
 
-    window.addEventListener("mouseleave", () => {
+    window.addEventListener("pointerleave", () => {
       pointerX = -9999;
       pointerY = -9999;
-    });
+    }, { passive: true });
 
     function computeAuroraBlobs(isMobile) {
       const diag = Math.hypot(width, height);
@@ -1188,14 +1276,17 @@
         ctx.fill();
       }
 
-      if (!document.hidden) {
+      if (!document.hidden && !prefersReducedMotion) {
         rafId = requestAnimationFrame(draw);
       } else {
         rafId = null;
       }
     }
 
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", () => {
+      resize();
+      if (prefersReducedMotion && !document.hidden) draw();
+    }, { passive: true });
     resize();
     setTimeout(spawnShootingStar, 1200);
     scheduleShootingStar();
