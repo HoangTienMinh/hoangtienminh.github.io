@@ -524,6 +524,7 @@
 
       <div class="hero-heading">
         <div class="heading-line">
+          <span class="galaxy-emoji" aria-hidden="true">🌌</span>
           <h1 class="spectral-title">Chào Mừng Đến Với Website Của</h1>
         </div>
         <h1 class="spectral-title">Hoàng Tiến Minh</h1>
@@ -682,7 +683,7 @@
       });
     });
 
-    // --- ĐIỀU KHIỂN NHẠC NỀN & TỰ ĐỘNG CHUYỂN BÀI KHI HẾT ---
+    // --- ĐIỀU KHIỂN NHẠC NỀN VỚI HIỆU ỨNG MỜ DẦN (FADE OUT / FADE IN) KHI ĐỔI BÀI ---
     const bgMusic = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
     const switchMusicBtn = document.getElementById("switch-music-btn");
@@ -697,11 +698,51 @@
       "NgàyMìnhChiaTay.mp3",
       "ChiaTayTrongMưaGTA6.mp3",
     ];
+    const TARGET_VOLUME = 1;
     let currentTrack = "";
     let autoSwitching = false;
+    let fadeRafId = null;
+    let isSwitchingTrack = false;
+
+    function cancelVolumeFade() {
+      if (fadeRafId !== null) {
+        cancelAnimationFrame(fadeRafId);
+        fadeRafId = null;
+      }
+    }
+
+    function fadeVolumeTo(targetVol, durationMs = 1100, onComplete) {
+      cancelVolumeFade();
+      const startVol = Math.max(0, Math.min(1, bgMusic.volume));
+      const diff = targetVol - startVol;
+      if (durationMs <= 0 || Math.abs(diff) < 0.005) {
+        bgMusic.volume = targetVol;
+        if (onComplete) onComplete();
+        return;
+      }
+
+      const startTime = performance.now();
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const eased = progress < 0.5
+          ? 2 * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+        bgMusic.volume = Math.max(0, Math.min(1, startVol + diff * eased));
+        if (progress < 1) {
+          fadeRafId = requestAnimationFrame(step);
+        } else {
+          fadeRafId = null;
+          bgMusic.volume = targetVol;
+          if (onComplete) onComplete();
+        }
+      }
+      fadeRafId = requestAnimationFrame(step);
+    }
 
     function syncPlayState() {
-      if (!bgMusic.paused) {
+      if (!bgMusic.paused || isSwitchingTrack) {
         musicBtn.textContent = "⏸️ Tắt nhạc";
         musicBtn.classList.add("playing");
       } else {
@@ -716,48 +757,83 @@
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    function playTrack(fileName) {
+    function startTrackImmediately(fileName, { fadeIn = true, announce = true } = {}) {
       autoSwitching = false;
       currentTrack = fileName;
       bgMusic.src = fileName;
       bgMusic.load();
+      bgMusic.volume = fadeIn ? 0.02 : TARGET_VOLUME;
+
       bgMusic.play().then(() => {
+        isSwitchingTrack = false;
         syncPlayState();
-        showToast(`Đang phát: ${fileName}`);
+        if (fadeIn) {
+          fadeVolumeTo(TARGET_VOLUME, 1200);
+        } else {
+          bgMusic.volume = TARGET_VOLUME;
+        }
+        if (announce) showToast(`Đang phát: ${fileName}`);
       }).catch(() => {
+        isSwitchingTrack = false;
+        bgMusic.volume = TARGET_VOLUME;
         syncPlayState();
-        showToast(`Không thể phát tệp ${fileName}!`);
+        if (announce) showToast(`Không thể phát tệp ${fileName}!`);
       });
     }
 
+    function switchTrackWithFade(fileName, { announce = true } = {}) {
+      if (isSwitchingTrack) return;
+      const nextFile = fileName || pickRandomTrack();
+
+      if (!bgMusic.paused && bgMusic.currentTime > 0 && bgMusic.volume > 0.02) {
+        isSwitchingTrack = true;
+        syncPlayState();
+        if (announce) showToast(`Đang nhỏ dần để đổi sang: ${nextFile}...`);
+        fadeVolumeTo(0, 1600, () => {
+          bgMusic.pause();
+          startTrackImmediately(nextFile, { fadeIn: true, announce: true });
+        });
+      } else {
+        startTrackImmediately(nextFile, { fadeIn: true, announce });
+      }
+    }
+
     function triggerAutoNextTrack() {
-      if (autoSwitching) return;
+      if (autoSwitching || isSwitchingTrack) return;
       autoSwitching = true;
       const nextTrack = pickRandomTrack();
-      playTrack(nextTrack);
+      startTrackImmediately(nextTrack, { fadeIn: true, announce: true });
     }
 
     musicBtn.addEventListener("click", () => {
-      if (bgMusic.paused) {
-        if (!bgMusic.dataset.started) {
-          bgMusic.dataset.started = "1";
-          playTrack(pickRandomTrack());
-          return;
-        }
-        bgMusic.play().then(() => {
+      if (!bgMusic.paused || isSwitchingTrack) {
+        isSwitchingTrack = false;
+        fadeVolumeTo(0, 1600, () => {
+          bgMusic.pause();
+          bgMusic.volume = TARGET_VOLUME;
           syncPlayState();
-        }).catch(() => {
-          showToast(`Không thể phát tệp ${currentTrack || "Đến Khi Nào.mp3"}!`);
         });
       } else {
-        bgMusic.pause();
-        syncPlayState();
+        if (!bgMusic.dataset.started) {
+          bgMusic.dataset.started = "1";
+          startTrackImmediately(pickRandomTrack(), { fadeIn: true, announce: true });
+          return;
+        }
+        bgMusic.volume = 0.02;
+        bgMusic.play().then(() => {
+          syncPlayState();
+          fadeVolumeTo(TARGET_VOLUME, 800);
+        }).catch(() => {
+          bgMusic.volume = TARGET_VOLUME;
+          syncPlayState();
+          showToast(`Không thể phát tệp ${currentTrack || "Đến Khi Nào.mp3"}!`);
+        });
       }
     });
 
     switchMusicBtn.addEventListener("click", () => {
       const nextTrack = pickRandomTrack();
-      playTrack(nextTrack);
+      switchTrackWithFade(nextTrack, { announce: true });
     });
 
     bgMusic.addEventListener("ended", () => {
@@ -765,12 +841,12 @@
     });
 
     bgMusic.addEventListener("timeupdate", () => {
-      if (!bgMusic.paused && bgMusic.duration > 0 && bgMusic.duration - bgMusic.currentTime <= 0.12) {
+      if (!bgMusic.paused && !isSwitchingTrack && bgMusic.duration > 0 && bgMusic.duration - bgMusic.currentTime <= 0.12) {
         triggerAutoNextTrack();
       }
     });
 
-    // --- CỰC QUANG XANH TÍM DỊU CHẬM + SAO TRẮNG ĐỔI MÀU THEO NỀN KHI NỐI ---
+    // --- CỰC QUANG XANH TÍM DỊU CHẬM + NỐI SAO Y HỆT BẢN GỐC + ĐỔI MÀU ĐÚNG NỀN ---
     const canvas = document.getElementById("sky-canvas");
     const ctx = canvas.getContext("2d");
 
@@ -874,53 +950,73 @@
       pointerY = -9999;
     });
 
-    // Tính trạng thái cực quang hiện tại (0 = xanh sky/cyan, 1 = tím violet) và vẽ nền dịu mắt, chậm rãi
-    function getAuroraState(isMobile) {
+    function computeAuroraBlobs(isMobile) {
       const diag = Math.hypot(width, height);
       const boost = isMobile ? 1.15 : 1;
-
-      const cyanX = width * (0.5 + 0.34 * Math.cos(auroraTime * 0.19));
-      const cyanY = height * (0.5 + 0.32 * Math.sin(auroraTime * 0.15));
-      const cyanRadius = diag * (isMobile ? 0.56 : 0.48);
       const cyanMix = 0.5 + 0.5 * Math.sin(auroraTime * 0.24);
-      const cyanAlpha = (0.065 + 0.08 * cyanMix) * boost;
+      const violetMix = 1 - cyanMix;
 
-      const cyanGrad = ctx.createRadialGradient(cyanX, cyanY, 0, cyanX, cyanY, cyanRadius);
-      cyanGrad.addColorStop(0, `rgba(56, 189, 248, ${cyanAlpha.toFixed(3)})`);
-      cyanGrad.addColorStop(0.5, `rgba(45, 212, 191, ${(cyanAlpha * 0.45).toFixed(3)})`);
-      cyanGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+      const cyanBlob = {
+        x: width * (0.5 + 0.34 * Math.cos(auroraTime * 0.19)),
+        y: height * (0.5 + 0.32 * Math.sin(auroraTime * 0.15)),
+        radius: diag * (isMobile ? 0.56 : 0.48),
+        alpha: (0.065 + 0.08 * cyanMix) * boost,
+        rgb: [56, 189, 248]
+      };
+
+      const violetBlob = {
+        x: width * (0.5 - 0.34 * Math.cos(auroraTime * 0.17 + 0.9)),
+        y: height * (0.5 - 0.32 * Math.sin(auroraTime * 0.21 + 0.6)),
+        radius: diag * (isMobile ? 0.58 : 0.5),
+        alpha: (0.065 + 0.085 * violetMix) * boost,
+        rgb: [168, 85, 247]
+      };
+
+      return { cyanBlob, violetBlob };
+    }
+
+    function drawAuroraBackground(cyanBlob, violetBlob) {
+      const cyanGrad = ctx.createRadialGradient(
+        cyanBlob.x, cyanBlob.y, 0,
+        cyanBlob.x, cyanBlob.y, cyanBlob.radius
+      );
+      cyanGrad.addColorStop(0, `rgba(${cyanBlob.rgb[0]}, ${cyanBlob.rgb[1]}, ${cyanBlob.rgb[2]}, ${cyanBlob.alpha.toFixed(3)})`);
+      cyanGrad.addColorStop(0.5, `rgba(45, 212, 191, ${(cyanBlob.alpha * 0.45).toFixed(3)})`);
+      cyanGrad.addColorStop(1, `rgba(${cyanBlob.rgb[0]}, ${cyanBlob.rgb[1]}, ${cyanBlob.rgb[2]}, 0)`);
 
       ctx.fillStyle = cyanGrad;
       ctx.fillRect(0, 0, width, height);
 
-      const violetX = width * (0.5 - 0.34 * Math.cos(auroraTime * 0.17 + 0.9));
-      const violetY = height * (0.5 - 0.32 * Math.sin(auroraTime * 0.21 + 0.6));
-      const violetRadius = diag * (isMobile ? 0.58 : 0.5);
-      const violetMix = 1 - cyanMix;
-      const violetAlpha = (0.065 + 0.085 * violetMix) * boost;
-
-      const violetGrad = ctx.createRadialGradient(violetX, violetY, 0, violetX, violetY, violetRadius);
-      violetGrad.addColorStop(0, `rgba(168, 85, 247, ${violetAlpha.toFixed(3)})`);
-      violetGrad.addColorStop(0.5, `rgba(129, 140, 248, ${(violetAlpha * 0.45).toFixed(3)})`);
-      violetGrad.addColorStop(1, "rgba(168, 85, 247, 0)");
+      const violetGrad = ctx.createRadialGradient(
+        violetBlob.x, violetBlob.y, 0,
+        violetBlob.x, violetBlob.y, violetBlob.radius
+      );
+      violetGrad.addColorStop(0, `rgba(${violetBlob.rgb[0]}, ${violetBlob.rgb[1]}, ${violetBlob.rgb[2]}, ${violetBlob.alpha.toFixed(3)})`);
+      violetGrad.addColorStop(0.5, `rgba(129, 140, 248, ${(violetBlob.alpha * 0.45).toFixed(3)})`);
+      violetGrad.addColorStop(1, `rgba(${violetBlob.rgb[0]}, ${violetBlob.rgb[1]}, ${violetBlob.rgb[2]}, 0)`);
 
       ctx.fillStyle = violetGrad;
       ctx.fillRect(0, 0, width, height);
-
-      // violetRatio: 0 -> thiên hẳn xanh (56, 189, 248), 1 -> thiên hẳn tím (168, 85, 247)
-      const totalWeight = cyanMix + violetMix || 1;
-      const violetRatio = violetMix / totalWeight;
-      return { violetRatio };
     }
 
-    // Trả về RGB [r, g, b] khớp với màu cực quang hiện tại theo thời gian thực
-    function getRealtimeAuroraRgb(violetRatio, localVioletBias = 0) {
-      const t = Math.min(1, Math.max(0, violetRatio * 0.75 + localVioletBias * 0.25));
-      // Xanh sky: rgb(56, 189, 248) -> Tím violet: rgb(168, 85, 247)
-      const r = Math.round(56 + (168 - 56) * t);
-      const g = Math.round(189 + (85 - 189) * t);
-      const b = Math.round(248 + (247 - 248) * t);
-      return { r, g, b };
+    function sampleBackgroundRgbAt(px, py, cyanBlob, violetBlob) {
+      const dCyan = Math.hypot(px - cyanBlob.x, py - cyanBlob.y);
+      const dViolet = Math.hypot(px - violetBlob.x, py - violetBlob.y);
+
+      const wCyan = Math.max(0, 1 - dCyan / Math.max(1, cyanBlob.radius)) * (0.35 + cyanBlob.alpha * 5);
+      const wViolet = Math.max(0, 1 - dViolet / Math.max(1, violetBlob.radius)) * (0.35 + violetBlob.alpha * 5);
+      const total = wCyan + wViolet;
+
+      if (total <= 0.001) {
+        return { r: 125, g: 211, b: 252 };
+      }
+
+      const tViolet = wViolet / total;
+      return {
+        r: Math.round(cyanBlob.rgb[0] + (violetBlob.rgb[0] - cyanBlob.rgb[0]) * tViolet),
+        g: Math.round(cyanBlob.rgb[1] + (violetBlob.rgb[1] - cyanBlob.rgb[1]) * tViolet),
+        b: Math.round(cyanBlob.rgb[2] + (violetBlob.rgb[2] - cyanBlob.rgb[2]) * tViolet)
+      };
     }
 
     function draw(now = performance.now()) {
@@ -933,12 +1029,14 @@
       ctx.clearRect(0, 0, width, height);
 
       const isMobile = width <= 600;
-      const { violetRatio } = getAuroraState(isMobile);
+      const { cyanBlob, violetBlob } = computeAuroraBlobs(isMobile);
+      drawAuroraBackground(cyanBlob, violetBlob);
 
       const lerpFactor = 1 - Math.pow(1 - 0.04, frameScale);
       mouseX += (targetX - mouseX) * lerpFactor;
       mouseY += (targetY - mouseY) * lerpFactor;
 
+      // Giữ nguyên thông số bán kính & khoảng cách nối sao như bản gốc đầu tiên
       const nearMouseStars = [];
       const mouseRadius = isMobile ? 120 : 175;
       const linkDist = isMobile ? 95 : 135;
@@ -965,7 +1063,7 @@
           });
         }
 
-        return { s, drawX, drawY, proximity };
+        return { s, drawX, drawY };
       });
 
       const candidateLinks = [];
@@ -992,14 +1090,13 @@
         }
       }
 
-      // Vẽ các ngôi sao: mặc định màu trắng; chỉ đổi sang màu cực quang khi đang nối
+      // Vẽ sao: trắng mặc định; khi nối đổi sang đúng màu nền cực quang tại vị trí đó
       for (const item of starPositions) {
         const { s, drawX, drawY } = item;
         const linkStrength = starLinkStrength.get(s.id) || 0;
 
         if (linkStrength > 0.01) {
-          const localBias = (drawX / Math.max(1, width)) * 0.35 + (drawY / Math.max(1, height)) * 0.15;
-          const { r, g, b } = getRealtimeAuroraRgb(violetRatio, localBias);
+          const { r, g, b } = sampleBackgroundRgbAt(drawX, drawY, cyanBlob, violetBlob);
           const blend = Math.min(1, linkStrength * 1.4);
           const sr = Math.round(255 + (r - 255) * blend);
           const sg = Math.round(255 + (g - 255) * blend);
@@ -1029,7 +1126,7 @@
         }
       }
 
-      // Vẽ đường nối đồng bộ màu cực quang thời gian thực, mờ dần khi ra xa
+      // Vẽ đường nối theo đúng thông số bản gốc + màu nền thực tế tại đầu mút/điểm giữa
       if (candidateLinks.length > 0) {
         ctx.save();
         ctx.lineCap = "round";
@@ -1038,13 +1135,15 @@
           const { a, b, distFade, opacity } = link;
           const midX = (a.x + b.x) * 0.5;
           const midY = (a.y + b.y) * 0.5;
-          const localBias = (midX / Math.max(1, width)) * 0.35 + (midY / Math.max(1, height)) * 0.15;
-          const { r, g, b: bl } = getRealtimeAuroraRgb(violetRatio, localBias);
+
+          const cA = sampleBackgroundRgbAt(a.x, a.y, cyanBlob, violetBlob);
+          const cMid = sampleBackgroundRgbAt(midX, midY, cyanBlob, violetBlob);
+          const cB = sampleBackgroundRgbAt(b.x, b.y, cyanBlob, violetBlob);
 
           const lineGrad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-          lineGrad.addColorStop(0, `rgba(${r}, ${g}, ${bl}, ${(opacity * 0.72).toFixed(3)})`);
-          lineGrad.addColorStop(0.5, `rgba(${r}, ${g}, ${bl}, ${opacity.toFixed(3)})`);
-          lineGrad.addColorStop(1, `rgba(${r}, ${g}, ${bl}, ${(opacity * 0.72).toFixed(3)})`);
+          lineGrad.addColorStop(0, `rgba(${cA.r}, ${cA.g}, ${cA.b}, ${(opacity * 0.72).toFixed(3)})`);
+          lineGrad.addColorStop(0.5, `rgba(${cMid.r}, ${cMid.g}, ${cMid.b}, ${opacity.toFixed(3)})`);
+          lineGrad.addColorStop(1, `rgba(${cB.r}, ${cB.g}, ${cB.b}, ${(opacity * 0.72).toFixed(3)})`);
 
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
