@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cờ Vua Online 2 Người - Dev By Hoàng Tiến Minh</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" sizes="32x32" href="https://cdn.upanhlaylink.com/i/iJSjBrIT.png">
-    <!-- Chess.js (Full International Chess Rules Engine) -->
+    <meta name="description" content="Cờ vua online 2 người chơi qua link hoặc chung một máy, có đồng hồ, xin hòa, tái đấu.">
+    <meta name="theme-color" content="#040612">
+    <meta property="og:title" content="Cờ Vua Online 2 Người - Hoàng Tiến Minh">
+    <meta property="og:description" content="Chơi cờ vua cùng bạn bè qua link, không cần tài khoản.">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-    <!-- PeerJS (WebRTC P2P Multiplayer) -->
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
     <style>
@@ -255,6 +255,11 @@
         }
         .clock-low-time {
             animation: lowTimePulse 1s infinite ease-in-out;
+        }
+    
+        .square:focus-visible { outline: 2px solid #38bdf8; outline-offset: -3px; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
         }
     </style>
 </head>
@@ -717,17 +722,24 @@
          *************************************************************************/
         (function initCosmicScene() {
             const canvas = document.getElementById('cosmic-canvas');
-            const ctx = canvas.getContext('2d');
+            let ctx = canvas.getContext('2d');
             let width, height;
             let stars = [];
             let shootingStars = [];
             let time = 0;
+            const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
+            // Aurora vẽ ở lớp riêng, làm mờ bằng CSS (GPU) thay vì ctx.filter (nặng, Safari không hỗ trợ)
+            const aur = document.createElement('canvas');
+            aur.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;filter:blur(40px)';
+            canvas.parentNode.insertBefore(aur, canvas);
+            const actx = aur.getContext('2d');
+            let lastW = window.innerWidth;
 
-            function resize() {
-                width = canvas.width = window.innerWidth;
-                height = canvas.height = window.innerHeight;
+            function resize(rebuild = true) {
+                width = canvas.width = aur.width = window.innerWidth;
+                height = canvas.height = aur.height = window.innerHeight;
                 const count = Math.min(185, Math.floor((width * height) / 7000));
-                stars = Array.from({ length: count }, () => {
+                if (rebuild || !stars.length) stars = Array.from({ length: count }, () => {
                     const palette = [
                         '226, 232, 240',
                         '125, 211, 252',
@@ -765,7 +777,7 @@
             function drawAuroraRibbon(t, baseY, orbitRx, orbitRy, amp1, amp2, freq1, freq2, thickness, colorStops) {
                 ctx.save();
                 ctx.globalCompositeOperation = 'screen';
-                ctx.filter = 'blur(48px)';
+                
 
                 const driftX = Math.cos(t * 0.45) * orbitRx;
                 const driftY = Math.sin(t * 0.38) * orbitRy;
@@ -826,6 +838,7 @@
                 nebula.addColorStop(1, 'rgba(4, 6, 18, 0)');
                 ctx.fillStyle = nebula;
                 ctx.fillRect(0, 0, width, height);
+                const _mainCtx = ctx; ctx = actx; ctx.clearRect(0, 0, width, height);
 
                 drawAuroraRibbon(
                     time,
@@ -873,6 +886,7 @@
                         [1.0, 'rgba(45, 212, 191, 0.02)']
                     ]
                 );
+                ctx = _mainCtx;
 
                 for (const s of stars) {
                     s.alpha += s.speed;
@@ -925,10 +939,15 @@
                     }
                 }
 
-                requestAnimationFrame(draw);
+                if (!REDUCE.matches) requestAnimationFrame(draw);
             }
 
-            window.addEventListener('resize', resize);
+            window.addEventListener('resize', () => {
+                const rebuild = window.innerWidth !== lastW || Math.abs(window.innerHeight - height) > 160;
+                lastW = window.innerWidth;
+                resize(rebuild);
+                if (REDUCE.matches) draw();
+            });
             resize();
             draw();
         })();
@@ -1160,6 +1179,10 @@
         let localPlayer2Name = localStorage.getItem(STORAGE_LOCAL_P2_KEY) || 'Người Chơi 2';
         let pendingRoomFromUrl = null;
 
+        function cleanName(n) {
+            return typeof n === 'string' ? n.replace(/[\u0000-\u001f<>&"'`]/g, '').trim().slice(0, 20) : '';
+        }
+
         function getInitialLetter(name) {
             const clean = (name || '').trim();
             return clean ? clean.charAt(0).toUpperCase() : 'K';
@@ -1314,18 +1337,32 @@
         let peer = null;
         let conn = null;
         let roomCode = '';
+        let isHost = false;
+        let guestCid = null;
+        let lastReconnectAt = 0;
+        const CLIENT_ID = (() => {
+            try {
+                let v = sessionStorage.getItem('htm_cid');
+                if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); sessionStorage.setItem('htm_cid', v); }
+                return v;
+            } catch (e) { return String(Math.random()).slice(2); }
+        })();
         let heartbeatTimer = null;
         let reconnectTimer = null;
         let lastPongTime = 0;
         const PEER_PREFIX = 'htm-cosmic-royal-v3-';
 
+        // Điền TURN server của bạn để kết nối được cả mạng 4G/wifi chặn P2P, ví dụ:
+        // { urls: 'turn:TÊN-MIỀN:443?transport=tcp', username: '...', credential: '...' }
+        const TURN_SERVERS = [];
         const PEER_CONFIG = {
             debug: 1,
             config: {
                 iceServers: [
                     { urls: 'stun:stun.l.google.com:19302' },
                     { urls: 'stun:stun1.l.google.com:19302' },
-                    { urls: 'stun:stun2.l.google.com:19302' }
+                    { urls: 'stun:stun2.l.google.com:19302' },
+                    ...TURN_SERVERS
                 ],
                 iceCandidatePoolSize: 10
             }
@@ -1351,7 +1388,7 @@
                 return chess.history().length > 0;
             }
             if (gameMode === 'online') {
-                return Boolean(conn && conn.open && chess.history().length > 0);
+                return chess.history().length > 0;
             }
             return false;
         }
@@ -1497,7 +1534,7 @@
         function selectTimeControl(minutes, fromNetwork = false) {
             if (!VALID_TIME_MINUTES.includes(minutes)) return;
 
-            if (!fromNetwork && gameMode === 'online' && myColor !== 'w') {
+            if (!fromNetwork && gameMode === 'online' && !isHost) {
                 showToast('Chỉ chủ phòng (Quân Trắng) mới có thể đổi thời gian ván đấu.', 'info');
                 return;
             }
@@ -1688,7 +1725,7 @@
 
                 if (Date.now() - lastPongTime > 10000) {
                     setConnectionStatus('waiting', 'Mạng yếu, đang đồng bộ lại...');
-                    if (myColor === 'b' && roomCode) {
+                    if (!isHost && roomCode) {
                         attemptGuestReconnect();
                     }
                 }
@@ -1707,17 +1744,20 @@
             }
         }
 
-        function createOnlineRoom() {
+        function createOnlineRoom(forcedCode) {
             saveAndApplyNameSilent();
             cleanupPeer();
             closeLobbyModal();
             gameMode = 'online';
             myColor = 'w';
             opponentName = 'Đang chờ đối thủ...';
+            isHost = true;
+            guestCid = null;
             boardFlipped = false;
             resetBoardState();
 
-            roomCode = generateRoomCode();
+            roomCode = (typeof forcedCode === 'string' && forcedCode) ? forcedCode : generateRoomCode();
+            try { sessionStorage.setItem('htm_host_room', roomCode); } catch (e) {}
             setConnectionStatus('waiting', 'Đang khởi tạo phòng...');
             document.getElementById('game-mode-badge').textContent = 'Online • Quân Trắng';
             document.getElementById('no-room-box').classList.add('hidden');
@@ -1738,14 +1778,19 @@
             });
 
             peer.on('connection', (incomingConn) => {
-                if (conn && conn.open) {
+                const cid = incomingConn.metadata && incomingConn.metadata.cid;
+                const sameGuest = guestCid && cid === guestCid;
+                if (!sameGuest && (guestCid || (conn && conn.open))) {
                     incomingConn.on('open', () => {
                         incomingConn.send({ type: 'full' });
                         setTimeout(() => incomingConn.close(), 300);
                     });
                     return;
                 }
+                if (!guestCid) guestCid = cid || 'anon';
+                const oldConn = conn;
                 conn = incomingConn;
+                if (oldConn && oldConn !== incomingConn) { try { oldConn.close(); } catch (e) {} }
                 setupConnectionHandlers();
             });
 
@@ -1757,14 +1802,23 @@
 
             peer.on('error', (err) => {
                 console.error('Peer error:', err);
+                if (err.type === 'unavailable-id') {
+                    showToast('Mã phòng bị trùng, đang tạo mã mới...', 'info');
+                    createOnlineRoom();
+                    return;
+                }
                 setConnectionStatus('error', 'Lỗi kết nối P2P');
-                showToast('Kết nối gặp sự cố. Đang thử khôi phục...', 'error');
+                const serverIssue = ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type);
+                showToast(serverIssue ? 'Không liên lạc được máy chủ ghép phòng. Kiểm tra mạng rồi thử lại.' : 'Kết nối gặp sự cố. Hãy bấm đồng bộ hoặc tạo phòng mới.', 'error');
             });
         }
 
         function joinOnlineRoom(targetCode) {
             saveAndApplyNameSilent();
             const cleanCode = (targetCode || '').trim().toUpperCase();
+            let savedHostRoom = null;
+            try { savedHostRoom = sessionStorage.getItem('htm_host_room'); } catch (e) {}
+            if (savedHostRoom && savedHostRoom === cleanCode) { createOnlineRoom(cleanCode); return; }
             if (cleanCode.length < 4) {
                 showToast('Vui lòng nhập mã phòng hợp lệ!', 'error');
                 return;
@@ -1775,6 +1829,7 @@
             gameMode = 'online';
             myColor = 'b';
             opponentName = 'Chủ phòng';
+            isHost = false;
             boardFlipped = true;
             roomCode = cleanCode;
             resetBoardState();
@@ -1788,7 +1843,7 @@
             peer = new Peer(PEER_CONFIG);
 
             peer.on('open', () => {
-                conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+                conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true, metadata: { cid: CLIENT_ID } });
                 setupConnectionHandlers();
             });
 
@@ -1800,16 +1855,23 @@
 
             peer.on('error', (err) => {
                 console.error('Peer error:', err);
-                setConnectionStatus('error', 'Không tìm thấy phòng');
-                showToast(`Không tìm thấy phòng ${roomCode}. Hãy kiểm tra lại mã!`, 'error');
+                if (err.type === 'peer-unavailable') {
+                    setConnectionStatus('error', 'Không tìm thấy phòng');
+                    showToast(`Không tìm thấy phòng ${roomCode}. Hãy kiểm tra lại mã!`, 'error');
+                } else {
+                    setConnectionStatus('error', 'Lỗi kết nối');
+                    showToast('Không kết nối được tới máy chủ hoặc đối thủ. Kiểm tra mạng rồi thử lại.', 'error');
+                }
             });
         }
 
         function attemptGuestReconnect() {
-            if (gameMode !== 'online' || myColor !== 'b' || !peer || peer.destroyed) return;
+            if (gameMode !== 'online' || isHost || !peer || peer.destroyed) return;
+            if (Date.now() - lastReconnectAt < 6000) return;
+            lastReconnectAt = Date.now();
             try {
                 if (conn) conn.close();
-                conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+                conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true, metadata: { cid: CLIENT_ID } });
                 setupConnectionHandlers();
             } catch (e) {}
         }
@@ -1833,7 +1895,7 @@
                 type: 'sync',
                 fen: chess.fen(),
                 pgn: chess.pgn(),
-                hostName: myColor === 'w' ? myName : opponentName,
+                hostName: isHost ? myName : opponentName,
                 timeMinutes: selectedTimeMinutes,
                 timeLeftMs: { ...timeLeftMs },
                 isGameOver
@@ -1841,7 +1903,18 @@
         }
 
         function setupConnectionHandlers() {
-            conn.on('open', () => {
+            const thisConn = conn;
+            if (!isHost) {
+                setTimeout(() => {
+                    if (thisConn === conn && !thisConn.open && gameMode === 'online' && !isGameOver) {
+                        setConnectionStatus('error', 'Không kết nối được');
+                        showToast('Không thể kết nối P2P tới đối thủ. Có thể mạng đang chặn kết nối trực tiếp (cần TURN) hoặc phòng đã đóng.', 'error');
+                    }
+                }, 15000);
+            }
+            thisConn.on('error', (e) => console.error('Conn error:', e));
+            thisConn.on('open', () => {
+                if (thisConn !== conn) return;
                 lastPongTime = Date.now();
                 setConnectionStatus('connected', `Phòng ${roomCode}`);
                 startHeartbeat();
@@ -1849,7 +1922,7 @@
 
                 conn.send({ type: 'profile', name: myName });
 
-                if (myColor === 'w') {
+                if (isHost) {
                     conn.send(buildSyncPayload());
                 } else {
                     conn.send({ type: 'request_sync' });
@@ -1860,10 +1933,13 @@
                 renderBoard();
             });
 
-            conn.on('data', (data) => {
+            thisConn.on('data', (data) => {
+                if (thisConn !== conn) return;
                 if (!data || !data.type) return;
                 lastPongTime = Date.now();
 
+                if (typeof data.type !== 'string') return;
+                if (isHost && (data.type === 'sync' || data.type === 'time_control' || data.type === 'full')) return;
                 switch (data.type) {
                     case 'ping':
                         sendNetwork({ type: 'pong', ts: data.ts });
@@ -1877,8 +1953,9 @@
                         break;
 
                     case 'profile':
-                        if (data.name && data.name !== opponentName) {
-                            opponentName = data.name;
+                        const nm = cleanName(data.name);
+                        if (nm && nm !== opponentName) {
+                            opponentName = nm;
                             updatePlayerBars();
                             showToast(`${opponentName} đã sẵn sàng thi đấu!`, 'success');
                         }
@@ -1906,16 +1983,15 @@
                         break;
 
                     case 'timeout':
-                        if (data.timeLeftMs) {
-                            timeLeftMs = { ...data.timeLeftMs };
-                        }
-                        if (data.loserColor && !isGameOver) {
-                            handleFlagFall(data.loserColor);
+                        if ((data.loserColor === 'w' || data.loserColor === 'b') && !isGameOver) {
+                            if (timeLeftMs[data.loserColor] <= 2500) handleFlagFall(data.loserColor);
+                            else sendNetwork({ type: 'request_sync' });
                         }
                         break;
 
                     case 'sync':
-                        if (data.hostName && myColor === 'b') opponentName = data.hostName;
+                        queueMicrotask(() => { if (data.isGameOver && !isGameOver && !chess.game_over()) endGame('Ván đấu đã kết thúc', 'Kết quả được đồng bộ từ chủ phòng', '🏁', false); });
+                        if (!isHost && cleanName(data.hostName)) opponentName = cleanName(data.hostName);
                         if (VALID_TIME_MINUTES.includes(data.timeMinutes)) {
                             selectedTimeMinutes = data.timeMinutes;
                             updateTimePresetButtonsUI();
@@ -1947,10 +2023,13 @@
                         break;
 
                     case 'draw_offer':
+                        if (isGameOver || Date.now() - (window._lastDrawOfferAt || 0) < 15000) break;
+                        window._lastDrawOfferAt = Date.now();
                         showInteractiveToast(
                             `${opponentName} muốn xin hòa ván này. Bạn đồng ý chứ?`,
                             'Đồng Ý Hòa',
                             () => {
+                                if (isGameOver) return;
                                 sendNetwork({ type: 'draw_accept' });
                                 endGame('Hòa Cờ!', 'Hai kỳ thủ đã đồng ý hòa', '🤝', true);
                             },
@@ -1960,6 +2039,7 @@
                         break;
 
                     case 'draw_accept':
+                        if (!pendingDrawOffer || isGameOver) break;
                         pendingDrawOffer = false;
                         updateActionButtonsState();
                         endGame('Hòa Cờ!', `${opponentName} đã chấp nhận lời xin hòa`, '🤝', true);
@@ -1972,6 +2052,7 @@
                         break;
 
                     case 'rematch_request':
+                        if (!isGameOver) break;
                         showInteractiveToast(
                             `${opponentName} mời bạn đấu ván mới (${selectedTimeMinutes}p • đổi màu quân)!`,
                             'Chấp Nhận',
@@ -1988,6 +2069,7 @@
                         break;
 
                     case 'rematch_accept':
+                        if (!pendingRematchOffer) break;
                         pendingRematchOffer = false;
                         myColor = myColor === 'w' ? 'b' : 'w';
                         boardFlipped = (myColor === 'b');
@@ -2002,15 +2084,15 @@
                 }
             });
 
-            conn.on('close', () => {
+            thisConn.on('close', () => {
+                if (thisConn !== conn) return;
                 stopHeartbeat();
-                stopChessClockLoop();
                 pendingDrawOffer = false;
                 pendingRematchOffer = false;
                 updateActionButtonsState();
                 setConnectionStatus('waiting', 'Đối thủ mất kết nối...');
                 showToast(`${opponentName} tạm mất kết nối. Đang chờ kết nối lại...`, 'error');
-                if (myColor === 'b') {
+                if (!isHost) {
                     reconnectTimer = setTimeout(attemptGuestReconnect, 2500);
                 }
             });
@@ -2087,6 +2169,7 @@
 
         function renderBoard() {
             const boardEl = document.getElementById('chessboard');
+            const focusedSq = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.square : null;
             boardEl.innerHTML = '';
 
             const { instance: activeChess, moveJustPlayed } = getViewChessInstance();
@@ -2164,10 +2247,20 @@
                         }
                     }
 
+                    sqDiv.setAttribute('role', 'button');
+                    sqDiv.tabIndex = 0;
+                    sqDiv.setAttribute('aria-label', piece ? `${sqName}, ${piece.color === 'w' ? 'trắng' : 'đen'} ${piece.type}` : sqName);
                     sqDiv.addEventListener('click', () => handleSquareClick(sqName));
+                    sqDiv.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSquareClick(sqName); }
+                    });
                     boardEl.appendChild(sqDiv);
                 });
             });
+            if (focusedSq) {
+                const again = boardEl.querySelector(`[data-square="${focusedSq}"]`);
+                if (again) again.focus({ preventScroll: true });
+            }
         }
 
         function handleSquareClick(sqName) {
@@ -2257,19 +2350,17 @@
             }
         }
 
-        function applyMoveFromNetwork(moveObj, remotePgn, remoteFen, remoteTimeLeftMs) {
+        function applyMoveFromNetwork(remoteMove, remotePgn, remoteFen, remoteTimeLeftMs) {
+            const resync = () => sendNetwork(isHost ? buildSyncPayload() : { type: 'request_sync' });
+            if (isGameOver || chess.turn() === myColor || !remoteMove || typeof remoteMove.from !== 'string' || typeof remoteMove.to !== 'string') { resync(); return; }
+            const moveObj = { from: remoteMove.from, to: remoteMove.to };
+            if (typeof remoteMove.promotion === 'string') moveObj.promotion = remoteMove.promotion;
             const moveResult = chess.move(moveObj);
-            if (!moveResult) {
-                // Preserve full move history via PGN before falling back to FEN
-                if (remotePgn) {
-                    chess.load_pgn(remotePgn);
-                } else if (remoteFen) {
-                    chess.load(remoteFen);
-                }
-            }
+            if (!moveResult) { resync(); return; }
 
-            if (remoteTimeLeftMs) {
-                timeLeftMs = { ...remoteTimeLeftMs };
+            // Chỉ nhận đồng hồ của người vừa đi, không cho vượt quá số liệu cục bộ + bù trễ mạng
+            if (remoteTimeLeftMs && Number.isFinite(remoteTimeLeftMs[moveResult.color])) {
+                timeLeftMs[moveResult.color] = Math.max(0, Math.min(remoteTimeLeftMs[moveResult.color], timeLeftMs[moveResult.color] + 1500));
             }
 
             selectedSquare = null;
@@ -2304,7 +2395,7 @@
         }
 
         function checkGameEndConditions() {
-            if (!chess.game_over()) return;
+            if (!chess.game_over() || isGameOver) return;
 
             if (chess.in_checkmate()) {
                 const winnerColor = chess.turn() === 'w' ? 'b' : 'w';
@@ -2629,6 +2720,7 @@
         }
 
         function handleOpponentResign() {
+            if (isGameOver) return;
             endGame('Chiến Thắng!', `${opponentName} đã đầu hàng`, '🏆', false);
         }
 
@@ -2663,6 +2755,7 @@
         }
 
         function copyTextFallback(text) {
+            if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).catch(() => {}); return; }
             const textarea = document.createElement('textarea');
             textarea.value = text;
             textarea.style.position = 'fixed';
@@ -2712,13 +2805,21 @@
             const container = document.getElementById('toast-container');
             const box = document.createElement('div');
             box.className = 'pointer-events-auto w-full p-4 rounded-2xl bg-slate-900/95 border border-sky-400/60 shadow-2xl backdrop-blur-md text-xs sm:text-sm text-white';
-            box.innerHTML = `
-                <p class="font-medium mb-3">${message}</p>
-                <div class="flex justify-end gap-2">
-                    <button id="toast-no" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">${noLabel}</button>
-                    <button id="toast-yes" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-600 hover:from-sky-400 hover:to-teal-500 text-white font-bold text-xs transition">${yesLabel}</button>
-                </div>
-            `;
+            const msgEl = document.createElement('p');
+            msgEl.className = 'font-medium mb-3';
+            msgEl.textContent = message;
+            const row = document.createElement('div');
+            row.className = 'flex justify-end gap-2';
+            const noBtn = document.createElement('button');
+            noBtn.id = 'toast-no';
+            noBtn.className = 'px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition';
+            noBtn.textContent = noLabel;
+            const yesBtn = document.createElement('button');
+            yesBtn.id = 'toast-yes';
+            yesBtn.className = 'px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-600 hover:from-sky-400 hover:to-teal-500 text-white font-bold text-xs transition';
+            yesBtn.textContent = yesLabel;
+            row.append(noBtn, yesBtn);
+            box.append(msgEl, row);
             container.appendChild(box);
 
             box.querySelector('#toast-yes').onclick = () => {
@@ -2757,6 +2858,13 @@
                     welcomeInput.select();
                 }
             }, 100);
+        });
+    
+        window.addEventListener('beforeunload', (e) => {
+            if (gameMode === 'online' && !isGameOver && chess.history().length > 0) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
         });
     </script>
 </body>
