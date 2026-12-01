@@ -1,60 +1,503 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - Không Tìm Thấy Trang | Hoang Tien Minh</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background: radial-gradient(ellipse at bottom, #0d1936 0%, #050a1a 56%, #02040a 100%);
-            color: #f8fafc;
-            min-height: 100vh;
-            margin: 0;
-        }
-        .cosmic-card {
-            background: rgba(10, 17, 34, 0.78);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.85), 0 0 50px rgba(56, 189, 248, 0.15);
-        }
-        .shimmer-404 {
-            background: linear-gradient(115deg, #e0f2fe 0%, #38bdf8 40%, #6ee7b7 70%, #c4b5fd 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070c">
+  <meta name="description" content="Trang bạn đang tìm kiếm không tồn tại hoặc đã được chuyển đến địa chỉ khác.">
+  <meta name="robots" content="noindex, follow">
+  <title>404 — Liên kết không tồn tại | HoangTienMinh</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2305070c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='30' font-weight='700' fill='%237dd3fc'%3E404%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05070c;
+      --text: #f4f7fb;
+      --line: rgba(255,255,255,.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: 34px 18px 72px;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      position: relative;
+      isolation: isolate;
+      color: var(--text);
+      font-family: "Be Vietnam Pro", Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 110%, rgba(14,116,144,.18), transparent 55%),
+        radial-gradient(ellipse at 10% 10%, rgba(79,70,229,.12), transparent 42%),
+        var(--bg);
+    }
+
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .error-layout {
+      width: min(100%, 570px);
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+    }
+
+    .error-code {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 -2px;
+      font-size: clamp(6.5rem, 23vw, 10.5rem);
+      line-height: .82;
+      font-weight: 800;
+      letter-spacing: -.085em;
+      padding-right: .085em;
+      background: linear-gradient(115deg, #38bdf8 8%, #67e8f9 48%, #6ee7b7 92%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      user-select: none;
+    }
+
+    .error-card {
+      width: min(100%, 570px);
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: clamp(28px, 6vw, 44px) clamp(20px, 5vw, 36px) 32px;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background: linear-gradient(145deg, rgba(255,255,255,.085), rgba(15,23,42,.48) 55%, rgba(8,13,24,.7));
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      backdrop-filter: blur(20px) saturate(150%);
+      box-shadow: 0 26px 80px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.18);
+      animation: card-enter .65s cubic-bezier(.2,.75,.25,1) both;
+    }
+
+    .error-card::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: 12%;
+      right: 12%;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(125,211,252,.7), rgba(196,181,253,.65), transparent);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 5.4vw, 2.25rem);
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+      color: #f4f7fb;
+    }
+
+    .description {
+      max-width: 460px;
+      margin: 16px auto 0;
+      color: #dbe5f1;
+      font-size: clamp(.92rem, 2.5vw, 1.02rem);
+      line-height: 1.75;
+      text-wrap: pretty;
+    }
+
+    .admin-name {
+      color: #bae6fd;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .path-label {
+      margin: 26px 0 8px;
+      color: #94a3b8;
+      font-size: .76rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .path-box {
+      max-width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      overflow-wrap: anywhere;
+      border: 1px solid rgba(186,230,253,.2);
+      border-radius: 13px;
+      background: rgba(2,8,23,.48);
+      color: #7dd3fc;
+      font: 500 .86rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 11px;
+      margin-top: 25px;
+    }
+
+    .button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 21px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 999px;
+      color: #fff;
+      font: inherit;
+      font-size: .92rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .2s ease, filter .2s ease, border-color .2s ease, background .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .button-primary {
+      min-width: min(100%, 235px);
+      background: linear-gradient(100deg, #0284c7, #0d9488 52%, #6366f1);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+    }
+
+    .button:hover { transform: translateY(-2px); filter: brightness(1.09); border-color: rgba(255,255,255,.42); }
+    .button:active { transform: translateY(0) scale(.985); }
+    .button:focus-visible {
+      outline: 3px solid #7dd3fc;
+      outline-offset: 4px;
+    }
+
+    footer {
+      position: fixed;
+      right: 12px;
+      bottom: 13px;
+      left: 12px;
+      color: #8190a5;
+      font-size: .76rem;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    @keyframes card-enter {
+      from { opacity: 0; transform: translateY(16px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .error-card { transition: border-color .25s ease, box-shadow .25s ease; }
+      .error-card:hover {
+        border-color: rgba(255,255,255,.24);
+        box-shadow: 0 28px 85px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.2);
+      }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 22px 14px 68px; }
+      .error-layout { gap: 7px; }
+      .error-code { font-size: clamp(6rem, 26vw, 8rem); }
+      .error-card { border-radius: 25px; }
+      .actions { flex-direction: row; }
+      .button { width: auto; }
+      footer { font-size: .7rem; }
+    }
+
+    @media (max-width: 340px) {
+      h1 { font-size: 1.35rem; }
+      .error-card { padding-inline: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
 </head>
-<body class="flex items-center justify-center px-4">
-    <main class="cosmic-card w-full max-w-lg rounded-3xl p-8 sm:p-10 text-center">
-        <p class="text-xs font-bold uppercase tracking-[0.28em] text-sky-400 mb-2">
-            HOANGTIENMINH.IO.VN
-        </p>
-        <h1 class="text-7xl sm:text-8xl font-black tracking-tight shimmer-404 mb-3">
-            404
-        </h1>
-        <h2 class="text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-slate-100 mb-3">
-            Đường Dẫn Không Tồn Tại
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-300/90 leading-relaxed mb-4">
-            Trang bạn đang tìm kiếm không có trên hệ thống hoặc đã được di chuyển.
-        </p>
+<body>
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
 
-        <div class="px-4 py-2.5 rounded-xl bg-slate-950/70 border border-sky-500/25 mb-7">
-            <span class="text-[11px] text-slate-400 block mb-0.5">Đường dẫn đã truy cập:</span>
-            <code id="bad-path" style="font-family: 'JetBrains Mono', monospace;" class="text-xs sm:text-sm text-amber-300 break-all"></code>
-        </div>
+  <div class="error-layout">
+    <div class="error-code" aria-hidden="true">404</div>
+    <main class="error-card" id="error-card">
+    <h1>Liên Kết Này Không Tồn Tại</h1>
+    <p class="description">
+      Địa chỉ bạn vừa truy cập không tồn tại, đã bị xóa hoặc có thể đã được chuyển sang địa chỉ mới.
+      Vui lòng quay về trang chủ hoặc liên hệ với
+      <span class="admin-name">Hoàng Tiến Minh</span> để được hỗ trợ.
+    </p>
 
-        <a href="/" class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 rounded-2xl font-bold text-sm text-white bg-gradient-to-r from-sky-600 via-teal-600 to-indigo-600 hover:brightness-110 transition shadow-lg shadow-sky-500/30">
-            <span>← Quay Về Trang Chủ</span>
-        </a>
+    <p class="path-label">Đường dẫn bạn vừa truy cập</p>
+    <div class="path-box" id="current-path" aria-label="Đường dẫn bị lỗi">Đang tải...</div>
+
+    <div class="actions">
+      <a class="button button-primary" href="https://hoangtienminh.io.vn/" rel="home">
+        <span aria-hidden="true">←</span>
+        <span>Quay về trang chủ</span>
+      </a>
+    </div>
     </main>
+  </div>
 
-    <script>
-        document.getElementById('bad-path').textContent = window.location.pathname;
-    </script>
+  <footer>© <span id="year">2026</span> HoangTienMinh. All rights reserved.</footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const pathElement = document.getElementById("current-path");
+      const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+
+      pathElement.textContent = currentUrl || "/";
+      document.getElementById("year").textContent = String(new Date().getFullYear());
+
+      const canvas = document.getElementById("sky-canvas");
+      const ctx = canvas.getContext ? canvas.getContext("2d", { alpha: true }) : null;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+      const isSmallScreen = () => window.innerWidth <= 600;
+
+      if (ctx && !reduceMotion.matches) {
+        let width = 0, height = 0, dpr = 1;
+        let stars = [];
+        let shootingStars = [];
+        let rafId = 0;
+        let timerId = 0;
+        let lastTime = 0;
+        let elapsed = 0;
+        let pointer = { x: -1000, y: -1000 };
+        let targetParallax = { x: 0, y: 0 };
+        let parallax = { x: 0, y: 0 };
+        let disposed = false;
+
+        const random = (min, max) => Math.random() * (max - min) + min;
+
+        function resize() {
+          width = Math.max(1, window.innerWidth);
+          height = Math.max(1, window.innerHeight);
+          dpr = Math.min(window.devicePixelRatio || 1, isSmallScreen() ? 1.5 : 2);
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          canvas.style.width = width + "px";
+          canvas.style.height = height + "px";
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const count = Math.min(isSmallScreen() ? 115 : 210, Math.max(45, Math.floor(width * height / 6500)));
+          stars = Array.from({ length: count }, (_, id) => ({
+            id,
+            x: random(0, width),
+            y: random(0, height),
+            radius: random(.35, 1.35),
+            alpha: random(.3, .9),
+            phase: random(0, Math.PI * 2),
+            speed: random(.35, 1.15),
+            depth: random(.2, 1)
+          }));
+        }
+
+        function scheduleShootingStar() {
+          window.clearTimeout(timerId);
+          if (document.hidden || disposed) return;
+          timerId = window.setTimeout(() => {
+            if (!document.hidden && !disposed) {
+              if (shootingStars.length < 2) {
+                const angle = random(28, 48) * Math.PI / 180;
+                const speed = random(360, 560);
+                shootingStars.push({
+                  x: random(width * .45, width * 1.05),
+                  y: random(0, height * .38),
+                  vx: -Math.cos(angle) * speed,
+                  vy: Math.sin(angle) * speed,
+                  length: random(65, 115),
+                  life: 1,
+                  decay: random(.75, 1.15)
+                });
+              }
+              scheduleShootingStar();
+            }
+          }, random(4500, 8500));
+        }
+
+        function drawStars(time) {
+          const nearby = [];
+          const radius = isSmallScreen() ? 105 : 145;
+          const cellSize = 90;
+          const grid = new Map();
+
+          for (const star of stars) {
+            const alpha = .42 + .38 * Math.sin(time * star.speed + star.phase);
+            const x = (star.x - parallax.x * star.depth + width) % width;
+            const y = (star.y - parallax.y * star.depth + height) % height;
+
+            ctx.beginPath();
+            ctx.arc(x, y, star.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(235,247,255,${Math.max(.12, alpha).toFixed(3)})`;
+            ctx.fill();
+
+            if (!coarsePointer && pointer.x >= 0 && Math.hypot(x - pointer.x, y - pointer.y) < radius) {
+              const point = { x, y };
+              nearby.push(point);
+              const gx = Math.floor(x / cellSize);
+              const gy = Math.floor(y / cellSize);
+              const key = gx + "," + gy;
+              if (!grid.has(key)) grid.set(key, []);
+              grid.get(key).push(point);
+            }
+          }
+
+          if (nearby.length < 2) return;
+          ctx.lineWidth = .7;
+          for (const point of nearby) {
+            const gx = Math.floor(point.x / cellSize);
+            const gy = Math.floor(point.y / cellSize);
+            for (let ox = -1; ox <= 1; ox++) {
+              for (let oy = -1; oy <= 1; oy++) {
+                const bucket = grid.get((gx + ox) + "," + (gy + oy));
+                if (!bucket) continue;
+                for (const other of bucket) {
+                  if (other === point) continue;
+                  const dx = other.x - point.x;
+                  const dy = other.y - point.y;
+                  const distance = Math.hypot(dx, dy);
+                  if (distance > 78 || (other.x < point.x || (other.x === point.x && other.y <= point.y))) continue;
+                  const proximity = Math.max(0, 1 - Math.hypot(point.x - pointer.x, point.y - pointer.y) / radius);
+                  ctx.strokeStyle = `rgba(125,211,252,${(proximity * (1 - distance / 78) * .34).toFixed(3)})`;
+                  ctx.beginPath();
+                  ctx.moveTo(point.x, point.y);
+                  ctx.lineTo(other.x, other.y);
+                  ctx.stroke();
+                }
+              }
+            }
+          }
+        }
+
+        function drawShootingStars(dt) {
+          for (let i = shootingStars.length - 1; i >= 0; i--) {
+            const star = shootingStars[i];
+            star.x += star.vx * dt;
+            star.y += star.vy * dt;
+            star.life -= star.decay * dt;
+
+            if (star.life <= 0 || star.x < -180 || star.y > height + 180) {
+              shootingStars.splice(i, 1);
+              continue;
+            }
+
+            const tailX = star.x - (star.vx / Math.hypot(star.vx, star.vy)) * star.length;
+            const tailY = star.y - (star.vy / Math.hypot(star.vx, star.vy)) * star.length;
+            const gradient = ctx.createLinearGradient(star.x, star.y, tailX, tailY);
+            gradient.addColorStop(0, `rgba(255,255,255,${star.life})`);
+            gradient.addColorStop(.35, `rgba(125,211,252,${star.life * .55})`);
+            gradient.addColorStop(1, "rgba(255,255,255,0)");
+            ctx.beginPath();
+            ctx.moveTo(star.x, star.y);
+            ctx.lineTo(tailX, tailY);
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = "round";
+            ctx.stroke();
+          }
+        }
+
+        function frame(now) {
+          if (disposed || document.hidden) {
+            rafId = 0;
+            return;
+          }
+          const dt = Math.min((now - (lastTime || now)) / 1000, .04);
+          lastTime = now;
+          elapsed += dt;
+
+          ctx.clearRect(0, 0, width, height);
+          const ease = 1 - Math.pow(.001, dt);
+          parallax.x += (targetParallax.x - parallax.x) * ease;
+          parallax.y += (targetParallax.y - parallax.y) * ease;
+
+          drawStars(elapsed);
+          drawShootingStars(dt);
+          rafId = window.requestAnimationFrame(frame);
+        }
+
+        function start() {
+          if (disposed || document.hidden || rafId) return;
+          lastTime = 0;
+          rafId = window.requestAnimationFrame(frame);
+          scheduleShootingStar();
+        }
+
+        function stop() {
+          window.clearTimeout(timerId);
+          timerId = 0;
+          if (rafId) window.cancelAnimationFrame(rafId);
+          rafId = 0;
+          lastTime = 0;
+        }
+
+        let resizeTimer = 0;
+        window.addEventListener("resize", () => {
+          window.clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(resize, 120);
+        }, { passive: true });
+
+        if (!coarsePointer) {
+          // Star interaction follows the pointer across the page.
+          window.addEventListener("pointermove", event => {
+            pointer.x = event.clientX;
+            pointer.y = event.clientY;
+            targetParallax.x = (event.clientX - width / 2) * .01;
+            targetParallax.y = (event.clientY - height / 2) * .01;
+          }, { passive: true });
+
+          document.documentElement.addEventListener("pointerleave", () => {
+            pointer.x = pointer.y = -1000;
+            targetParallax.x = targetParallax.y = 0;
+          }, { passive: true });
+
+
+        }
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            stop();
+            shootingStars.length = 0;
+          } else {
+            start();
+          }
+        });
+
+        window.addEventListener("pagehide", () => {
+          disposed = true;
+          stop();
+          window.clearTimeout(resizeTimer);
+        }, { once: true });
+
+        resize();
+        start();
+      }
+    })();
+  </script>
 </body>
 </html>
