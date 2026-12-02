@@ -4,30 +4,37 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#05070c">
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="Trang bạn đang tìm kiếm không tồn tại hoặc đã được chuyển đến địa chỉ khác.">
   <meta name="robots" content="noindex, follow">
   <title>404 — Liên kết không tồn tại | HoangTienMinh</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2305070c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='30' font-weight='700' fill='%237dd3fc'%3E404%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: dark;
       --bg: #05070c;
       --text: #f4f7fb;
+      --muted: #94a3b8;
+      --accent: #7dd3fc;
+      --text-gradient: linear-gradient(115deg, #38bdf8 8%, #67e8f9 48%, #6ee7b7 92%);
       --line: rgba(255,255,255,.16);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html { min-height: 100%; background: var(--bg); }
+
     body {
       min-height: 100vh;
       min-height: 100svh;
       margin: 0;
-      padding: 34px 18px 72px;
+      padding: 34px 18px 20px;
       display: grid;
-      place-items: center;
+      grid-template-rows: 1fr auto;
+      justify-items: center;
       overflow-x: hidden;
       position: relative;
       isolation: isolate;
@@ -37,6 +44,18 @@
         radial-gradient(ellipse at 50% 110%, rgba(14,116,144,.18), transparent 55%),
         radial-gradient(ellipse at 10% 10%, rgba(79,70,229,.12), transparent 42%),
         var(--bg);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     #sky-canvas {
@@ -50,29 +69,28 @@
 
     .error-layout {
       width: min(100%, 570px);
+      align-self: center;
       display: grid;
       justify-items: center;
       gap: 8px;
     }
 
     .error-code {
-      position: relative;
-      z-index: 1;
       margin: 0 0 -2px;
       font-size: clamp(6.5rem, 23vw, 10.5rem);
       line-height: .82;
       font-weight: 800;
       letter-spacing: -.085em;
       padding-right: .085em;
-      background: linear-gradient(115deg, #38bdf8 8%, #67e8f9 48%, #6ee7b7 92%);
-      background-clip: text;
+      background: var(--text-gradient);
       -webkit-background-clip: text;
+      background-clip: text;
       color: transparent;
       user-select: none;
     }
 
     .error-card {
-      width: min(100%, 570px);
+      width: 100%;
       position: relative;
       isolation: isolate;
       overflow: hidden;
@@ -80,9 +98,9 @@
       text-align: center;
       border: 1px solid var(--line);
       border-radius: 30px;
-      background: linear-gradient(145deg, rgba(255,255,255,.085), rgba(15,23,42,.48) 55%, rgba(8,13,24,.7));
-      -webkit-backdrop-filter: blur(20px) saturate(150%);
-      backdrop-filter: blur(20px) saturate(150%);
+      background: linear-gradient(145deg, rgba(255,255,255,.085), rgba(15,23,42,.5) 55%, rgba(8,13,24,.72));
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      backdrop-filter: blur(12px) saturate(150%);
       box-shadow: 0 26px 80px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.18);
       animation: card-enter .65s cubic-bezier(.2,.75,.25,1) both;
     }
@@ -105,7 +123,6 @@
       font-weight: 800;
       letter-spacing: -.045em;
       text-wrap: balance;
-      color: #f4f7fb;
     }
 
     .description {
@@ -118,18 +135,27 @@
     }
 
     .admin-name {
-      color: #bae6fd;
+      background: linear-gradient(90deg, #38bdf8, #67e8f9, #6ee7b7, #38bdf8);
+      background-size: 150% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: name-shift 6s linear infinite;
       font-weight: 700;
       white-space: nowrap;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: filter .2s ease;
     }
+    .admin-name:hover { filter: brightness(1.25); }
+    .admin-name:focus-visible,
+    .button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
     .path-label {
       margin: 26px 0 8px;
-      color: #94a3b8;
-      font-size: .76rem;
+      color: var(--muted);
+      font-size: .82rem;
       font-weight: 600;
-      letter-spacing: .06em;
-      text-transform: uppercase;
     }
 
     .path-box {
@@ -143,7 +169,7 @@
       border: 1px solid rgba(186,230,253,.2);
       border-radius: 13px;
       background: rgba(2,8,23,.48);
-      color: #7dd3fc;
+      color: var(--accent);
       font: 500 .86rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
       box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
     }
@@ -171,40 +197,21 @@
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
-      transition: transform .2s ease, filter .2s ease, border-color .2s ease, background .2s ease;
+      transition: transform .2s ease, filter .2s ease, border-color .2s ease;
       -webkit-tap-highlight-color: transparent;
     }
 
     .button-primary {
       min-width: min(100%, 235px);
-      background: linear-gradient(100deg, #0284c7, #0d9488 52%, #6366f1);
+      background: linear-gradient(100deg, #0369a1, #0f766e 52%, #4f46e5);
       box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
     }
 
-    .button:hover { transform: translateY(-2px); filter: brightness(1.09); border-color: rgba(255,255,255,.42); }
-    .button:active { transform: translateY(0) scale(.985); }
-    .button:focus-visible {
-      outline: 3px solid #7dd3fc;
-      outline-offset: 4px;
-    }
+    .button-ghost { background: rgba(255,255,255,.06); }
 
-    footer {
-      position: fixed;
-      right: 12px;
-      bottom: 13px;
-      left: 12px;
-      color: #8190a5;
-      font-size: .76rem;
-      text-align: center;
-      pointer-events: none;
-    }
-
-    @keyframes card-enter {
-      from { opacity: 0; transform: translateY(16px) scale(.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
+    .button:active { transform: scale(.985); }
     @media (hover: hover) and (pointer: fine) {
+      .button:hover { transform: translateY(-2px); filter: brightness(1.12); border-color: rgba(255,255,255,.42); }
       .error-card { transition: border-color .25s ease, box-shadow .25s ease; }
       .error-card:hover {
         border-color: rgba(255,255,255,.24);
@@ -212,13 +219,31 @@
       }
     }
 
+    footer {
+      margin-top: 28px;
+      color: #8190a5;
+      font-size: .76rem;
+      text-align: center;
+    }
+
+    @keyframes name-shift {
+      from { background-position: 0% 50%; }
+      to { background-position: -300% 50%; }
+    }
+
+    @keyframes card-enter {
+      from { opacity: 0; transform: translateY(16px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     @media (max-width: 480px) {
-      body { padding: 22px 14px 68px; }
-      .error-layout { gap: 7px; }
+      body { padding: 22px 14px 16px; }
       .error-code { font-size: clamp(6rem, 26vw, 8rem); }
-      .error-card { border-radius: 25px; }
-      .actions { flex-direction: row; }
-      .button { width: auto; }
+      .error-card {
+        border-radius: 25px;
+        -webkit-backdrop-filter: blur(8px) saturate(140%);
+        backdrop-filter: blur(8px) saturate(140%);
+      }
       footer { font-size: .7rem; }
     }
 
@@ -229,7 +254,6 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
-        scroll-behavior: auto !important;
         animation: none !important;
         transition: none !important;
       }
@@ -241,262 +265,221 @@
 
   <div class="error-layout">
     <div class="error-code" aria-hidden="true">404</div>
-    <main class="error-card" id="error-card">
-    <h1>Liên Kết Này Không Tồn Tại</h1>
-    <p class="description">
-      Địa chỉ bạn vừa truy cập không tồn tại, đã bị xóa hoặc có thể đã được chuyển sang địa chỉ mới.
-      Vui lòng quay về trang chủ hoặc liên hệ với
-      <span class="admin-name">Hoàng Tiến Minh</span> để được hỗ trợ.
-    </p>
 
-    <p class="path-label">Đường dẫn bạn vừa truy cập</p>
-    <div class="path-box" id="current-path" aria-label="Đường dẫn bị lỗi">Đang tải...</div>
+    <main class="error-card">
+      <h1><span class="sr-only">Lỗi 404: </span>Liên kết này không tồn tại</h1>
 
-    <div class="actions">
-      <a class="button button-primary" href="https://hoangtienminh.io.vn/" rel="home">
-        <span aria-hidden="true">←</span>
-        <span>Quay về trang chủ</span>
-      </a>
-    </div>
+      <p class="description">
+        Địa chỉ bạn vừa truy cập không tồn tại, đã bị xóa hoặc có thể đã được chuyển sang địa chỉ mới.
+        Vui lòng quay về trang chủ hoặc liên hệ với
+        <a class="admin-name" href="https://www.facebook.com/HoangTienMinh2982011" target="_blank" rel="noopener noreferrer">Hoàng Tiến Minh</a>
+        để được hỗ trợ.
+      </p>
+
+      <div id="path-wrap" hidden>
+        <p class="path-label">Đường dẫn bạn vừa truy cập</p>
+        <code class="path-box" id="current-path"></code>
+      </div>
+
+      <div class="actions">
+        <a class="button button-primary" href="/" rel="home">
+          <span aria-hidden="true">←</span>
+          <span>Quay về trang chủ</span>
+        </a>
+        <button class="button button-ghost" id="back-btn" type="button" hidden>Quay lại trang trước</button>
+      </div>
     </main>
   </div>
 
-  <footer>© <span id="year">2026</span> HoangTienMinh. All rights reserved.</footer>
+  <footer>© <span id="year">2026</span> HoangTienMinh. Bảo lưu mọi quyền.</footer>
 
   <script>
     (() => {
       "use strict";
+      const $ = id => document.getElementById(id);
 
-      const pathElement = document.getElementById("current-path");
-      const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+      // Đường dẫn bị lỗi (giải mã tiếng Việt cho dễ đọc)
+      const origin = /^https?:/.test(location.origin) ? location.origin : "https://hoangtienminh.io.vn";
+      let shown = origin + location.pathname + location.search + location.hash;
+      try { shown = decodeURI(shown); } catch (e) {}
+      $("current-path").textContent = shown;
+      $("path-wrap").hidden = false;
+      $("year").textContent = new Date().getFullYear();
 
-      pathElement.textContent = currentUrl || "/";
-      document.getElementById("year").textContent = String(new Date().getFullYear());
+      const back = $("back-btn");
+      if (history.length > 1) {
+        back.hidden = false;
+        back.addEventListener("click", () => history.back());
+      }
 
-      const canvas = document.getElementById("sky-canvas");
-      const ctx = canvas.getContext ? canvas.getContext("2d", { alpha: true }) : null;
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
-      const isSmallScreen = () => window.innerWidth <= 600;
+      // Bầu trời sao
+      const canvas = $("sky-canvas");
+      const ctx = canvas.getContext && canvas.getContext("2d");
+      if (!ctx) return;
 
-      if (ctx && !reduceMotion.matches) {
-        let width = 0, height = 0, dpr = 1;
-        let stars = [];
-        let shootingStars = [];
-        let rafId = 0;
-        let timerId = 0;
-        let lastTime = 0;
-        let elapsed = 0;
-        let pointer = { x: -1000, y: -1000 };
-        let targetParallax = { x: 0, y: 0 };
-        let parallax = { x: 0, y: 0 };
-        let disposed = false;
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      const coarse = matchMedia("(pointer: coarse)").matches;
+      const small = () => innerWidth <= 600;
+      const rnd = (a, b) => Math.random() * (b - a) + a;
+      const pointer = { x: -1000, y: -1000 };
+      const target = { x: 0, y: 0 };
+      const par = { x: 0, y: 0 };
+      let w = 0, h = 0, lastW = 0, stars = [], shooting = [];
+      let raf = 0, timer = 0, resizeTimer = 0, last = 0, t = 0;
 
-        const random = (min, max) => Math.random() * (max - min) + min;
+      function resize() {
+        w = Math.max(1, innerWidth);
+        h = Math.max(1, innerHeight);
+        const dpr = Math.min(devicePixelRatio || 1, small() ? 1.5 : 2);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        function resize() {
-          width = Math.max(1, window.innerWidth);
-          height = Math.max(1, window.innerHeight);
-          dpr = Math.min(window.devicePixelRatio || 1, isSmallScreen() ? 1.5 : 2);
-          canvas.width = Math.round(width * dpr);
-          canvas.height = Math.round(height * dpr);
-          canvas.style.width = width + "px";
-          canvas.style.height = height + "px";
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-          const count = Math.min(isSmallScreen() ? 115 : 210, Math.max(45, Math.floor(width * height / 6500)));
-          stars = Array.from({ length: count }, (_, id) => ({
-            id,
-            x: random(0, width),
-            y: random(0, height),
-            radius: random(.35, 1.35),
-            alpha: random(.3, .9),
-            phase: random(0, Math.PI * 2),
-            speed: random(.35, 1.15),
-            depth: random(.2, 1)
+        // Chỉ tạo lại sao khi chiều rộng đổi (tránh "nhảy" khi thanh địa chỉ mobile co giãn)
+        if (w !== lastW || !stars.length) {
+          lastW = w;
+          const n = Math.min(small() ? 115 : 210, Math.max(45, Math.floor(w * h / 6500)));
+          stars = Array.from({ length: n }, () => ({
+            x: rnd(0, w), y: rnd(0, h), r: rnd(.35, 1.35),
+            phase: rnd(0, 6.2832), speed: rnd(.35, 1.15), depth: rnd(.2, 1)
           }));
         }
+        if (motion.matches) paintStatic();
+      }
 
-        function scheduleShootingStar() {
-          window.clearTimeout(timerId);
-          if (document.hidden || disposed) return;
-          timerId = window.setTimeout(() => {
-            if (!document.hidden && !disposed) {
-              if (shootingStars.length < 2) {
-                const angle = random(28, 48) * Math.PI / 180;
-                const speed = random(360, 560);
-                shootingStars.push({
-                  x: random(width * .45, width * 1.05),
-                  y: random(0, height * .38),
-                  vx: -Math.cos(angle) * speed,
-                  vy: Math.sin(angle) * speed,
-                  length: random(65, 115),
-                  life: 1,
-                  decay: random(.75, 1.15)
-                });
-              }
-              scheduleShootingStar();
-            }
-          }, random(4500, 8500));
+      function drawStars(time) {
+        const R = small() ? 105 : 145;
+        const near = [];
+        for (const s of stars) {
+          const a = Math.max(.12, .42 + .38 * Math.sin(time * s.speed + s.phase));
+          const x = (s.x - par.x * s.depth + w) % w;
+          const y = (s.y - par.y * s.depth + h) % h;
+          ctx.fillStyle = `rgba(235,247,255,${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, s.r, 0, 6.2832);
+          ctx.fill();
+          if (!coarse && pointer.x >= 0 && Math.hypot(x - pointer.x, y - pointer.y) < R) near.push({ x, y });
         }
-
-        function drawStars(time) {
-          const nearby = [];
-          const radius = isSmallScreen() ? 105 : 145;
-          const cellSize = 90;
-          const grid = new Map();
-
-          for (const star of stars) {
-            const alpha = .42 + .38 * Math.sin(time * star.speed + star.phase);
-            const x = (star.x - parallax.x * star.depth + width) % width;
-            const y = (star.y - parallax.y * star.depth + height) % height;
-
+        ctx.lineWidth = .7;
+        for (let i = 0; i < near.length; i++) {
+          for (let j = i + 1; j < near.length; j++) {
+            const a = near[i], b = near[j];
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d > 78) continue;
+            const prox = Math.max(0, 1 - Math.hypot(a.x - pointer.x, a.y - pointer.y) / R);
+            ctx.strokeStyle = `rgba(125,211,252,${(prox * (1 - d / 78) * .34).toFixed(3)})`;
             ctx.beginPath();
-            ctx.arc(x, y, star.radius, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(235,247,255,${Math.max(.12, alpha).toFixed(3)})`;
-            ctx.fill();
-
-            if (!coarsePointer && pointer.x >= 0 && Math.hypot(x - pointer.x, y - pointer.y) < radius) {
-              const point = { x, y };
-              nearby.push(point);
-              const gx = Math.floor(x / cellSize);
-              const gy = Math.floor(y / cellSize);
-              const key = gx + "," + gy;
-              if (!grid.has(key)) grid.set(key, []);
-              grid.get(key).push(point);
-            }
-          }
-
-          if (nearby.length < 2) return;
-          ctx.lineWidth = .7;
-          for (const point of nearby) {
-            const gx = Math.floor(point.x / cellSize);
-            const gy = Math.floor(point.y / cellSize);
-            for (let ox = -1; ox <= 1; ox++) {
-              for (let oy = -1; oy <= 1; oy++) {
-                const bucket = grid.get((gx + ox) + "," + (gy + oy));
-                if (!bucket) continue;
-                for (const other of bucket) {
-                  if (other === point) continue;
-                  const dx = other.x - point.x;
-                  const dy = other.y - point.y;
-                  const distance = Math.hypot(dx, dy);
-                  if (distance > 78 || (other.x < point.x || (other.x === point.x && other.y <= point.y))) continue;
-                  const proximity = Math.max(0, 1 - Math.hypot(point.x - pointer.x, point.y - pointer.y) / radius);
-                  ctx.strokeStyle = `rgba(125,211,252,${(proximity * (1 - distance / 78) * .34).toFixed(3)})`;
-                  ctx.beginPath();
-                  ctx.moveTo(point.x, point.y);
-                  ctx.lineTo(other.x, other.y);
-                  ctx.stroke();
-                }
-              }
-            }
-          }
-        }
-
-        function drawShootingStars(dt) {
-          for (let i = shootingStars.length - 1; i >= 0; i--) {
-            const star = shootingStars[i];
-            star.x += star.vx * dt;
-            star.y += star.vy * dt;
-            star.life -= star.decay * dt;
-
-            if (star.life <= 0 || star.x < -180 || star.y > height + 180) {
-              shootingStars.splice(i, 1);
-              continue;
-            }
-
-            const tailX = star.x - (star.vx / Math.hypot(star.vx, star.vy)) * star.length;
-            const tailY = star.y - (star.vy / Math.hypot(star.vx, star.vy)) * star.length;
-            const gradient = ctx.createLinearGradient(star.x, star.y, tailX, tailY);
-            gradient.addColorStop(0, `rgba(255,255,255,${star.life})`);
-            gradient.addColorStop(.35, `rgba(125,211,252,${star.life * .55})`);
-            gradient.addColorStop(1, "rgba(255,255,255,0)");
-            ctx.beginPath();
-            ctx.moveTo(star.x, star.y);
-            ctx.lineTo(tailX, tailY);
-            ctx.strokeStyle = gradient;
-            ctx.lineWidth = 1.6;
-            ctx.lineCap = "round";
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
             ctx.stroke();
           }
         }
-
-        function frame(now) {
-          if (disposed || document.hidden) {
-            rafId = 0;
-            return;
-          }
-          const dt = Math.min((now - (lastTime || now)) / 1000, .04);
-          lastTime = now;
-          elapsed += dt;
-
-          ctx.clearRect(0, 0, width, height);
-          const ease = 1 - Math.pow(.001, dt);
-          parallax.x += (targetParallax.x - parallax.x) * ease;
-          parallax.y += (targetParallax.y - parallax.y) * ease;
-
-          drawStars(elapsed);
-          drawShootingStars(dt);
-          rafId = window.requestAnimationFrame(frame);
-        }
-
-        function start() {
-          if (disposed || document.hidden || rafId) return;
-          lastTime = 0;
-          rafId = window.requestAnimationFrame(frame);
-          scheduleShootingStar();
-        }
-
-        function stop() {
-          window.clearTimeout(timerId);
-          timerId = 0;
-          if (rafId) window.cancelAnimationFrame(rafId);
-          rafId = 0;
-          lastTime = 0;
-        }
-
-        let resizeTimer = 0;
-        window.addEventListener("resize", () => {
-          window.clearTimeout(resizeTimer);
-          resizeTimer = window.setTimeout(resize, 120);
-        }, { passive: true });
-
-        if (!coarsePointer) {
-          // Star interaction follows the pointer across the page.
-          window.addEventListener("pointermove", event => {
-            pointer.x = event.clientX;
-            pointer.y = event.clientY;
-            targetParallax.x = (event.clientX - width / 2) * .01;
-            targetParallax.y = (event.clientY - height / 2) * .01;
-          }, { passive: true });
-
-          document.documentElement.addEventListener("pointerleave", () => {
-            pointer.x = pointer.y = -1000;
-            targetParallax.x = targetParallax.y = 0;
-          }, { passive: true });
-
-
-        }
-
-        document.addEventListener("visibilitychange", () => {
-          if (document.hidden) {
-            stop();
-            shootingStars.length = 0;
-          } else {
-            start();
-          }
-        });
-
-        window.addEventListener("pagehide", () => {
-          disposed = true;
-          stop();
-          window.clearTimeout(resizeTimer);
-        }, { once: true });
-
-        resize();
-        start();
       }
+
+      function drawShooting(dt) {
+        for (let i = shooting.length - 1; i >= 0; i--) {
+          const s = shooting[i];
+          s.x += s.ux * s.speed * dt;
+          s.y += s.uy * s.speed * dt;
+          s.life -= s.decay * dt;
+          if (s.life <= 0 || s.x < -180 || s.y > h + 180) { shooting.splice(i, 1); continue; }
+
+          const tx = s.x - s.ux * s.len, ty = s.y - s.uy * s.len;
+          const g = ctx.createLinearGradient(s.x, s.y, tx, ty);
+          g.addColorStop(0, `rgba(255,255,255,${s.life})`);
+          g.addColorStop(.35, `rgba(125,211,252,${s.life * .55})`);
+          g.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(tx, ty);
+          ctx.strokeStyle = g;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      function paintStatic() {
+        ctx.clearRect(0, 0, w, h);
+        drawStars(0);
+      }
+
+      function scheduleShot() {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (!raf) return;
+          if (shooting.length < 2) {
+            const angle = rnd(28, 48) * Math.PI / 180;
+            shooting.push({
+              x: rnd(w * .45, w * 1.05), y: rnd(0, h * .38),
+              ux: -Math.cos(angle), uy: Math.sin(angle),
+              speed: rnd(360, 560), len: rnd(65, 115), life: 1, decay: rnd(.75, 1.15)
+            });
+          }
+          scheduleShot();
+        }, rnd(4500, 8500));
+      }
+
+      function frame(now) {
+        if (document.hidden || motion.matches) { raf = 0; return; }
+        const dt = Math.min((now - (last || now)) / 1000, .04);
+        last = now;
+        t += dt;
+        const k = 1 - Math.pow(.001, dt);
+        par.x += (target.x - par.x) * k;
+        par.y += (target.y - par.y) * k;
+        ctx.clearRect(0, 0, w, h);
+        drawStars(t);
+        drawShooting(dt);
+        raf = requestAnimationFrame(frame);
+      }
+
+      function start() {
+        if (raf || document.hidden || motion.matches) return;
+        last = 0;
+        raf = requestAnimationFrame(frame);
+        scheduleShot();
+      }
+
+      function stop() {
+        clearTimeout(timer);
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+
+      function sync() {
+        stop();
+        shooting.length = 0;
+        if (motion.matches) paintStatic(); else start();
+      }
+
+      addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 120);
+      }, { passive: true });
+
+      if (!coarse) {
+        addEventListener("pointermove", e => {
+          pointer.x = e.clientX;
+          pointer.y = e.clientY;
+          target.x = (e.clientX - w / 2) * .01;
+          target.y = (e.clientY - h / 2) * .01;
+        }, { passive: true });
+        document.documentElement.addEventListener("pointerleave", () => {
+          pointer.x = pointer.y = -1000;
+          target.x = target.y = 0;
+        }, { passive: true });
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { stop(); shooting.length = 0; } else { start(); }
+      });
+      addEventListener("pagehide", stop);
+      addEventListener("pageshow", e => { if (e.persisted) sync(); }); // khôi phục từ bfcache
+      motion.addEventListener("change", sync);
+
+      resize();
+      sync();
     })();
   </script>
 </body>
