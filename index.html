@@ -806,7 +806,7 @@
       });
     });
 
-    // --- ĐIỀU KHIỂN NHẠC NỀN: SHUFFLE BAG KHÔNG LẶP TRONG VÒNG + FADE CHẠY KỂ CẢ KHI ĐỔI TAB ---
+    // --- ĐIỀU KHIỂN NHẠC NỀN: SHUFFLE BAG + FADE (CHỈ KHI TAB ĐANG MỞ) + MEDIA SESSION (KHI RA NGOÀI TAB / KHÓA MÀN HÌNH) ---
     const bgMusic = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
     const switchMusicBtn = document.getElementById("switch-music-btn");
@@ -841,14 +841,21 @@
       }
     })();
     const prettyName = (f) => f.replace(/\.mp3$/i, "").replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ");
+    const hasMediaSession = "mediaSession" in navigator && typeof MediaMetadata !== "undefined";
 
     let playQueue = [];
     let currentTrack = "";
-    let autoSwitching = false;
+    let pendingNext = "";          // bài kế tiếp đang chờ fade-out xong
     let fadeIntervalId = null;
     let fadeToken = 0;
-    let isSwitchingTrack = false;
+    let playToken = 0;             // mỗi lần phát bài mới +1; kết quả play() cũ bị bỏ qua
+    let isSwitching = false;       // đang đổi bài / đang tải bài mới
     let userPausedManually = false;
+    let failStreak = 0;
+
+    // Tab ẩn thì timer bị trình duyệt làm chậm -> không fade, cắt bài ngay cho chắc.
+    const canFade = () => VOLUME_SUPPORTED && !document.hidden;
+    const isActive = () => isSwitching || (!bgMusic.paused && !userPausedManually);
 
     function refillQueue(avoidTrack = currentTrack) {
       const list = [...randomPlaylist];
@@ -865,9 +872,7 @@
 
     function pickNextTrack() {
       if (!randomPlaylist.length) return "";
-      if (playQueue.length === 0) {
-        refillQueue(currentTrack);
-      }
+      if (playQueue.length === 0) refillQueue(currentTrack);
       const next = playQueue.shift();
       if (next === currentTrack && randomPlaylist.length > 1) {
         if (playQueue.length === 0) refillQueue(currentTrack);
@@ -904,8 +909,7 @@
           clearInterval(fadeIntervalId);
           return;
         }
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(1, elapsed / durationMs);
+        const progress = Math.min(1, (Date.now() - startTime) / durationMs);
         const eased = progress < 0.5
           ? 2 * progress * progress
           : 1 - Math.pow(-2 * progress + 2, 2) / 2;
@@ -921,138 +925,191 @@
       }, 40);
     }
 
+    // --- MEDIA SESSION: tên bài + nút play/pause/next trên màn hình khóa, thông báo, phím media ---
+    function updateMediaSession(fileName) {
+      if (!hasMediaSession) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: prettyName(fileName),
+          artist: "HoangTienMinh",
+          album: "Nhạc nền"
+        });
+      } catch {}
+    }
+
     function syncPlayState() {
-      if (!bgMusic.paused || isSwitchingTrack) {
-        musicBtn.textContent = "⏸️ Tắt nhạc";
-        musicBtn.classList.add("playing");
-      } else {
-        musicBtn.textContent = "🎵 Bật nhạc";
-        musicBtn.classList.remove("playing");
+      const active = isActive();
+      musicBtn.textContent = active ? "⏸️ Tắt nhạc" : "🎵 Bật nhạc";
+      musicBtn.classList.toggle("playing", active);
+      if (hasMediaSession) {
+        try { navigator.mediaSession.playbackState = active ? "playing" : "paused"; } catch {}
       }
     }
 
-    function startTrackImmediately(fileName, { fadeIn = true, announce = true } = {}) {
+    function startTrack(fileName, { fadeIn = true, announce = true } = {}) {
       if (!fileName) return;
+      const token = ++playToken;
+      cancelVolumeFade();
+      pendingNext = "";
       userPausedManually = false;
+      isSwitching = true;
       currentTrack = fileName;
       bgMusic.dataset.started = "1";
+
+      const useFade = fadeIn && canFade();
       bgMusic.src = encodeURI(`${MUSIC_DIR}${fileName}`);
-      bgMusic.load();
-      bgMusic.volume = VOLUME_SUPPORTED && fadeIn ? 0.02 : TARGET_VOLUME;
+      bgMusic.volume = useFade ? 0.02 : TARGET_VOLUME;
+      updateMediaSession(fileName);
+      syncPlayState();
 
       bgMusic.play().then(() => {
-        autoSwitching = false;
-        isSwitchingTrack = false;
+        if (token !== playToken) return;       // đã có yêu cầu mới hơn / người dùng đã tắt
+        isSwitching = false;
+        failStreak = 0;
         syncPlayState();
-        if (fadeIn) {
-          fadeVolumeTo(TARGET_VOLUME, 1200);
-        } else {
-          bgMusic.volume = TARGET_VOLUME;
-        }
+        if (useFade) fadeVolumeTo(TARGET_VOLUME, 1200);
+        else bgMusic.volume = TARGET_VOLUME;
         if (announce) showToast(`Đang phát: ${prettyName(fileName)}`);
       }).catch((error) => {
-        autoSwitching = false;
-        isSwitchingTrack = false;
-        console.warn("Không phát được bài nhạc:", fileName, error);
+        if (token !== playToken || (error && error.name === "AbortError")) return;
+        isSwitching = false;
         bgMusic.volume = TARGET_VOLUME;
-        syncPlayState();
-        if (announce) showToast(`Không thể phát tệp ${prettyName(fileName)}!`);
+        if (error && error.name === "NotAllowedError") {
+          syncPlayState();
+          showToast("Trình duyệt đang chặn tự phát. Hãy bấm “Bật nhạc”.");
+        } else {
+          onTrackFailed();
+        }
       });
     }
 
-    function switchTrackWithFade(fileName, { announce = true } = {}) {
+    // Bài lỗi (thiếu file, sai tên...) -> tự nhảy sang bài khác, tối đa một vòng playlist.
+    function onTrackFailed() {
+      if (userPausedManually || !currentTrack) return;
+      isSwitching = false;
+      failStreak += 1;
+      if (failStreak < randomPlaylist.length) {
+        showToast(`Không phát được ${prettyName(currentTrack)}, chuyển bài khác...`);
+        startTrack(pickNextTrack(), { fadeIn: false, announce: false });
+      } else {
+        failStreak = 0;
+        syncPlayState();
+        showToast("Không phát được bài nào. Hãy kiểm tra thư mục music/.");
+      }
+    }
+
+    function switchTrack(fileName, { announce = true } = {}) {
       if (!randomPlaylist.length) return;
       const nextFile = fileName || pickNextTrack();
-      if (isSwitchingTrack) {
-        cancelVolumeFade();
-        autoSwitching = true;
-        isSwitchingTrack = true;
-        syncPlayState();
-        if (announce) showToast(`Đang phát: ${prettyName(nextFile)}`);
-        startTrackImmediately(nextFile, { fadeIn: true, announce: false });
-        return;
-      }
-      if (!bgMusic.paused && bgMusic.currentTime > 0 && bgMusic.volume > 0.02) {
-        isSwitchingTrack = true;
-        autoSwitching = true;
+      cancelVolumeFade();
+      const audible = !bgMusic.paused && bgMusic.currentTime > 0 && bgMusic.volume > 0.02;
+
+      if (audible && !isSwitching && canFade()) {
+        const token = ++playToken;
+        isSwitching = true;
+        userPausedManually = false;
+        pendingNext = nextFile;
         syncPlayState();
         if (announce) showToast(`Đang đổi bài: ${prettyName(nextFile)}...`);
-        fadeVolumeTo(0, 1600, () => {
-          bgMusic.pause();
-          startTrackImmediately(nextFile, { fadeIn: true, announce: true });
+        fadeVolumeTo(0, 1400, () => {
+          if (token !== playToken) return;
+          startTrack(nextFile, { fadeIn: true, announce: true });
         });
       } else {
-        isSwitchingTrack = true;
-        autoSwitching = true;
-        startTrackImmediately(nextFile, { fadeIn: true, announce });
+        startTrack(nextFile, { fadeIn: true, announce });
       }
     }
 
-    function triggerAutoNextTrack() {
-      if (userPausedManually || autoSwitching || isSwitchingTrack || randomPlaylist.length === 0) return;
-      switchTrackWithFade(pickNextTrack(), { announce: true });
-    }
+    function pauseMusic() {
+      userPausedManually = true;
+      playToken += 1;               // vô hiệu mọi play() đang chờ
+      pendingNext = "";
+      isSwitching = false;
+      cancelVolumeFade();
 
-    musicBtn.addEventListener("click", () => {
-      if (!bgMusic.paused || isSwitchingTrack) {
-        userPausedManually = true;
-        isSwitchingTrack = false;
-        autoSwitching = false;
+      const finish = () => {
+        bgMusic.pause();
+        bgMusic.volume = TARGET_VOLUME;
         syncPlayState();
-        fadeVolumeTo(0, 1200, () => {
-          bgMusic.pause();
-          bgMusic.volume = TARGET_VOLUME;
-          syncPlayState();
-        });
+      };
+
+      syncPlayState();
+      if (!bgMusic.paused && bgMusic.currentTime > 0 && canFade() && bgMusic.volume > 0.05) {
+        fadeVolumeTo(0, 1000, finish);
       } else {
-        userPausedManually = false;
-        if (!bgMusic.dataset.started || !currentTrack) {
-          startTrackImmediately(pickNextTrack(), { fadeIn: true, announce: true });
-          return;
-        }
-        bgMusic.volume = VOLUME_SUPPORTED ? 0.02 : TARGET_VOLUME;
-        bgMusic.play().then(() => {
-          syncPlayState();
-          fadeVolumeTo(TARGET_VOLUME, 900);
-        }).catch(() => {
-          startTrackImmediately(pickNextTrack(), { fadeIn: true, announce: true });
-        });
+        finish();
       }
-    });
+    }
+
+    function resumeMusic() {
+      userPausedManually = false;
+      cancelVolumeFade();
+
+      if (!bgMusic.dataset.started || !currentTrack || bgMusic.ended || bgMusic.error) {
+        startTrack(pickNextTrack(), { fadeIn: true, announce: true });
+        return;
+      }
+      if (!bgMusic.paused) {        // đang fade-out để tắt -> bật lại luôn
+        syncPlayState();
+        fadeVolumeTo(TARGET_VOLUME, 900);
+        return;
+      }
+
+      const token = ++playToken;
+      bgMusic.volume = canFade() ? 0.02 : TARGET_VOLUME;
+      syncPlayState();
+      bgMusic.play().then(() => {
+        if (token !== playToken) return;
+        syncPlayState();
+        fadeVolumeTo(TARGET_VOLUME, 900);
+      }).catch((error) => {
+        if (token !== playToken || (error && error.name === "AbortError")) return;
+        startTrack(pickNextTrack(), { fadeIn: true, announce: true });
+      });
+    }
+
+    musicBtn.addEventListener("click", () => (isActive() ? pauseMusic() : resumeMusic()));
 
     switchMusicBtn.addEventListener("click", () => {
-      userPausedManually = false;
-      switchTrackWithFade(pickNextTrack(), { announce: true });
+      switchTrack(pickNextTrack(), { announce: true });
     });
 
+    // Hết bài: luôn chạy được cả khi tab ẩn / khóa màn hình (không phụ thuộc timer).
     bgMusic.addEventListener("ended", () => {
-      triggerAutoNextTrack();
-    });
-
-    bgMusic.addEventListener("error", () => {
       if (userPausedManually) return;
-      autoSwitching = false;
-      isSwitchingTrack = false;
-      syncPlayState();
-      showToast(`Lỗi tệp: ${prettyName(currentTrack || "nhạc")}`);
-    });
-
-    bgMusic.addEventListener("play", syncPlayState);
-    bgMusic.addEventListener("pause", syncPlayState);
-
-    bgMusic.addEventListener("timeupdate", () => {
-      if (
-        !userPausedManually &&
-        !bgMusic.paused &&
-        !autoSwitching &&
-        !isSwitchingTrack &&
-        Number.isFinite(bgMusic.duration) &&
-        bgMusic.duration > 2.2 &&
-        bgMusic.duration - bgMusic.currentTime <= (VOLUME_SUPPORTED ? 1.7 : 0.15)
-      ) {
-        triggerAutoNextTrack();
+      if (pendingNext) {
+        startTrack(pendingNext, { fadeIn: true, announce: true });
+      } else if (!isSwitching) {
+        startTrack(pickNextTrack(), { fadeIn: true, announce: true });
       }
     });
+
+    bgMusic.addEventListener("error", onTrackFailed);
+    bgMusic.addEventListener("play", syncPlayState);
+    bgMusic.addEventListener("pause", () => { if (!bgMusic.ended) syncPlayState(); });
+
+    // Fade-out cuối bài chỉ khi tab đang mở; tab ẩn thì để sự kiện "ended" lo.
+    bgMusic.addEventListener("timeupdate", () => {
+      if (userPausedManually || bgMusic.paused || isSwitching || document.hidden || !VOLUME_SUPPORTED) return;
+      const d = bgMusic.duration;
+      if (Number.isFinite(d) && d > 4 && d - bgMusic.currentTime <= 1.7) {
+        switchTrack(pickNextTrack(), { announce: true });
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncPlayState();
+    });
+
+    if (hasMediaSession) {
+      const setAction = (name, handler) => {
+        try { navigator.mediaSession.setActionHandler(name, handler); } catch {}
+      };
+      setAction("play", () => { if (!isActive()) resumeMusic(); });
+      setAction("pause", () => { if (isActive()) pauseMusic(); });
+      setAction("nexttrack", () => switchTrack(pickNextTrack(), { announce: false }));
+      setAction("previoustrack", () => { bgMusic.currentTime = 0; });
+    }
 
     // --- CỰC QUANG XANH TÍM DỊU CHẬM + NỐI SAO + ĐỔI MÀU ĐÚNG NỀN ---
     const canvas = document.getElementById("sky-canvas");
