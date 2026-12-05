@@ -105,46 +105,63 @@
       margin-bottom: 24px;
       transition: transform 0.3s ease;
     }
-
     .avatar-container:hover {
       transform: scale(1.03);
     }
-
     .avatar-container::before {
       content: '';
       position: absolute;
-      inset: -7px;
+      inset: -6px;
       border-radius: 50%;
-      background: linear-gradient(45deg, #ff0055, #00ffff, #ff00ff, #38ef7d, #ff0055);
-      background-size: 400%;
-      z-index: 0;
-      animation: glowingBorder 4s linear infinite;
+      background: conic-gradient(
+        from 0deg,
+        #8b00ff,
+        #a020ff,
+        #5125ff,
+        #174bff,
+        #087cff,
+        #00dfff,
+        #00ffff,
+        #087cff,
+        #5125ff,
+        #8b00ff
+      );
       filter: blur(6px);
-      opacity: 0.88;
+      opacity: 0.58;
+      z-index: 0;
+      transition: opacity 0.3s ease;
     }
-
+    .avatar-container:hover::before {
+      opacity: 0.82;
+    }
     .avatar-container::after {
       content: '';
       position: absolute;
       inset: -3px;
       border-radius: 50%;
-      background: linear-gradient(120deg, #38ef7d, #11998e, #ff4757, #ffffff);
-      background-size: 300%;
+      background: conic-gradient(
+        from 0deg,
+        #a020ff,
+        #8125ff,
+        #462cff,
+        #174bff,
+        #087cff,
+        #00bfff,
+        #5fffff,
+        #00cfff,
+        #174bff,
+        #a020ff
+      );
       z-index: 0;
-      animation: spinRing 6s linear infinite;
+      box-shadow:
+        0 0 5px rgba(101, 53, 255, 0.55),
+        0 0 10px rgba(35, 100, 255, 0.45);
+      animation: spinRing 12s linear infinite;
     }
-
-    @keyframes glowingBorder {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
     @keyframes spinRing {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
-
     .avatar-inner {
       position: relative;
       z-index: 1;
@@ -153,10 +170,9 @@
       border-radius: 50%;
       overflow: hidden;
       background: #050505;
-      border: 3px solid rgba(255, 255, 255, 0.92);
+      border: 2.5px solid rgba(255, 255, 255, 0.88);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
     }
-
     .avatar {
       width: 100%;
       height: 100%;
@@ -165,7 +181,6 @@
       transform: scale(1.15);
       display: block;
     }
-
     .hero-heading {
       display: flex;
       flex-direction: column;
@@ -176,7 +191,6 @@
       font-weight: 700;
       line-height: 1.25;
     }
-
     .heading-line {
       display: inline-flex;
       align-items: center;
@@ -184,7 +198,6 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-
     .spectral-title,
     .spectral-highlight,
     .subtitle {
@@ -192,7 +205,6 @@
       background-clip: text;
       color: transparent;
     }
-
     /* Tiêu đề chính: quang phổ trôi chậm rãi (15s) */
     .spectral-title {
       font-size: inherit;
