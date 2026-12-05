@@ -1521,23 +1521,22 @@
         let signalingRetryCount = 0;
         const PEER_PREFIX = 'htm-cosmic-royal-v3-';
 
-        const TURN_SERVERS = [
-            { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
-            { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
-            { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+        // ICE: giữ ít máy chủ (trình duyệt chậm khi > 4 URL). Khi tự đặt `config`, PeerJS BỎ HẲN danh sách mặc định
+        // (gồm TURN của PeerJS) nên phải khai báo lại. TURN openrelay.metered.ca với tài khoản công khai đã ngừng hoạt động.
+        // Muốn chắc hơn nữa (4G/CGNAT, mạng chặn UDP): lấy TURN miễn phí có tài khoản (Metered, Cloudflare...) và dán vào đây.
+        const EXTRA_TURN_SERVERS = [
+            // { urls: ['turn:HOST:80', 'turns:HOST:443?transport=tcp'], username: '...', credential: '...' }
         ];
         const PEER_CONFIG = {
-            debug: 0,
+            debug: 1,
             config: {
                 iceServers: [
                     { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' },
-                    { urls: 'stun:stun2.l.google.com:19302' },
-                    { urls: 'stun:stun3.l.google.com:19302' },
                     { urls: 'stun:stun.cloudflare.com:3478' },
-                    ...TURN_SERVERS
+                    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+                    ...EXTRA_TURN_SERVERS
                 ],
-                iceCandidatePoolSize: 10
+                sdpSemantics: 'unified-plan'
             }
         };
 
@@ -2065,7 +2064,7 @@
                 if (Date.now() - lastPongTime > 10000) {
                     setConnectionStatus('waiting', 'Mạng yếu, đang đồng bộ lại...');
                     if (!isHost && roomCode) {
-                        attemptGuestReconnect();
+                        attemptGuestReconnect(true);
                     }
                 }
             }, 3000);
@@ -2073,6 +2072,7 @@
 
         function cleanupPeer() {
             stopHeartbeat();
+            clearJoinTimer();
             clearPendingDrawOffer(false);
             if (conn) {
                 try { conn.close(); } catch (e) {}
@@ -2166,7 +2166,7 @@
                     });
                     return;
                 }
-                if (!guestCid) guestCid = cid || 'anon';
+                incomingConn.on('open', () => { if (!guestCid) guestCid = cid || 'anon'; });
                 const oldConn = conn;
                 conn = incomingConn;
                 if (oldConn && oldConn !== incomingConn) { try { oldConn.close(); } catch (e) {} }
@@ -2240,56 +2240,115 @@
             document.getElementById('room-share-box').classList.remove('hidden');
             document.getElementById('display-room-code').textContent = roomCode;
 
-            peer = new Peer(PEER_CONFIG);
+            joinAttempt = 0;
+            startGuestPeer();
+        }
 
-            peer.on('open', () => {
-                conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true, metadata: { cid: CLIENT_ID } });
-                setupConnectionHandlers();
-            });
+        // --- KHÁCH: kết nối tới chủ phòng, tự thử lại cho tới khi thông ---
+        const JOIN_TIMEOUT_MS = 12000;
+        const MAX_JOIN_ATTEMPTS = 6;
+        let joinAttempt = 0;
+        let joinTimer = null;
+        let lastConnectStart = 0;
 
-            peer.on('disconnected', () => {
-                if (peer && !peer.destroyed) {
-                    try { peer.reconnect(); } catch (e) {}
+        function clearJoinTimer() {
+            if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
+        }
+
+        function scheduleGuestRetry(delayMs, rebuild = false) {
+            clearJoinTimer();
+            joinTimer = setTimeout(() => {
+                joinTimer = null;
+                if (rebuild) startGuestPeer(); else guestConnectToHost();
+            }, delayMs);
+        }
+
+        function startGuestPeer() {
+            const code = roomCode;
+            if (conn) { const oldConn = conn; conn = null; try { oldConn.close(); } catch (e) {} }
+            if (peer) { const oldPeer = peer; peer = null; try { oldPeer.destroy(); } catch (e) {} }
+
+            const myPeer = new Peer(PEER_CONFIG);
+            peer = myPeer;
+
+            myPeer.on('open', () => { if (peer === myPeer) guestConnectToHost(); });
+
+            myPeer.on('disconnected', () => {
+                if (peer === myPeer && !myPeer.destroyed) {
+                    try { myPeer.reconnect(); } catch (e) {}
                 }
             });
 
-            peer.on('error', (err) => {
+            myPeer.on('error', (err) => {
+                if (peer !== myPeer) return;
                 console.error('Peer error:', err);
                 if (err.type === 'peer-unavailable') {
-                    setConnectionStatus('error', 'Không tìm thấy phòng');
-                    showToast(`Không tìm thấy phòng ${roomCode}. Hãy kiểm tra lại mã!`, 'error');
-                } else {
-                    const serverIssue = ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type);
-                    if (serverIssue && signalingRetryCount < 3) {
-                        signalingRetryCount++;
-                        setConnectionStatus('waiting', 'Đang thử kết nối lại...');
-                        setTimeout(() => {
-                            if (gameMode === 'online' && !isHost && roomCode === cleanCode && (!conn || !conn.open)) {
-                                joinOnlineRoom(cleanCode);
-                            }
-                        }, 1800 * signalingRetryCount);
+                    // Chủ phòng chưa sẵn sàng hoặc đang nối lại máy chủ ghép phòng: chờ rồi thử lại vài lần
+                    if (joinAttempt < MAX_JOIN_ATTEMPTS) {
+                        setConnectionStatus('waiting', `Đang chờ chủ phòng ${code}...`);
+                        scheduleGuestRetry(2500);
                         return;
                     }
-                    setConnectionStatus('error', 'Lỗi kết nối P2P');
-                    showToast('Không kết nối được tới máy chủ hoặc đối thủ. Kiểm tra mạng rồi thử lại.', 'error');
+                    setConnectionStatus('error', 'Không tìm thấy phòng');
+                    showToast(`Không tìm thấy phòng ${code}. Hãy kiểm tra lại mã!`, 'error');
+                    return;
                 }
+                const serverIssue = ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type);
+                if (serverIssue && signalingRetryCount < 5) {
+                    signalingRetryCount++;
+                    setConnectionStatus('waiting', 'Đang thử kết nối lại...');
+                    clearJoinTimer();
+                    joinTimer = setTimeout(() => {
+                        joinTimer = null;
+                        if (gameMode === 'online' && !isHost && roomCode === code && (!conn || !conn.open)) startGuestPeer();
+                    }, 1800 * signalingRetryCount);
+                    return;
+                }
+                setConnectionStatus('error', 'Lỗi kết nối P2P');
+                showToast('Không kết nối được tới máy chủ hoặc đối thủ. Kiểm tra mạng rồi thử lại.', 'error');
             });
         }
 
-        function attemptGuestReconnect() {
-            if (gameMode !== 'online' || isHost || !peer || peer.destroyed) return;
-            if (Date.now() - lastReconnectAt < 6000) return;
+        function guestConnectToHost(force = false) {
+            clearJoinTimer();
+            if (gameMode !== 'online' || isHost || !roomCode) return;
+            if (!force && conn && conn.open) return;
+            if (!peer || peer.destroyed) { startGuestPeer(); return; }
+            if (peer.disconnected) {
+                try { peer.reconnect(); } catch (e) { startGuestPeer(); }
+                return;                 // sự kiện 'open' sẽ gọi lại hàm này
+            }
+
+            joinAttempt++;
+            if (joinAttempt > MAX_JOIN_ATTEMPTS) {
+                setConnectionStatus('error', 'Lỗi kết nối P2P');
+                showToast('Không thể kết nối P2P tới đối thủ. Có thể mạng đang chặn kết nối trực tiếp hoặc phòng đã đóng.', 'error');
+                return;
+            }
+            setConnectionStatus('waiting', joinAttempt === 1 ? `Đang kết nối ${roomCode}...` : `Đang thử kết nối lại (${joinAttempt}/${MAX_JOIN_ATTEMPTS})...`);
+
+            if (conn) { const oldConn = conn; conn = null; try { oldConn.close(); } catch (e) {} }
+            lastConnectStart = Date.now();
+            conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true, metadata: { cid: CLIENT_ID } });
+            setupConnectionHandlers();
+
+            const thisConn = conn;
+            joinTimer = setTimeout(() => {
+                joinTimer = null;
+                // Hết giờ mà chưa mở: thử lại; lần 3 và 5 thì dựng lại peer hoàn toàn (ID, WebSocket, ICE mới)
+                if (conn === thisConn && !thisConn.open) scheduleGuestRetry(0, joinAttempt === 3 || joinAttempt === 5);
+            }, JOIN_TIMEOUT_MS);
+        }
+
+        function attemptGuestReconnect(force = false) {
+            if (gameMode !== 'online' || isHost || !roomCode) return;
+            if (!force && conn && conn.open) return;
+            // đang bắt tay dở (chuyển tab, có mạng lại...) thì đừng làm lại từ đầu
+            if (!force && conn && !conn.open && Date.now() - lastConnectStart < JOIN_TIMEOUT_MS) return;
+            if (Date.now() - lastReconnectAt < 3000) return;
             lastReconnectAt = Date.now();
-            try {
-                if (peer.disconnected) peer.reconnect();
-                if (conn) conn.close();
-                conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true, metadata: { cid: CLIENT_ID } });
-                setupConnectionHandlers();
-            } catch (e) {}
-            clearTimeout(reconnectTimer);
-            reconnectTimer = setTimeout(() => {
-                if (gameMode === 'online' && !isHost && (!conn || !conn.open) && reconnectTries++ < 10) attemptGuestReconnect();
-            }, 7000);
+            joinAttempt = 0;            // mất kết nối giữa chừng -> cho thử lại đủ số lần
+            guestConnectToHost(force);
         }
 
         function joinOnlineRoomFromInput() {
@@ -2321,17 +2380,17 @@
 
         function setupConnectionHandlers() {
             const thisConn = conn;
-            if (!isHost) {
-                setTimeout(() => {
-                    if (thisConn === conn && !thisConn.open && gameMode === 'online' && !isGameOver) {
-                        setConnectionStatus('error', 'Lỗi kết nối P2P');
-                        showToast('Không thể kết nối P2P tới đối thủ. Có thể mạng đang chặn kết nối trực tiếp hoặc phòng đã đóng.', 'error');
-                    }
-                }, 15000);
-            }
-            thisConn.on('error', (e) => console.error('Conn error:', e));
+            let wasOpen = false;
+            thisConn.on('error', (e) => {
+                console.error('Conn error:', e);
+                // Khách: ICE hỏng trước khi mở được -> thử lại ngay thay vì đợi hết giờ
+                if (!isHost && thisConn === conn && !wasOpen) scheduleGuestRetry(1200);
+            });
             thisConn.on('open', () => {
                 if (thisConn !== conn) return;
+                wasOpen = true;
+                clearJoinTimer();
+                joinAttempt = 0;
                 lastPongTime = Date.now();
                 setConnectionStatus('connected', `Phòng ${roomCode}`);
                 reconnectTries = 0;
@@ -2557,6 +2616,10 @@
 
             thisConn.on('close', () => {
                 if (thisConn !== conn) return;
+                if (!wasOpen) {            // chưa từng thông: không báo "mất kết nối", khách tự thử lại
+                    if (!isHost) scheduleGuestRetry(1200);
+                    return;
+                }
                 stopHeartbeat();
                 clearPendingDrawOffer(false);
                 pendingRematchOffer = false;
