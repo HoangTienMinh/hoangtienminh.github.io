@@ -132,7 +132,6 @@
             }
         }
 
-        /* Enlarged chessboard & player bars in local 2-player tabletop mode */
         body.mode-local .board-wrapper {
             max-width: min(93vw, 620px);
         }
@@ -291,7 +290,6 @@
 
         .square:hover .legal-enpassant { transform: scale(1.07); }
 
-        /* Chess Pieces SVG */
         .piece {
             width: 82%;
             height: 82%;
@@ -320,7 +318,6 @@
             animation: promotionSparkleAura 1.2s ease-out forwards;
         }
 
-        /* Opposite-side piece orientation for 2-player tabletop mode */
         .piece.piece-flipped {
             transform: rotate(180deg);
         }
@@ -546,7 +543,7 @@
 
         <!-- Right Panel -->
         <aside id="right-aside" class="w-full max-w-[calc(min(88vw,540px)+18px)] lg:w-96 flex flex-col gap-3.5">
-            <!-- Room & Time Card (Hidden in offline local 2-player mode) -->
+            <!-- Room & Time Card -->
             <div id="room-time-card" class="glass-panel rounded-2xl p-4">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider cosmic-accent-text">Phòng Thi Đấu</span>
@@ -620,9 +617,8 @@
                 </div>
             </div>
 
-            <!-- Tabbed Panel: Chat first by default, Move History beside it -->
+            <!-- Tabbed Panel -->
             <div id="history-chat-panel" class="glass-panel rounded-2xl p-4 flex flex-col h-80 lg:h-[360px]">
-                <!-- Tab Header -->
                 <div id="panel-tab-header" class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800/90 gap-2">
                     <div id="panel-tab-switcher" class="flex items-center gap-1.5 bg-slate-950/75 p-1 rounded-xl border border-slate-800/90">
                         <button id="tab-btn-chat" onclick="switchRightPanelTab('chat')" class="active:scale-[0.98] relative px-3 py-1 rounded-lg text-xs font-bold transition bg-sky-500/20 text-sky-200 border border-sky-400/40 flex items-center gap-1.5">
@@ -639,7 +635,7 @@
                     <span id="move-count-label" class="text-xs font-mono text-slate-400">0 nước</span>
                 </div>
 
-                <!-- Tab 1 (Default): Online Chat -->
+                <!-- Tab 1: Online Chat -->
                 <div id="tab-panel-chat" class="flex-1 flex flex-col min-h-0">
                     <div id="chat-messages-list" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
                         <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 px-4">
@@ -648,7 +644,6 @@
                         </div>
                     </div>
 
-                    <!-- Chat Input Box -->
                     <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-1.5 mt-1.5">
                         <input id="chat-input" type="text" maxlength="160" placeholder="Nhập tin nhắn..."
                             class="flex-1 bg-slate-950/90 border border-slate-700/90 focus:border-sky-400 focus:outline-none rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 select-text">
@@ -694,7 +689,7 @@
                 </div>
             </div>
 
-            <!-- Action Controls (Hidden in offline local 2-player mode) -->
+            <!-- Action Controls -->
             <div id="action-controls-card" class="glass-panel rounded-2xl p-4">
                 <div class="grid grid-cols-3 gap-2">
                     <button onclick="flipBoardManual()" class="active:scale-[0.98] py-2.5 px-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
@@ -1310,26 +1305,15 @@
         /*************************************************************************
          * 4. PLAYER PROFILE & NAME PERSISTENCE
          *************************************************************************/
-        // Storage may be disabled by private browsing, browser policy, or quota errors.
-        function safeStorageGet(storage, key) {
-            try { return storage && storage.getItem(key); } catch (e) { return null; }
-        }
-        function safeStorageSet(storage, key, value) {
-            try { storage && storage.setItem(key, String(value)); return true; } catch (e) { return false; }
-        }
-        function safeStorageRemove(storage, key) {
-            try { storage && storage.removeItem(key); } catch (e) {}
-        }
-
         const STORAGE_NAME_KEY = 'cosmic_chess_player_name_v1';
         const STORAGE_LOCAL_P1_KEY = 'cosmic_chess_local_p1_v1';
         const STORAGE_LOCAL_P2_KEY = 'cosmic_chess_local_p2_v1';
         const STORAGE_TIME_KEY = 'cosmic_chess_time_min_v1';
 
-        let myName = safeStorageGet(localStorage, STORAGE_NAME_KEY) || 'Kỳ Thủ';
+        let myName = localStorage.getItem(STORAGE_NAME_KEY) || 'Kỳ Thủ';
         let opponentName = 'Đối Thủ';
-        let localPlayer1Name = safeStorageGet(localStorage, STORAGE_LOCAL_P1_KEY) || myName || 'Người Chơi 1';
-        let localPlayer2Name = safeStorageGet(localStorage, STORAGE_LOCAL_P2_KEY) || 'Người Chơi 2';
+        let localPlayer1Name = localStorage.getItem(STORAGE_LOCAL_P1_KEY) || myName || 'Người Chơi 1';
+        let localPlayer2Name = localStorage.getItem(STORAGE_LOCAL_P2_KEY) || 'Người Chơi 2';
         let pendingRoomFromUrl = null;
 
         function cleanName(n) {
@@ -1344,7 +1328,7 @@
         function handlePlayerNameChange(val) {
             const cleaned = val.trim().slice(0, 20);
             myName = cleaned || 'Kỳ Thủ';
-            safeStorageSet(localStorage, STORAGE_NAME_KEY, myName);
+            localStorage.setItem(STORAGE_NAME_KEY, myName);
             updatePlayerBars();
         }
 
@@ -1363,9 +1347,9 @@
             const cleaned = input.value.trim().slice(0, 20);
             if (cleaned) {
                 myName = cleaned;
-                safeStorageSet(localStorage, STORAGE_NAME_KEY, myName);
+                localStorage.setItem(STORAGE_NAME_KEY, myName);
                 localPlayer1Name = cleaned;
-                safeStorageSet(localStorage, STORAGE_LOCAL_P1_KEY, localPlayer1Name);
+                localStorage.setItem(STORAGE_LOCAL_P1_KEY, localPlayer1Name);
             }
             document.getElementById('input-player-name').value = myName;
             document.getElementById('welcome-name-modal').classList.add('hidden');
@@ -1412,8 +1396,8 @@
             localPlayer1Name = p1Val || 'Người Chơi 1';
             localPlayer2Name = p2Val || 'Người Chơi 2';
 
-            safeStorageSet(localStorage, STORAGE_LOCAL_P1_KEY, localPlayer1Name);
-            safeStorageSet(localStorage, STORAGE_LOCAL_P2_KEY, localPlayer2Name);
+            localStorage.setItem(STORAGE_LOCAL_P1_KEY, localPlayer1Name);
+            localStorage.setItem(STORAGE_LOCAL_P2_KEY, localPlayer2Name);
 
             closeLocalSetupModal();
 
@@ -1472,8 +1456,6 @@
         let lastPromotedSquare = null;
         let pendingPromotion = null;
         let isGameOver = false;
-        let gameStarted = false;
-        let lastPersistAt = 0;
         let replayIndex = null;
         let draggedFromSquare = null;
         let dragGhostEl = null;
@@ -1509,7 +1491,7 @@
         }
 
         const VALID_TIME_MINUTES = [3, 5, 10];
-        const savedTimeMin = parseInt(safeStorageGet(localStorage, STORAGE_TIME_KEY), 10);
+        const savedTimeMin = parseInt(localStorage.getItem(STORAGE_TIME_KEY), 10);
         let selectedTimeMinutes = VALID_TIME_MINUTES.includes(savedTimeMin) ? savedTimeMin : 5;
         let timeLeftMs = {
             w: selectedTimeMinutes * 60 * 1000,
@@ -1527,8 +1509,8 @@
         let lastReconnectAt = 0;
         const CLIENT_ID = (() => {
             try {
-                let v = safeStorageGet(sessionStorage, 'htm_cid');
-                if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); safeStorageSet(sessionStorage, 'htm_cid', v); }
+                let v = sessionStorage.getItem('htm_cid');
+                if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); sessionStorage.setItem('htm_cid', v); }
                 return v;
             } catch (e) { return String(Math.random()).slice(2); }
         })();
@@ -1536,22 +1518,23 @@
         let reconnectTimer = null;
         let reconnectTries = 0, hostIdRetry = 0, suppressPersist = false;
         let lastPongTime = 0;
+        let signalingRetryCount = 0;
         const PEER_PREFIX = 'htm-cosmic-royal-v3-';
 
-        // TURN relay giúp kết nối được cả khi một bên dùng 4G/CGNAT/mạng công ty.
-        // Public relay (best-effort). Nên thay bằng tài khoản TURN riêng (Metered/Cloudflare) để ổn định lâu dài.
         const TURN_SERVERS = [
             { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
             { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
             { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
         ];
         const PEER_CONFIG = {
-            debug: 1,
+            debug: 0,
             config: {
                 iceServers: [
                     { urls: 'stun:stun.l.google.com:19302' },
                     { urls: 'stun:stun1.l.google.com:19302' },
                     { urls: 'stun:stun2.l.google.com:19302' },
+                    { urls: 'stun:stun3.l.google.com:19302' },
+                    { urls: 'stun:stun.cloudflare.com:3478' },
                     ...TURN_SERVERS
                 ],
                 iceCandidatePoolSize: 10
@@ -1561,9 +1544,6 @@
         const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
         const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
 
-        /*************************************************************************
-         * MODE LAYOUT SYNC (OFFLINE 2P TABLETOP vs ONLINE / LOBBY)
-         *************************************************************************/
         function applyGameModeLayout() {
             const isLocal = gameMode === 'local';
             document.body.classList.toggle('mode-local', isLocal);
@@ -1593,9 +1573,6 @@
             }
         }
 
-        /*************************************************************************
-         * CHESS CLOCK FUNCTIONS
-         *************************************************************************/
         function formatClockMs(ms) {
             const safeMs = Math.max(0, ms);
             const totalSeconds = Math.ceil(safeMs / 1000);
@@ -1605,9 +1582,8 @@
         }
 
         function isClockRunningCondition() {
-            if (!gameStarted || isGameOver || chess.game_over()) return false;
-            if (gameMode === 'online' && (!conn || !conn.open)) return false;
-            return true;
+            if (isGameOver || chess.game_over()) return false;
+            return chess.history().length > 0;
         }
 
         function startChessClockLoop() {
@@ -1658,10 +1634,6 @@
             }
 
             updateClockUI();
-            if (gameMode === 'online' && isHost && Date.now() - lastPersistAt >= 1000) {
-                lastPersistAt = Date.now();
-                persistHostState();
-            }
 
             if (timeLeftMs[activeTurn] <= 0) {
                 handleFlagFall(activeTurn);
@@ -1669,42 +1641,15 @@
         }
 
         function canMate(color) {
-            // A timeout is a draw when the opponent cannot possibly checkmate
-            // by any legal sequence. This is more accurate than simply counting minors.
-            const pieces = [];
-            for (let rank = 0; rank < 8; rank++) {
-                for (let file = 0; file < 8; file++) {
-                    const piece = chess.board()[rank][file];
-                    if (piece && piece.color === color) pieces.push({ ...piece, rank, file });
-                }
+            let minors = 0, oppPieces = 0;
+            for (const row of chess.board()) for (const p of row) {
+                if (!p) continue;
+                if (p.color === color) {
+                    if ('prq'.includes(p.type)) return true;
+                    if (p.type === 'n' || p.type === 'b') minors++;
+                } else if (p.type !== 'k') oppPieces++;
             }
-            const nonKing = pieces.filter(p => p.type !== 'k');
-            if (nonKing.some(p => ['p', 'r', 'q'].includes(p.type))) return true;
-            if (nonKing.length === 0) return false;
-
-            const bishops = nonKing.filter(p => p.type === 'b');
-            const knights = nonKing.filter(p => p.type === 'n');
-            if (bishops.length && knights.length) return true;
-
-            // Two bishops on opposite-colored squares can force mate.
-            const bishopSquareColors = new Set(bishops.map(b => (b.rank + b.file) % 2));
-            if (bishopSquareColors.size > 1) return true;
-
-            const opponentHasMaterial = chess.board().some(row =>
-                row.some(p => p && p.color !== color && p.type !== 'k')
-            );
-
-            // A lone minor cannot mate a bare king; opponent material can,
-            // however, create legal mating positions (e.g. blocking its own king).
-            if (opponentHasMaterial && nonKing.length >= 1) return true;
-            if (bishops.length >= 2 && bishopSquareColors.size > 1) return true;
-
-            // K+2N vs K is not a forced/possible checkmate position under normal
-            // chess rules without help from an opposing piece.
-            if (knights.length === 2 && bishops.length === 0) return false;
-            if (nonKing.length >= 3) return true;
-            if (nonKing.length === 1) return false;
-            return false;
+            return minors >= 2 || (minors === 1 && oppPieces > 0);
         }
 
         function handleFlagFall(loserColor) {
@@ -1819,7 +1764,7 @@
 
         function applyTimeChangeAndReset(minutes, broadcast) {
             selectedTimeMinutes = minutes;
-            safeStorageSet(localStorage, STORAGE_TIME_KEY, String(minutes));
+            localStorage.setItem(STORAGE_TIME_KEY, String(minutes));
             updateTimePresetButtonsUI();
 
             if (gameMode === 'idle') {
@@ -1838,9 +1783,6 @@
             showToast(`Đã đặt thời gian ván đấu: ${minutes} phút mỗi bên`, 'success');
         }
 
-        /*************************************************************************
-         * REPLAY & HISTORY HELPERS
-         *************************************************************************/
         function getFullHistory() {
             return chess.history({ verbose: true });
         }
@@ -1924,9 +1866,6 @@
             if (resignBtn) resignBtn.disabled = disabled;
         }
 
-        /*************************************************************************
-         * ONLINE CHAT ENGINE & TABS (CHAT FIRST BY DEFAULT)
-         *************************************************************************/
         let activeRightTab = 'chat';
         let unreadChatCount = 0;
         let chatMessages = [];
@@ -2063,9 +2002,6 @@
             sendChatText(phrase);
         }
 
-        /*************************************************************************
-         * P2P MULTIPLAYER & SYNC
-         *************************************************************************/
         function generateRoomCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             let code = '';
@@ -2151,21 +2087,22 @@
         function persistHostState() {
             if (suppressPersist || !isHost || gameMode !== 'online' || !roomCode) return;
             try {
-                lastPersistAt = Date.now();
-                safeStorageSet(sessionStorage, 'htm_host_state', JSON.stringify({
+                sessionStorage.setItem('htm_host_state', JSON.stringify({
                     room: roomCode, pgn: chess.pgn(), tl: timeLeftMs,
-                    minutes: selectedTimeMinutes, c: myColor, over: isGameOver,
-                    savedAt: Date.now(), started: gameStarted
+                    minutes: selectedTimeMinutes, c: myColor, over: isGameOver
                 }));
             } catch (e) {}
         }
 
         function createOnlineRoom(forcedCode) {
             suppressPersist = true;
-            if (!forcedCode) hostIdRetry = 0;
+            if (!forcedCode) {
+                hostIdRetry = 0;
+                signalingRetryCount = 0;
+            }
             let restore = null;
             if (forcedCode) {
-                try { restore = JSON.parse(safeStorageGet(sessionStorage, 'htm_host_state')); } catch (e) {}
+                try { restore = JSON.parse(sessionStorage.getItem('htm_host_state')); } catch (e) {}
             }
             saveAndApplyNameSilent();
             cleanupPeer();
@@ -2187,21 +2124,7 @@
             suppressPersist = false;
             if (restore && restore.room === roomCode && typeof restore.pgn === 'string' && restore.pgn && chess.load_pgn(restore.pgn)) {
                 if (VALID_TIME_MINUTES.includes(restore.minutes)) { selectedTimeMinutes = restore.minutes; updateTimePresetButtonsUI(); }
-                if (restore.tl && Number.isFinite(restore.tl.w) && Number.isFinite(restore.tl.b)) {
-                    const maxMs = selectedTimeMinutes * 60 * 1000;
-                    timeLeftMs = {
-                        w: Math.max(0, Math.min(maxMs, restore.tl.w)),
-                        b: Math.max(0, Math.min(maxMs, restore.tl.b))
-                    };
-                    const elapsed = restore.started && Number.isFinite(restore.savedAt)
-                        ? Math.max(0, Math.min(24 * 60 * 60 * 1000, Date.now() - restore.savedAt))
-                        : 0;
-                    if (restore.started && !restore.over) {
-                        const active = chess.turn();
-                        timeLeftMs[active] = Math.max(0, timeLeftMs[active] - elapsed);
-                    }
-                }
-                gameStarted = !!restore.started && !restore.over;
+                if (restore.tl && Number.isFinite(restore.tl.w) && Number.isFinite(restore.tl.b)) timeLeftMs = { w: restore.tl.w, b: restore.tl.b };
                 myColor = restore.c === 'b' ? 'b' : 'w';
                 boardFlipped = (myColor === 'b');
                 const h = chess.history({ verbose: true });
@@ -2210,7 +2133,7 @@
                 if (restore.over && !isGameOver) endGame('Ván đấu đã kết thúc', 'Đã khôi phục sau khi tải lại trang', '🏁', false);
                 else if (!isGameOver) startChessClockLoop();
             }
-            try { safeStorageSet(sessionStorage, 'htm_host_room', roomCode); } catch (e) {}
+            try { sessionStorage.setItem('htm_host_room', roomCode); } catch (e) {}
             setConnectionStatus('waiting', 'Đang khởi tạo phòng...');
             document.getElementById('game-mode-badge').textContent = 'Online • ' + (myColor === 'w' ? 'Quân Trắng' : 'Quân Đen');
             document.getElementById('no-room-box').classList.add('hidden');
@@ -2225,6 +2148,7 @@
 
             peer.on('open', () => {
                 hostIdRetry = 0;
+                signalingRetryCount = 0;
                 setConnectionStatus('waiting', `Phòng ${roomCode} • Chờ đối thủ`);
                 showToast(`Đã tạo phòng ${roomCode} (${selectedTimeMinutes}p)! Gửi link cho đối thủ.`, 'success');
                 appendChatMessage({ isSystem: true, text: `Đã tạo phòng ${roomCode}. Đang chờ đối thủ tham gia...` });
@@ -2237,22 +2161,9 @@
                 const sameGuest = guestCid && cid === guestCid;
                 if (!sameGuest && (guestCid || (conn && conn.open))) {
                     incomingConn.on('open', () => {
-                        try {
-                            incomingConn.send({
-                                type: 'full',
-                                reason: 'Phòng chỉ hỗ trợ 2 người chơi (chủ phòng và 1 đối thủ).'
-                            });
-                        } catch (e) {}
-                        setTimeout(() => {
-                            try { incomingConn.close(); } catch (e) {}
-                        }, 500);
+                        incomingConn.send({ type: 'full' });
+                        setTimeout(() => incomingConn.close(), 300);
                     });
-                    // If the connection never opens, close it after a short grace period.
-                    setTimeout(() => {
-                        if (!incomingConn.open) {
-                            try { incomingConn.close(); } catch (e) {}
-                        }
-                    }, 8000);
                     return;
                 }
                 if (!guestCid) guestCid = cid || 'anon';
@@ -2264,7 +2175,7 @@
 
             peer.on('disconnected', () => {
                 if (peer && !peer.destroyed) {
-                    peer.reconnect();
+                    try { peer.reconnect(); } catch (e) {}
                 }
             });
 
@@ -2280,8 +2191,18 @@
                     createOnlineRoom();
                     return;
                 }
-                setConnectionStatus('error', 'Lỗi kết nối P2P');
                 const serverIssue = ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type);
+                if (serverIssue && signalingRetryCount < 3) {
+                    signalingRetryCount++;
+                    setConnectionStatus('waiting', 'Đang kết nối lại máy chủ...');
+                    setTimeout(() => {
+                        if (gameMode === 'online' && isHost && roomCode) {
+                            createOnlineRoom(roomCode);
+                        }
+                    }, 1800 * signalingRetryCount);
+                    return;
+                }
+                setConnectionStatus('error', 'Lỗi kết nối P2P');
                 showToast(serverIssue ? 'Không liên lạc được máy chủ ghép phòng. Kiểm tra mạng rồi thử lại.' : 'Kết nối gặp sự cố. Hãy bấm đồng bộ hoặc tạo phòng mới.', 'error');
             });
         }
@@ -2290,7 +2211,7 @@
             saveAndApplyNameSilent();
             const cleanCode = (targetCode || '').trim().toUpperCase();
             let savedHostRoom = null;
-            try { savedHostRoom = safeStorageGet(sessionStorage, 'htm_host_room'); } catch (e) {}
+            try { savedHostRoom = sessionStorage.getItem('htm_host_room'); } catch (e) {}
             if (savedHostRoom && savedHostRoom === cleanCode) { createOnlineRoom(cleanCode); return; }
             if (cleanCode.length < 4) {
                 showToast('Vui lòng nhập mã phòng hợp lệ!', 'error');
@@ -2298,8 +2219,6 @@
             }
 
             cleanupPeer();
-            safeStorageRemove(sessionStorage, 'htm_host_room');
-            safeStorageRemove(sessionStorage, 'htm_host_state');
             closeLobbyModal();
             gameMode = 'online';
             applyGameModeLayout();
@@ -2308,6 +2227,7 @@
             isHost = false;
             boardFlipped = true;
             roomCode = cleanCode;
+            signalingRetryCount = 0;
             chatMessages = [];
             unreadChatCount = 0;
             updateUnreadChatBadge();
@@ -2329,7 +2249,7 @@
 
             peer.on('disconnected', () => {
                 if (peer && !peer.destroyed) {
-                    peer.reconnect();
+                    try { peer.reconnect(); } catch (e) {}
                 }
             });
 
@@ -2339,7 +2259,18 @@
                     setConnectionStatus('error', 'Không tìm thấy phòng');
                     showToast(`Không tìm thấy phòng ${roomCode}. Hãy kiểm tra lại mã!`, 'error');
                 } else {
-                    setConnectionStatus('error', 'Lỗi kết nối');
+                    const serverIssue = ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type);
+                    if (serverIssue && signalingRetryCount < 3) {
+                        signalingRetryCount++;
+                        setConnectionStatus('waiting', 'Đang thử kết nối lại...');
+                        setTimeout(() => {
+                            if (gameMode === 'online' && !isHost && roomCode === cleanCode && (!conn || !conn.open)) {
+                                joinOnlineRoom(cleanCode);
+                            }
+                        }, 1800 * signalingRetryCount);
+                        return;
+                    }
+                    setConnectionStatus('error', 'Lỗi kết nối P2P');
                     showToast('Không kết nối được tới máy chủ hoặc đối thủ. Kiểm tra mạng rồi thử lại.', 'error');
                 }
             });
@@ -2347,33 +2278,18 @@
 
         function attemptGuestReconnect() {
             if (gameMode !== 'online' || isHost || !peer || peer.destroyed) return;
-            if (Date.now() - lastReconnectAt < 1500) return;
+            if (Date.now() - lastReconnectAt < 6000) return;
             lastReconnectAt = Date.now();
-
             try {
-                if (conn) {
-                    try { conn.close(); } catch (e) {}
-                    conn = null;
-                }
-                conn = peer.connect(PEER_PREFIX + roomCode, {
-                    reliable: true,
-                    serialization: 'json',
-                    metadata: { cid: CLIENT_ID }
-                });
+                if (peer.disconnected) peer.reconnect();
+                if (conn) conn.close();
+                conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true, metadata: { cid: CLIENT_ID } });
                 setupConnectionHandlers();
-            } catch (e) {
-                console.warn('Reconnect attempt failed:', e);
-            }
-
+            } catch (e) {}
             clearTimeout(reconnectTimer);
-            const backoff = Math.min(30000, 1500 * Math.pow(1.8, Math.min(reconnectTries, 7)));
-            const jitter = Math.floor(Math.random() * 700);
             reconnectTimer = setTimeout(() => {
-                if (gameMode === 'online' && !isHost && (!conn || !conn.open)) {
-                    reconnectTries = Math.min(reconnectTries + 1, 10);
-                    attemptGuestReconnect();
-                }
-            }, backoff + jitter);
+                if (gameMode === 'online' && !isHost && (!conn || !conn.open) && reconnectTries++ < 10) attemptGuestReconnect();
+            }, 7000);
         }
 
         function joinOnlineRoomFromInput() {
@@ -2386,7 +2302,7 @@
             if (input) {
                 const cleaned = input.value.trim().slice(0, 20);
                 myName = cleaned || 'Kỳ Thủ';
-                safeStorageSet(localStorage, STORAGE_NAME_KEY, myName);
+                localStorage.setItem(STORAGE_NAME_KEY, myName);
             }
         }
 
@@ -2408,8 +2324,8 @@
             if (!isHost) {
                 setTimeout(() => {
                     if (thisConn === conn && !thisConn.open && gameMode === 'online' && !isGameOver) {
-                        setConnectionStatus('error', 'Không kết nối được');
-                        showToast('Không thể kết nối P2P tới đối thủ. Có thể mạng đang chặn kết nối trực tiếp (cần TURN) hoặc phòng đã đóng.', 'error');
+                        setConnectionStatus('error', 'Lỗi kết nối P2P');
+                        showToast('Không thể kết nối P2P tới đối thủ. Có thể mạng đang chặn kết nối trực tiếp hoặc phòng đã đóng.', 'error');
                     }
                 }, 15000);
             }
@@ -2417,12 +2333,8 @@
             thisConn.on('open', () => {
                 if (thisConn !== conn) return;
                 lastPongTime = Date.now();
-                gameStarted = true;
-                startChessClockLoop();
                 setConnectionStatus('connected', `Phòng ${roomCode}`);
                 reconnectTries = 0;
-                clearTimeout(reconnectTimer);
-                reconnectTimer = null;
                 startHeartbeat();
                 playSound('check');
 
@@ -2489,10 +2401,9 @@
                     }
 
                     case 'full': {
-                        showToast('⛔ Phòng đã đủ 2 người chơi. Bạn không thể tham gia ván này; hãy xin chủ phòng tạo phòng mới.', 'error');
+                        showToast('Phòng này đã đủ 2 người chơi!', 'error');
                         cleanupPeer();
-                        gameStarted = false;
-                        setConnectionStatus('error', 'Phòng đã đầy • Tối đa 2 người');
+                        setConnectionStatus('error', 'Phòng đã đầy');
                         updateActionButtonsState();
                         break;
                     }
@@ -2662,6 +2573,10 @@
             if (gameMode === 'online' && conn && conn.open) {
                 sendNetwork({ type: 'request_sync' });
                 showToast('Đang đồng bộ lại trạng thái bàn cờ...', 'info');
+            } else if (gameMode === 'online' && roomCode) {
+                if (isHost) createOnlineRoom(roomCode);
+                else joinOnlineRoom(roomCode);
+                showToast('Đang kết nối lại phòng...', 'info');
             }
         }
 
@@ -2682,11 +2597,6 @@
             myColor = 'w';
             boardFlipped = false;
             resetBoardState();
-            gameStarted = true;
-            startChessClockLoop();
-
-            safeStorageRemove(sessionStorage, 'htm_host_room');
-            safeStorageRemove(sessionStorage, 'htm_host_state');
 
             setConnectionStatus('connected', 'Chơi 2 người đối diện');
             document.getElementById('game-mode-badge').textContent = 'Offline • Đối diện';
@@ -2713,7 +2623,6 @@
             lastPromotedSquare = null;
             pendingPromotion = null;
             isGameOver = false;
-            gameStarted = false;
             replayIndex = null;
             clearPendingDrawOffer(false);
             pendingRematchOffer = false;
@@ -2838,7 +2747,6 @@
                         sqDiv.insertAdjacentHTML('beforeend', PIECE_SVGS[key]);
                         const pieceEl = sqDiv.querySelector('.piece');
                         if (pieceEl) {
-                            // In local 2-player tabletop mode, top-side pieces face the opposite player (180deg)
                             if (gameMode === 'local' && piece.color === topSideColor) {
                                 pieceEl.classList.add('piece-flipped');
                             }
@@ -3173,9 +3081,6 @@
             updateReplayControls();
         }
 
-        /*************************************************************************
-         * 7. UI UPDATES
-         *************************************************************************/
         function updatePlayerBars() {
             const topColor = boardFlipped ? 'w' : 'b';
             const bottomColor = boardFlipped ? 'b' : 'w';
@@ -3240,7 +3145,6 @@
             const topBar = document.getElementById('top-player-bar');
             const bottomBar = document.getElementById('bottom-player-bar');
 
-            // Rotate top player bar 180deg in local 2-player tabletop mode so opposite player reads right-side-up
             topBar.style.transform = (gameMode === 'local') ? 'rotate(180deg)' : '';
 
             if (currentTurn === topColor && !isGameOver && !isPast) {
@@ -3382,9 +3286,6 @@
             listEl.scrollTop = listEl.scrollHeight;
         }
 
-        /*************************************************************************
-         * 8. CONTROLS, MODALS, CLIPBOARD & NOTIFICATIONS
-         *************************************************************************/
         function flipBoardManual() {
             boardFlipped = !boardFlipped;
             renderBoard();
@@ -3543,28 +3444,8 @@
             };
         }
 
-        /*************************************************************************
-         * 9. INITIALIZATION ON PAGE LOAD
-         *************************************************************************/
-        window.addEventListener('online', () => {
-            if (gameMode === 'online' && !isHost && peer && !peer.destroyed) {
-                reconnectTries = 0;
-                attemptGuestReconnect();
-            }
-            if (gameMode === 'online') showToast('Đã phát hiện mạng trở lại. Đang kiểm tra kết nối phòng...', 'info');
-        });
-
-        window.addEventListener('offline', () => {
-            if (gameMode === 'online') {
-                gameStarted = false;
-                stopChessClockLoop();
-                setConnectionStatus('waiting', 'Thiết bị đang mất Internet');
-                showToast('Mất kết nối Internet. Ván cờ sẽ tạm dừng trên thiết bị này cho đến khi mạng trở lại.', 'error');
-            }
-        });
-
         window.addEventListener('DOMContentLoaded', () => {
-            const savedName = safeStorageGet(localStorage, STORAGE_NAME_KEY);
+            const savedName = localStorage.getItem(STORAGE_NAME_KEY);
             document.getElementById('input-player-name').value = myName;
             document.getElementById('welcome-name-input').value = savedName || '';
             applyGameModeLayout();
@@ -3575,7 +3456,7 @@
             const params = new URLSearchParams(window.location.search);
             const urlRoom = params.get('room');
             let savedHostRoom = null;
-            try { savedHostRoom = safeStorageGet(sessionStorage, 'htm_host_room'); } catch (e) {}
+            try { savedHostRoom = sessionStorage.getItem('htm_host_room'); } catch (e) {}
 
             if (savedHostRoom && (!urlRoom || urlRoom.trim().toUpperCase() === savedHostRoom)) {
                 document.getElementById('welcome-name-modal').classList.add('hidden');
