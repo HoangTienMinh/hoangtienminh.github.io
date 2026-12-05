@@ -185,9 +185,12 @@
       flex-wrap: wrap;
     }
 
-    .galaxy-emoji {
-      font-size: 0.9em;
-      line-height: 1;
+    .spectral-title,
+    .spectral-highlight,
+    .subtitle {
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     /* Tiêu đề chính: quang phổ trôi chậm rãi (15s) */
@@ -195,21 +198,15 @@
       font-size: inherit;
       font-weight: 700;
       line-height: 1.25;
-      background: linear-gradient(90deg, #ff6b9d, #00ffff, #e879f9, #38ef7d, #ff6b9d);
+      background-image: linear-gradient(90deg, #ff6b9d, #00ffff, #e879f9, #38ef7d, #ff6b9d);
       background-size: 350% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
       animation: spectralShift 15s linear infinite;
     }
 
     .spectral-highlight {
       font-weight: 700;
-      background: linear-gradient(90deg, #7dd3fc, #f0abfc, #6ee7b7, #7dd3fc);
+      background-image: linear-gradient(90deg, #7dd3fc, #f0abfc, #6ee7b7, #7dd3fc);
       background-size: 300% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
       animation: spectralShift 8s linear infinite paused;
     }
 
@@ -226,7 +223,7 @@
       font-weight: 500;
       max-width: 720px;
       line-height: 1.6;
-      background: linear-gradient(
+      background-image: linear-gradient(
         90deg,
         #7dd3fc 0%,
         #f0abfc 28%,
@@ -235,9 +232,6 @@
         #7dd3fc 100%
       );
       background-size: 280% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
       animation: subtitleWave 10s ease-in-out infinite;
     }
 
@@ -248,12 +242,22 @@
     }
 
     .section-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
       font-size: 0.85rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 1.4px;
       color: #94a3b8;
       margin: 28px 0 14px;
+    }
+
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.4), transparent);
     }
 
     .grid {
@@ -303,6 +307,15 @@
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
     }
 
+    .card:active {
+      transform: scale(0.985);
+    }
+
+    .card:hover .spectral-highlight,
+    .card:focus-within .spectral-highlight {
+      animation-play-state: running;
+    }
+
     .card:focus-visible,
     .ctrl-btn:focus-visible,
     .copy-btn:focus-visible,
@@ -325,6 +338,18 @@
       text-align: left;
       min-width: 0;
       flex: 1;
+    }
+
+    .card-main.card-link {
+      position: static;
+      z-index: auto;
+    }
+
+    .card-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
     }
 
     .card-top {
@@ -390,7 +415,7 @@
 
     .card-actions {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -478,7 +503,7 @@
     /* --- TỐI ƯU RIÊNG CHO MÀN HÌNH ĐIỆN THOẠI --- */
     @media (max-width: 600px) {
       body {
-        padding: 54px 16px 60px;
+        padding: 92px 16px 60px;
         background: radial-gradient(ellipse at bottom, #121c2e 0%, #05070c 100%);
       }
 
@@ -501,6 +526,12 @@
       .ctrl-btn {
         font-size: 0.74rem;
         padding: 6px 10px;
+      }
+
+      .card, .ctrl-btn {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgba(15, 23, 42, 0.8);
       }
 
       .hero {
@@ -543,45 +574,27 @@
         font-size: 0.9rem;
         word-break: break-all;
       }
-    }
 
-    /* ===== Cải tiến ===== */
-    .card:hover .spectral-highlight,
-    .card:focus-within .spectral-highlight { animation-play-state: running; }
-    .card:active { transform: scale(0.985); }
-
-    /* Cả thẻ Phone/Email đều bấm được */
-    .card-main.card-link { position: static; z-index: auto; }
-    .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-
-    .section-title { display: flex; align-items: center; gap: 14px; }
-    .section-title::after {
-      content: ""; flex: 1; height: 1px;
-      background: linear-gradient(90deg, rgba(148, 163, 184, 0.4), transparent);
-    }
-
-    @media (max-width: 600px) {
-      body { padding-top: 92px; }
-      .card, .ctrl-btn {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background: rgba(15, 23, 42, 0.8);
+      .toast {
+        left: 16px;
+        right: 16px;
+        bottom: 48px;
+        text-align: center;
       }
-      .toast { left: 16px; right: 16px; bottom: 48px; text-align: center; }
     }
   </style>
 </head>
 <body>
   <canvas id="sky-canvas"></canvas>
 
-  <!-- Bộ biểu tượng SVG nội tuyến cho Email, Facebook, TikTok giống Code 2 -->
+  <!-- Bộ biểu tượng SVG nội tuyến cho Email, Facebook, TikTok -->
   <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
     <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.4l9 6.1 9-6.1V7H3Zm18 10V9.8l-8.44 5.72a1 1 0 0 1-1.12 0L3 9.8V17h18Z"/></symbol>
     <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4Z"/></symbol>
     <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M19.6 8.2a7.3 7.3 0 0 1-4.4-1.5v7.1a5.8 5.8 0 1 1-5-5.7v3a2.8 2.8 0 1 0 2 2.7V2.5h3a4.4 4.4 0 0 0 4.4 4.4v1.3Z"/></symbol>
   </svg>
 
-  <audio id="bg-music" src="ĐếnKhiNào.mp3" preload="none"></audio>
+  <audio id="bg-music" preload="none"></audio>
 
   <div class="top-controls">
     <button type="button" class="ctrl-btn" id="wish-btn">🌠 Gọi sao băng</button>
@@ -590,6 +603,7 @@
       <button type="button" class="ctrl-btn" id="switch-music-btn">🔀 Đổi nhạc</button>
     </div>
   </div>
+
   <main class="container">
     <header class="hero">
       <div class="avatar-container">
@@ -749,6 +763,7 @@
         avatar.parentElement.setAttribute("aria-label", "Ảnh đại diện hiện không khả dụng");
       }, { once: true });
     }
+
     let toastTimer;
     function showToast(msg) {
       toast.textContent = msg;
@@ -791,12 +806,19 @@
       });
     });
 
-    // --- ĐIỀU KHIỂN NHẠC NỀN VỚI HIỆU ỨNG MỜ DẦN (FADE OUT / FADE IN) KHI ĐỔI BÀI ---
+    // --- ĐIỀU KHIỂN NHẠC NỀN: SHUFFLE BAG KHÔNG LẶP TRONG VÒNG + FADE CHẠY KỂ CẢ KHI ĐỔI TAB ---
     const bgMusic = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
     const switchMusicBtn = document.getElementById("switch-music-btn");
 
     const randomPlaylist = [
+      "TôiKhôngGiốngHọ.mp3",
+      "ThầmThươngMáiTócNgắn.mp3",
+      "CậuTa.mp3",
+      "ThầmThươngMáiTócNgắnPiano.mp3",
+      "CậuTaPiano.mp3",
+      "TìmEm.mp3",
+      "TìnhĐầu.mp3",
       "ĐếnKhiNào.mp3",
       "EmThuaCôTa.mp3",
       "TrảChoAnh.mp3",
@@ -806,50 +828,96 @@
       "NgàyMìnhChiaTay.mp3",
       "ChiaTayTrongMưaGTA6.mp3",
     ];
+
     const TARGET_VOLUME = 1;
-    // iOS không cho đổi volume bằng JS → bỏ fade để khỏi bị trễ vô ích
-    const VOLUME_SUPPORTED = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
+    const VOLUME_SUPPORTED = (() => {
+      try {
+        const a = new Audio();
+        a.volume = 0.5;
+        return a.volume === 0.5;
+      } catch {
+        return false;
+      }
+    })();
     const prettyName = (f) => f.replace(/\.mp3$/i, "").replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ");
+
+    let playQueue = [];
     let currentTrack = "";
     let autoSwitching = false;
-    let fadeRafId = null;
+    let fadeIntervalId = null;
+    let fadeToken = 0;
     let isSwitchingTrack = false;
+    let userPausedManually = false;
+
+    function refillQueue(avoidTrack = currentTrack) {
+      const list = [...randomPlaylist];
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      if (list.length > 1 && list[0] === avoidTrack) {
+        const swapIdx = 1 + Math.floor(Math.random() * (list.length - 1));
+        [list[0], list[swapIdx]] = [list[swapIdx], list[0]];
+      }
+      playQueue = list;
+    }
+
+    function pickNextTrack() {
+      if (!randomPlaylist.length) return "";
+      if (playQueue.length === 0) {
+        refillQueue(currentTrack);
+      }
+      const next = playQueue.shift();
+      if (next === currentTrack && randomPlaylist.length > 1) {
+        if (playQueue.length === 0) refillQueue(currentTrack);
+        const alt = playQueue.shift();
+        playQueue.unshift(next);
+        return alt;
+      }
+      return next;
+    }
 
     function cancelVolumeFade() {
-      if (fadeRafId !== null) {
-        cancelAnimationFrame(fadeRafId);
-        fadeRafId = null;
+      fadeToken += 1;
+      if (fadeIntervalId !== null) {
+        clearInterval(fadeIntervalId);
+        fadeIntervalId = null;
       }
+      return fadeToken;
     }
 
     function fadeVolumeTo(targetVol, durationMs = 1100, onComplete) {
-      cancelVolumeFade();
+      const token = cancelVolumeFade();
       const startVol = Math.max(0, Math.min(1, bgMusic.volume));
       const diff = targetVol - startVol;
+
       if (!VOLUME_SUPPORTED || durationMs <= 0 || Math.abs(diff) < 0.005) {
         bgMusic.volume = targetVol;
-        if (onComplete) onComplete();
+        if (onComplete && token === fadeToken) onComplete();
         return;
       }
 
-      const startTime = performance.now();
-      function step(now) {
-        const elapsed = now - startTime;
+      const startTime = Date.now();
+      fadeIntervalId = setInterval(() => {
+        if (token !== fadeToken) {
+          clearInterval(fadeIntervalId);
+          return;
+        }
+        const elapsed = Date.now() - startTime;
         const progress = Math.min(1, elapsed / durationMs);
         const eased = progress < 0.5
           ? 2 * progress * progress
           : 1 - Math.pow(-2 * progress + 2, 2) / 2;
 
         bgMusic.volume = Math.max(0, Math.min(1, startVol + diff * eased));
-        if (progress < 1) {
-          fadeRafId = requestAnimationFrame(step);
-        } else {
-          fadeRafId = null;
+
+        if (progress >= 1) {
+          clearInterval(fadeIntervalId);
+          fadeIntervalId = null;
           bgMusic.volume = targetVol;
-          if (onComplete) onComplete();
+          if (onComplete && token === fadeToken) onComplete();
         }
-      }
-      fadeRafId = requestAnimationFrame(step);
+      }, 40);
     }
 
     function syncPlayState() {
@@ -862,18 +930,14 @@
       }
     }
 
-    function pickRandomTrack() {
-      const candidates = randomPlaylist.filter(track => track !== currentTrack);
-      const pool = candidates.length > 0 ? candidates : randomPlaylist;
-      return pool[Math.floor(Math.random() * pool.length)];
-    }
-
     function startTrackImmediately(fileName, { fadeIn = true, announce = true } = {}) {
+      if (!fileName) return;
+      userPausedManually = false;
       currentTrack = fileName;
       bgMusic.dataset.started = "1";
-      bgMusic.src = fileName;
+      bgMusic.src = encodeURI(fileName);
       bgMusic.load();
-      bgMusic.volume = fadeIn ? 0.02 : TARGET_VOLUME;
+      bgMusic.volume = VOLUME_SUPPORTED && fadeIn ? 0.02 : TARGET_VOLUME;
 
       bgMusic.play().then(() => {
         autoSwitching = false;
@@ -896,11 +960,12 @@
     }
 
     function switchTrackWithFade(fileName, { announce = true } = {}) {
-      if (isSwitchingTrack) return;
-      const nextFile = fileName || pickRandomTrack();
+      if (!randomPlaylist.length) return;
+      const nextFile = fileName || pickNextTrack();
 
       if (!bgMusic.paused && bgMusic.currentTime > 0 && bgMusic.volume > 0.02) {
         isSwitchingTrack = true;
+        autoSwitching = true;
         syncPlayState();
         if (announce) showToast(`Đang đổi bài: ${prettyName(nextFile)}...`);
         fadeVolumeTo(0, 1600, () => {
@@ -908,47 +973,47 @@
           startTrackImmediately(nextFile, { fadeIn: true, announce: true });
         });
       } else {
+        isSwitchingTrack = true;
+        autoSwitching = true;
         startTrackImmediately(nextFile, { fadeIn: true, announce });
       }
     }
 
     function triggerAutoNextTrack() {
-      if (autoSwitching || isSwitchingTrack || randomPlaylist.length === 0) return;
-      autoSwitching = true;
-      const nextTrack = pickRandomTrack();
-      // Dùng chung luồng chuyển bài để tránh ended/timeupdate kích hoạt hai lần.
-      switchTrackWithFade(nextTrack, { announce: true });
+      if (userPausedManually || autoSwitching || isSwitchingTrack || randomPlaylist.length === 0) return;
+      switchTrackWithFade(pickNextTrack(), { announce: true });
     }
 
     musicBtn.addEventListener("click", () => {
       if (!bgMusic.paused || isSwitchingTrack) {
+        userPausedManually = true;
         isSwitchingTrack = false;
-        fadeVolumeTo(0, 1600, () => {
+        autoSwitching = false;
+        syncPlayState();
+        fadeVolumeTo(0, 1200, () => {
           bgMusic.pause();
           bgMusic.volume = TARGET_VOLUME;
           syncPlayState();
         });
       } else {
-        if (!bgMusic.dataset.started) {
-          bgMusic.dataset.started = "1";
-          startTrackImmediately(pickRandomTrack(), { fadeIn: true, announce: true });
+        userPausedManually = false;
+        if (!bgMusic.dataset.started || !currentTrack) {
+          startTrackImmediately(pickNextTrack(), { fadeIn: true, announce: true });
           return;
         }
-        bgMusic.volume = 0.02;
+        bgMusic.volume = VOLUME_SUPPORTED ? 0.02 : TARGET_VOLUME;
         bgMusic.play().then(() => {
           syncPlayState();
-          fadeVolumeTo(TARGET_VOLUME, 800);
+          fadeVolumeTo(TARGET_VOLUME, 900);
         }).catch(() => {
-          bgMusic.volume = TARGET_VOLUME;
-          syncPlayState();
-          showToast(`Không thể phát tệp ${currentTrack || "Đến Khi Nào.mp3"}!`);
+          startTrackImmediately(pickNextTrack(), { fadeIn: true, announce: true });
         });
       }
     });
 
     switchMusicBtn.addEventListener("click", () => {
-      const nextTrack = pickRandomTrack();
-      switchTrackWithFade(nextTrack, { announce: true });
+      userPausedManually = false;
+      switchTrackWithFade(pickNextTrack(), { announce: true });
     });
 
     bgMusic.addEventListener("ended", () => {
@@ -956,22 +1021,31 @@
     });
 
     bgMusic.addEventListener("error", () => {
+      if (userPausedManually) return;
       autoSwitching = false;
       isSwitchingTrack = false;
       syncPlayState();
-      showToast("Không tìm thấy tệp nhạc hoặc định dạng không được hỗ trợ.");
+      showToast(`Lỗi tệp: ${prettyName(currentTrack || "nhạc")}`);
     });
 
     bgMusic.addEventListener("play", syncPlayState);
     bgMusic.addEventListener("pause", syncPlayState);
 
     bgMusic.addEventListener("timeupdate", () => {
-      if (!bgMusic.paused && !isSwitchingTrack && bgMusic.duration > 0 && bgMusic.duration - bgMusic.currentTime <= (VOLUME_SUPPORTED ? 1.7 : 0.12)) {
+      if (
+        !userPausedManually &&
+        !bgMusic.paused &&
+        !autoSwitching &&
+        !isSwitchingTrack &&
+        Number.isFinite(bgMusic.duration) &&
+        bgMusic.duration > 2.2 &&
+        bgMusic.duration - bgMusic.currentTime <= (VOLUME_SUPPORTED ? 1.7 : 0.15)
+      ) {
         triggerAutoNextTrack();
       }
     });
 
-    // --- CỰC QUANG XANH TÍM DỊU CHẬM + NỐI SAO Y HỆT BẢN GỐC + ĐỔI MÀU ĐÚNG NỀN ---
+    // --- CỰC QUANG XANH TÍM DỊU CHẬM + NỐI SAO + ĐỔI MÀU ĐÚNG NỀN ---
     const canvas = document.getElementById("sky-canvas");
     const ctx = canvas.getContext("2d");
 
@@ -994,23 +1068,25 @@
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       const starCount = Math.min(420, Math.floor((width * height) / 3400));
 
-      if (rebuild || !stars.length) stars = Array.from({ length: starCount }, (_, id) => {
-        const twinkles = Math.random() < 0.38;
-        const depth = Math.random() * 0.8 + 0.2;
-        return {
-          id,
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: (Math.random() * 1.1 + 0.35) * (0.6 + depth * 0.6),
-          alpha: Math.random() * 0.65 + 0.25,
-          minAlpha: Math.random() * 0.2 + 0.15,
-          maxAlpha: Math.random() * 0.25 + 0.72,
-          delta: twinkles
-            ? (Math.random() * 0.0035 + 0.0015) * (Math.random() < 0.5 ? 1 : -1)
-            : (Math.random() * 0.0006 + 0.0002) * (Math.random() < 0.5 ? 1 : -1),
-          depth
-        };
-      });
+      if (rebuild || !stars.length) {
+        stars = Array.from({ length: starCount }, (_, id) => {
+          const twinkles = Math.random() < 0.38;
+          const depth = Math.random() * 0.8 + 0.2;
+          return {
+            id,
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: (Math.random() * 1.1 + 0.35) * (0.6 + depth * 0.6),
+            alpha: Math.random() * 0.65 + 0.25,
+            minAlpha: Math.random() * 0.2 + 0.15,
+            maxAlpha: Math.random() * 0.25 + 0.72,
+            delta: twinkles
+              ? (Math.random() * 0.0035 + 0.0015) * (Math.random() < 0.5 ? 1 : -1)
+              : (Math.random() * 0.0006 + 0.0002) * (Math.random() < 0.5 ? 1 : -1),
+            depth
+          };
+        });
+      }
     }
 
     function clearShootingSchedule() {
@@ -1097,7 +1173,8 @@
         y: height * (0.5 + 0.32 * Math.sin(auroraTime * 0.15)),
         radius: diag * (isMobile ? 0.56 : 0.48),
         alpha: (0.065 + 0.08 * cyanMix) * boost,
-        rgb: [56, 189, 248]
+        rgb: [56, 189, 248],
+        midRgb: [45, 212, 191]
       };
 
       const violetBlob = {
@@ -1105,34 +1182,26 @@
         y: height * (0.5 - 0.32 * Math.sin(auroraTime * 0.21 + 0.6)),
         radius: diag * (isMobile ? 0.58 : 0.5),
         alpha: (0.065 + 0.085 * violetMix) * boost,
-        rgb: [168, 85, 247]
+        rgb: [168, 85, 247],
+        midRgb: [129, 140, 248]
       };
 
       return { cyanBlob, violetBlob };
     }
 
+    function drawAuroraBlob(blob) {
+      const grad = ctx.createRadialGradient(blob.x, blob.y, 0, blob.x, blob.y, blob.radius);
+      grad.addColorStop(0, `rgba(${blob.rgb[0]}, ${blob.rgb[1]}, ${blob.rgb[2]}, ${blob.alpha.toFixed(3)})`);
+      grad.addColorStop(0.5, `rgba(${blob.midRgb[0]}, ${blob.midRgb[1]}, ${blob.midRgb[2]}, ${(blob.alpha * 0.45).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(${blob.rgb[0]}, ${blob.rgb[1]}, ${blob.rgb[2]}, 0)`);
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+    }
+
     function drawAuroraBackground(cyanBlob, violetBlob) {
-      const cyanGrad = ctx.createRadialGradient(
-        cyanBlob.x, cyanBlob.y, 0,
-        cyanBlob.x, cyanBlob.y, cyanBlob.radius
-      );
-      cyanGrad.addColorStop(0, `rgba(${cyanBlob.rgb[0]}, ${cyanBlob.rgb[1]}, ${cyanBlob.rgb[2]}, ${cyanBlob.alpha.toFixed(3)})`);
-      cyanGrad.addColorStop(0.5, `rgba(45, 212, 191, ${(cyanBlob.alpha * 0.45).toFixed(3)})`);
-      cyanGrad.addColorStop(1, `rgba(${cyanBlob.rgb[0]}, ${cyanBlob.rgb[1]}, ${cyanBlob.rgb[2]}, 0)`);
-
-      ctx.fillStyle = cyanGrad;
-      ctx.fillRect(0, 0, width, height);
-
-      const violetGrad = ctx.createRadialGradient(
-        violetBlob.x, violetBlob.y, 0,
-        violetBlob.x, violetBlob.y, violetBlob.radius
-      );
-      violetGrad.addColorStop(0, `rgba(${violetBlob.rgb[0]}, ${violetBlob.rgb[1]}, ${violetBlob.rgb[2]}, ${violetBlob.alpha.toFixed(3)})`);
-      violetGrad.addColorStop(0.5, `rgba(129, 140, 248, ${(violetBlob.alpha * 0.45).toFixed(3)})`);
-      violetGrad.addColorStop(1, `rgba(${violetBlob.rgb[0]}, ${violetBlob.rgb[1]}, ${violetBlob.rgb[2]}, 0)`);
-
-      ctx.fillStyle = violetGrad;
-      ctx.fillRect(0, 0, width, height);
+      drawAuroraBlob(cyanBlob);
+      drawAuroraBlob(violetBlob);
     }
 
     function sampleBackgroundRgbAt(px, py, cyanBlob, violetBlob) {
@@ -1172,7 +1241,6 @@
       mouseX += (targetX - mouseX) * lerpFactor;
       mouseY += (targetY - mouseY) * lerpFactor;
 
-      // Giữ nguyên thông số bán kính & khoảng cách nối sao như bản gốc đầu tiên
       const nearMouseStars = [];
       const mouseRadius = isMobile ? 120 : 175;
       const linkDist = isMobile ? 95 : 135;
@@ -1226,7 +1294,6 @@
         }
       }
 
-      // Vẽ sao: trắng mặc định; khi nối đổi sang đúng màu nền cực quang tại vị trí đó
       for (const item of starPositions) {
         const { s, drawX, drawY } = item;
         const linkStrength = starLinkStrength.get(s.id) || 0;
@@ -1262,7 +1329,6 @@
         }
       }
 
-      // Vẽ đường nối theo đúng thông số bản gốc + màu nền thực tế tại đầu mút/điểm giữa
       if (candidateLinks.length > 0) {
         ctx.save();
         ctx.lineCap = "round";
@@ -1339,6 +1405,7 @@
       resize(rebuild);
       if (prefersReducedMotion && !document.hidden) draw();
     }, { passive: true });
+
     resize();
     setTimeout(spawnShootingStar, 1200);
     scheduleShootingStar();
