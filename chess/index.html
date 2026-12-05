@@ -7,8 +7,8 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="https://cdn.upanhlaylink.com/i/iJSjBrIT.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://play-lh.googleusercontent.com/XkdV-KenuxGtZ2YDDoW5onmZO_n2GT_3vBWzvAGZ5cnaP9b4DZPYM0dw-SNAZkQC77I=w256">
     <!-- Chess.js (Full International Chess Rules Engine) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
     <!-- PeerJS (WebRTC P2P Multiplayer) -->
@@ -19,14 +19,14 @@
             --bg-deep: #040612;
             --board-light: #cbd5e1;
             --board-dark: #334155;
-            --highlight-selected: rgba(56, 189, 248, 0.50);
-            --highlight-last: rgba(56, 189, 248, 0.34);
+            --highlight-selected: rgba(56, 189, 248, 0.52);
+            --highlight-last: rgba(167, 139, 250, 0.42);
             --highlight-check: radial-gradient(circle, rgba(244, 63, 94, 0.92) 0%, rgba(225, 29, 72, 0.45) 65%, transparent 82%);
         }
 
         body {
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(ellipse at bottom, #0c1733 0%, #050a1a 58%, #02040a 100%);
+            background: radial-gradient(ellipse at bottom, #0f1535 0%, #060919 58%, #03040c 100%);
             color: #f8fafc;
             min-height: 100vh;
             overflow-x: hidden;
@@ -44,48 +44,9 @@
             pointer-events: none;
         }
 
-        /* Slow, Chill Cosmic Text Color Flow Animation */
-        @keyframes slowCosmicTextFlow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .cosmic-shimmer-text {
-            background: linear-gradient(
-                115deg,
-                #f8fafc 0%,
-                #bae6fd 22%,
-                #6ee7b7 45%,
-                #7dd3fc 68%,
-                #c4b5fd 86%,
-                #f8fafc 100%
-            );
-            background-size: 300% 300%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            animation: slowCosmicTextFlow 16s ease-in-out infinite;
-        }
-
-        .cosmic-accent-text {
-            background: linear-gradient(
-                120deg,
-                #7dd3fc 0%,
-                #6ee7b7 35%,
-                #bae6fd 68%,
-                #a5b4fc 100%
-            );
-            background-size: 260% 260%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            animation: slowCosmicTextFlow 14s ease-in-out infinite;
-        }
-
-        /* Glassmorphism Panels (Cosmic Blue-Emerald Harmony) */
+        /* Glassmorphism Panels (Cosmic Blue-Violet Harmony) */
         .glass-panel {
-            background: rgba(11, 18, 36, 0.68);
+            background: rgba(13, 19, 38, 0.68);
             backdrop-filter: blur(15px);
             -webkit-backdrop-filter: blur(15px);
             border: 1px solid rgba(148, 163, 184, 0.18);
@@ -96,11 +57,11 @@
         .board-frame {
             padding: 8px;
             border-radius: 1rem;
-            background: linear-gradient(145deg, rgba(15, 23, 46, 0.86), rgba(9, 14, 28, 0.92));
-            border: 1px solid rgba(56, 189, 248, 0.26);
+            background: linear-gradient(145deg, rgba(17, 24, 48, 0.85), rgba(10, 14, 30, 0.9));
+            border: 1px solid rgba(139, 92, 246, 0.28);
             box-shadow:
-                0 0 55px rgba(56, 189, 248, 0.14),
-                0 0 80px rgba(52, 211, 153, 0.08),
+                0 0 55px rgba(56, 189, 248, 0.12),
+                0 0 80px rgba(139, 92, 246, 0.1),
                 0 25px 50px -12px rgba(0, 0, 0, 0.88);
         }
 
@@ -138,15 +99,19 @@
             transition: background-color 0.15s ease;
         }
 
-        .square.light { background-color: #cbd5e1; }
-        .square.dark { background-color: #334155; }
+        .square.light {
+            background-color: #cbd5e1;
+        }
+
+        .square.dark {
+            background-color: #334155;
+        }
 
         .square.last-move::after {
             content: '';
             position: absolute;
             inset: 0;
             background: var(--highlight-last);
-            box-shadow: inset 0 0 0 2px rgba(125, 211, 252, 0.55), inset 0 0 12px rgba(56, 189, 248, 0.28);
             pointer-events: none;
         }
 
@@ -155,7 +120,6 @@
             position: absolute;
             inset: 0;
             background: var(--highlight-selected);
-            box-shadow: inset 0 0 0 2px rgba(186, 230, 253, 0.8);
             pointer-events: none;
         }
 
@@ -174,14 +138,16 @@
             width: 28%;
             height: 28%;
             border-radius: 9999px;
-            background-color: rgba(56, 189, 248, 0.78);
+            background-color: rgba(56, 189, 248, 0.75);
             box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
             pointer-events: none;
             z-index: 15;
             transition: transform 0.12s ease;
         }
 
-        .square:hover .legal-dot { transform: scale(1.25); }
+        .square:hover .legal-dot {
+            transform: scale(1.25);
+        }
 
         .legal-capture {
             position: absolute;
@@ -193,7 +159,9 @@
             transition: transform 0.12s ease;
         }
 
-        .square:hover .legal-capture { transform: scale(1.06); }
+        .square:hover .legal-capture {
+            transform: scale(1.06);
+        }
 
         /* Chess Pieces SVG */
         .piece {
@@ -205,8 +173,13 @@
             pointer-events: none;
         }
 
-        .square:hover .piece { transform: translateY(-2px) scale(1.04); }
-        .square.selected .piece { transform: translateY(-3px) scale(1.06); }
+        .square:hover .piece {
+            transform: translateY(-2px) scale(1.04);
+        }
+
+        .square.selected .piece {
+            transform: translateY(-3px) scale(1.06);
+        }
 
         /* Board Coordinates */
         .coord-rank {
@@ -231,30 +204,38 @@
             z-index: 5;
         }
 
-        .square.light .coord-rank, .square.light .coord-file { color: #334155; }
-        .square.dark .coord-rank, .square.dark .coord-file { color: #cbd5e1; }
+        .square.light .coord-rank, .square.light .coord-file {
+            color: #334155;
+        }
+
+        .square.dark .coord-rank, .square.dark .coord-file {
+            color: #cbd5e1;
+        }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.42); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.7); }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(129, 140, 248, 0.45);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(129, 140, 248, 0.7);
+        }
 
         @keyframes pulseCosmic {
-            0%, 100% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.35), 0 0 24px rgba(52, 211, 153, 0.18); }
-            50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.68), 0 0 36px rgba(52, 211, 153, 0.35); }
+            0%, 100% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.35), 0 0 24px rgba(139, 92, 246, 0.2); }
+            50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.7), 0 0 36px rgba(139, 92, 246, 0.4); }
         }
         .active-turn-badge {
-            animation: pulseCosmic 2.6s infinite ease-in-out;
-            border-color: rgba(56, 189, 248, 0.55) !important;
-        }
-
-        @keyframes lowTimePulse {
-            0%, 100% { box-shadow: 0 0 8px rgba(244, 63, 94, 0.35); }
-            50% { box-shadow: 0 0 18px rgba(244, 63, 94, 0.85); }
-        }
-        .clock-low-time {
-            animation: lowTimePulse 1s infinite ease-in-out;
+            animation: pulseCosmic 2.2s infinite;
+            border-color: rgba(129, 140, 248, 0.55) !important;
         }
     </style>
 </head>
@@ -263,19 +244,19 @@
     <canvas id="cosmic-canvas"></canvas>
 
     <!-- Header -->
-    <header class="relative z-10 w-full border-b border-sky-500/15 bg-slate-950/65 backdrop-blur-md">
+    <header class="relative z-10 w-full border-b border-indigo-500/15 bg-slate-950/65 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 via-teal-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25 border border-sky-300/30">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 border border-indigo-300/30">
                     <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M19 22H5v-2h14v2M17.16 8.26A4.96 4.96 0 0 0 18 5.5C18 3.57 16.43 2 14.5 2c-1.3 0-2.42.72-3 1.79A3.48 3.48 0 0 0 9.5 2C7.57 2 6 3.57 6 5.5c0 1.04.32 2 .84 2.76C5.15 9.54 4 11.63 4 14v4h16v-4c0-2.37-1.15-4.46-2.84-5.74Z"/>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight cosmic-shimmer-text">
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-200 to-purple-300 bg-clip-text text-transparent">
                         CHESS ONLINE - DEV BY HOANG TIEN MINH
                     </h1>
-                    <p class="text-[11px] cosmic-accent-text font-medium">Cờ Vua Trực Tuyến 2 Người</p>
+                    <p class="text-[11px] text-slate-400">Cờ Vua Trực Tuyến 2 Người</p>
                 </div>
             </div>
 
@@ -295,7 +276,7 @@
                     </svg>
                 </button>
 
-                <button onclick="openLobbyModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-sky-600/25 transition">
+                <button onclick="openLobbyModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/25 transition">
                     Phòng & Tên
                 </button>
             </div>
@@ -306,32 +287,26 @@
     <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6">
         <div class="flex flex-col items-center w-full lg:w-auto gap-3">
             <!-- Top Player Bar -->
-            <div id="top-player-bar" class="w-full max-w-[calc(min(86vw,540px)+18px)] lg:max-w-[calc(min(72vh,576px)+18px)] glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 transition-all">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div id="top-avatar" class="w-10 h-10 shrink-0 rounded-xl bg-slate-800 border border-sky-400/40 flex items-center justify-center font-extrabold text-sm text-sky-300 shadow-inner">
+            <div id="top-player-bar" class="w-full max-w-[calc(min(86vw,540px)+18px)] lg:max-w-[calc(min(72vh,576px)+18px)] glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between transition-all">
+                <div class="flex items-center gap-3">
+                    <div id="top-avatar" class="w-10 h-10 rounded-xl bg-slate-800 border border-indigo-400/40 flex items-center justify-center font-extrabold text-sm text-sky-300 shadow-inner">
                         Đ
                     </div>
-                    <div class="min-w-0">
+                    <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <button onclick="handlePlayerBarNameClick('top')" title="Nhấn để đổi tên" class="group flex items-center gap-1.5 font-bold text-sm text-slate-100 hover:text-sky-300 transition text-left truncate">
-                                <span id="top-player-name" class="truncate">Đang chờ đối thủ...</span>
-                                <svg id="top-edit-icon" class="w-3.5 h-3.5 shrink-0 text-slate-400 group-hover:text-sky-400 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <button onclick="handlePlayerBarNameClick('top')" title="Nhấn để đổi tên" class="group flex items-center gap-1.5 font-bold text-sm text-slate-100 hover:text-sky-300 transition text-left">
+                                <span id="top-player-name">Đang chờ đối thủ...</span>
+                                <svg id="top-edit-icon" class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-400 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                                 </svg>
                             </button>
                             <span id="top-color-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Quân Đen</span>
-                            <span id="top-turn-tag" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40">Đang suy nghĩ</span>
+                            <span id="top-turn-tag" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-indigo-500/20 text-sky-300 border border-indigo-400/40">Đang suy nghĩ</span>
                         </div>
                         <div id="top-captured" class="flex items-center flex-wrap gap-0.5 min-h-[20px] text-sm text-slate-200 mt-0.5"></div>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <div id="top-advantage" class="font-mono text-xs font-extrabold text-emerald-400 bg-emerald-950/50 px-2 py-0.5 rounded-lg border border-emerald-500/20 hidden"></div>
-                    <!-- Top Chess Clock -->
-                    <div id="top-clock" class="font-mono text-base sm:text-lg font-extrabold px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-700/80 text-slate-400 tracking-wider min-w-[78px] text-center transition-all">
-                        05:00
-                    </div>
-                </div>
+                <div id="top-advantage" class="font-mono text-xs font-extrabold text-emerald-400 bg-emerald-950/50 px-2 py-0.5 rounded-lg border border-emerald-500/20 hidden"></div>
             </div>
 
             <!-- Chessboard -->
@@ -340,17 +315,17 @@
                     <div id="chessboard" class="chess-board"></div>
 
                     <div id="promotion-modal" class="hidden absolute inset-0 z-30 bg-slate-950/85 backdrop-blur-sm rounded-xl flex flex-col items-center justify-center p-4">
-                        <p class="text-sm font-extrabold cosmic-accent-text mb-3 uppercase tracking-wider">Chọn quân phong cấp</p>
-                        <div id="promotion-choices" class="flex items-center gap-3 bg-slate-900/95 p-3.5 rounded-2xl border border-sky-500/40 shadow-2xl"></div>
+                        <p class="text-sm font-extrabold text-sky-300 mb-3 uppercase tracking-wider">Chọn quân phong cấp</p>
+                        <div id="promotion-choices" class="flex items-center gap-3 bg-slate-900/95 p-3.5 rounded-2xl border border-indigo-500/40 shadow-2xl"></div>
                     </div>
 
-                    <div id="gameover-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/85 backdrop-blur-md rounded-xl flex flex-col items-center justify-center p-6 text-center">
-                        <div class="glass-panel p-6 rounded-2xl max-w-xs w-full border border-sky-500/35">
+                    <div id="gameover-overlay" class="hidden absolute inset-0 z-25 bg-slate-950/80 backdrop-blur-sm rounded-xl flex flex-col items-center justify-center p-6 text-center">
+                        <div class="glass-panel p-6 rounded-2xl max-w-xs w-full border border-indigo-500/35">
                             <div id="gameover-icon" class="text-4xl mb-2">🏆</div>
-                            <h2 id="gameover-title" class="text-xl font-extrabold cosmic-shimmer-text mb-1">Chiếu Hết!</h2>
+                            <h2 id="gameover-title" class="text-xl font-extrabold text-white mb-1">Chiếu Bí!</h2>
                             <p id="gameover-subtitle" class="text-sm text-slate-300 mb-5">Quân Trắng giành chiến thắng</p>
                             <div class="flex flex-col gap-2">
-                                <button id="btn-rematch" onclick="requestRematch()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 via-teal-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-sm shadow-lg transition">
+                                <button id="btn-rematch" onclick="requestRematch()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 text-white font-bold text-sm shadow-lg transition">
                                     Chơi Ván Mới (Đổi Bên)
                                 </button>
                                 <button onclick="hideGameOverOverlay()" class="w-full py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs transition">
@@ -363,32 +338,26 @@
             </div>
 
             <!-- Bottom Player Bar -->
-            <div id="bottom-player-bar" class="w-full max-w-[calc(min(86vw,540px)+18px)] lg:max-w-[calc(min(72vh,576px)+18px)] glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 transition-all">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div id="bottom-avatar" class="w-10 h-10 shrink-0 rounded-xl bg-slate-100 border border-white flex items-center justify-center font-extrabold text-sm text-slate-900 shadow">
+            <div id="bottom-player-bar" class="w-full max-w-[calc(min(86vw,540px)+18px)] lg:max-w-[calc(min(72vh,576px)+18px)] glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between transition-all">
+                <div class="flex items-center gap-3">
+                    <div id="bottom-avatar" class="w-10 h-10 rounded-xl bg-slate-100 border border-white flex items-center justify-center font-extrabold text-sm text-slate-900 shadow">
                         K
                     </div>
-                    <div class="min-w-0">
+                    <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <button onclick="handlePlayerBarNameClick('bottom')" title="Nhấn để đổi tên" class="group flex items-center gap-1.5 font-bold text-sm text-white hover:text-sky-300 transition text-left truncate">
-                                <span id="bottom-player-name" class="truncate">Kỳ Thủ (Bạn)</span>
-                                <svg id="bottom-edit-icon" class="w-3.5 h-3.5 shrink-0 text-slate-400 group-hover:text-sky-400 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <button onclick="handlePlayerBarNameClick('bottom')" title="Nhấn để đổi tên" class="group flex items-center gap-1.5 font-bold text-sm text-white hover:text-sky-300 transition text-left">
+                                <span id="bottom-player-name">Kỳ Thủ (Bạn)</span>
+                                <svg id="bottom-edit-icon" class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-400 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                                 </svg>
                             </button>
-                            <span id="bottom-color-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/30">Quân Trắng</span>
-                            <span id="bottom-turn-tag" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40">Lượt của bạn</span>
+                            <span id="bottom-color-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-500/20 text-sky-200 border border-indigo-400/30">Quân Trắng</span>
+                            <span id="bottom-turn-tag" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-indigo-500/20 text-sky-300 border border-indigo-400/40">Lượt của bạn</span>
                         </div>
                         <div id="bottom-captured" class="flex items-center flex-wrap gap-0.5 min-h-[20px] text-sm text-slate-200 mt-0.5"></div>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <div id="bottom-advantage" class="font-mono text-xs font-extrabold text-emerald-400 bg-emerald-950/50 px-2 py-0.5 rounded-lg border border-emerald-500/20 hidden"></div>
-                    <!-- Bottom Chess Clock -->
-                    <div id="bottom-clock" class="font-mono text-base sm:text-lg font-extrabold px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-700/80 text-slate-400 tracking-wider min-w-[78px] text-center transition-all">
-                        05:00
-                    </div>
-                </div>
+                <div id="bottom-advantage" class="font-mono text-xs font-extrabold text-emerald-400 bg-emerald-950/50 px-2 py-0.5 rounded-lg border border-emerald-500/20 hidden"></div>
             </div>
         </div>
 
@@ -396,43 +365,17 @@
         <aside class="w-full max-w-[calc(min(86vw,540px)+18px)] lg:w-96 flex flex-col gap-4">
             <div class="glass-panel rounded-2xl p-4">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold uppercase tracking-wider cosmic-accent-text">Phòng Thi Đấu</span>
-                    <div class="flex items-center gap-1.5">
-                        <span id="active-time-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">
-                            ⏱ 5 phút
-                        </span>
-                        <span id="game-mode-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
-                            Chưa vào phòng
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Quick Time Selector -->
-                <div class="mt-2.5 mb-2.5 flex items-center justify-between bg-slate-950/60 border border-slate-800/90 rounded-xl px-3 py-2">
-                    <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        Thời gian ván:
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Phòng Thi Đấu</span>
+                    <span id="game-mode-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                        Chưa vào phòng
                     </span>
-                    <div class="flex items-center gap-1.5" id="sidebar-time-selector">
-                        <button type="button" data-time-min="3" onclick="selectTimeControl(3)" class="time-preset-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold border transition">
-                            3p
-                        </button>
-                        <button type="button" data-time-min="5" onclick="selectTimeControl(5)" class="time-preset-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold border transition">
-                            5p
-                        </button>
-                        <button type="button" data-time-min="10" onclick="selectTimeControl(10)" class="time-preset-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold border transition">
-                            10p
-                        </button>
-                    </div>
                 </div>
 
                 <div id="room-share-box" class="hidden mt-3 space-y-2.5">
                     <div class="flex items-center justify-between bg-slate-950/75 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
                         <div>
                             <p class="text-[11px] text-slate-400">Mã phòng trực tuyến</p>
-                            <p id="display-room-code" class="font-mono text-xl font-extrabold tracking-widest cosmic-shimmer-text">------</p>
+                            <p id="display-room-code" class="font-mono text-xl font-extrabold tracking-widest text-sky-400">------</p>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <button onclick="copyRoomCode()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600 transition">
@@ -445,7 +388,7 @@
                             </button>
                         </div>
                     </div>
-                    <button onclick="copyInviteLink()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500/20 to-teal-500/20 hover:from-sky-500/30 hover:to-teal-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold flex items-center justify-center gap-2 transition">
+                    <button onclick="copyInviteLink()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500/20 to-indigo-500/20 hover:from-sky-500/30 hover:to-indigo-500/30 border border-indigo-400/40 text-sky-200 text-xs font-bold flex items-center justify-center gap-2 transition">
                         <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
                         </svg>
@@ -458,7 +401,7 @@
                         Đặt tên của bạn và tạo phòng trực tuyến để mời bạn bè, hoặc chơi 2 người trên cùng thiết bị.
                     </p>
                     <div class="grid grid-cols-2 gap-2">
-                        <button onclick="createOnlineRoom()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 via-teal-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-bold shadow-md transition">
+                        <button onclick="createOnlineRoom()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 text-white text-xs font-bold shadow-md transition">
                             + Tạo Phòng Online
                         </button>
                         <button onclick="openLocalSetupModal()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
@@ -468,38 +411,14 @@
                 </div>
             </div>
 
-            <div class="glass-panel rounded-2xl p-4 flex flex-col h-72 lg:h-80">
+            <div class="glass-panel rounded-2xl p-4 flex flex-col h-64 lg:h-72">
                 <div class="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-800/90">
-                    <span class="text-xs font-bold uppercase tracking-wider cosmic-accent-text">Biên Bản Trận Đấu</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Biên Bản Trận Đấu</span>
                     <span id="move-count-label" class="text-xs font-mono text-slate-400">0 nước</span>
                 </div>
                 <div id="move-history-list" class="flex-1 overflow-y-auto space-y-1 pr-1 font-mono text-xs">
                     <div class="h-full flex items-center justify-center text-slate-500 italic font-sans">
                         Chưa có nước đi nào...
-                    </div>
-                </div>
-
-                <!-- Replay Scrubber Controls -->
-                <div id="replay-controls" class="hidden mt-2.5 pt-2.5 border-t border-slate-800/90 flex items-center justify-between gap-1.5">
-                    <div class="flex items-center gap-1">
-                        <button id="btn-replay-first" onclick="goToReplayIndex(0)" title="Về đầu ván" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-xs font-mono text-sky-300 transition">
-                            |◄
-                        </button>
-                        <button id="btn-replay-prev" onclick="stepReplay(-1)" title="Lùi 1 nước" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-xs font-mono text-sky-300 transition">
-                            ◄
-                        </button>
-                        <button id="btn-replay-next" onclick="stepReplay(1)" title="Tiến 1 nước" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-xs font-mono text-sky-300 transition">
-                            ►
-                        </button>
-                        <button id="btn-replay-last" onclick="goToReplayIndex(getFullHistory().length)" title="Tới cuối ván" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-xs font-mono text-sky-300 transition">
-                            ►|
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span id="replay-step-label" class="font-mono text-[11px] text-slate-300">0/0</span>
-                        <button id="btn-show-gameover" onclick="showGameOverOverlay()" class="hidden px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-[11px] font-semibold text-sky-200 transition">
-                            Kết Quả
-                        </button>
                     </div>
                 </div>
             </div>
@@ -513,14 +432,14 @@
                         Xoay Bàn
                     </button>
 
-                    <button id="btn-offer-draw" onclick="offerDraw()" class="py-2.5 px-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-slate-200 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
-                        <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <button id="btn-offer-draw" onclick="offerDraw()" class="py-2.5 px-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+                        <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                         Xin Hòa
                     </button>
 
-                    <button id="btn-resign" onclick="confirmResign()" class="py-2.5 px-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 disabled:opacity-40 disabled:pointer-events-none border border-rose-800/60 text-rose-300 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+                    <button id="btn-resign" onclick="confirmResign()" class="py-2.5 px-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 text-rose-300 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
                         <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/>
                         </svg>
@@ -533,7 +452,7 @@
 
     <!-- Lobby Modal -->
     <div id="lobby-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 border border-sky-500/30 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 border border-indigo-500/30 shadow-2xl relative">
             <button onclick="closeLobbyModal()" class="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -541,23 +460,23 @@
             </button>
 
             <div class="text-center mb-5">
-                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 via-teal-500 to-indigo-600 text-white shadow-lg shadow-sky-500/30 mb-2.5">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 via-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/30 mb-2.5">
                     <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M19 22H5v-2h14v2M17.16 8.26A4.96 4.96 0 0 0 18 5.5C18 3.57 16.43 2 14.5 2c-1.3 0-2.42.72-3 1.79A3.48 3.48 0 0 0 9.5 2C7.57 2 6 3.57 6 5.5c0 1.04.32 2 .84 2.76C5.15 9.54 4 11.63 4 14v4h16v-4c0-2.37-1.15-4.46-2.84-5.74Z"/>
                     </svg>
                 </div>
-                <h2 class="text-2xl font-extrabold cosmic-shimmer-text">CHESS ONLINE - DEV BY HOANG TIEN MINH</h2>
+                <h2 class="text-2xl font-extrabold text-white">CHESS ONLINE - DEV BY HOANG TIEN MINH</h2>
                 <p class="text-xs text-slate-400 mt-1">Đặt tên hiển thị và kết nối thi đấu 2 người trực tuyến</p>
             </div>
 
             <div class="mb-4 p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
-                <label for="input-player-name" class="block text-xs font-bold cosmic-accent-text uppercase tracking-wider mb-1.5">
+                <label for="input-player-name" class="block text-xs font-bold text-sky-300 uppercase tracking-wider mb-1.5">
                     Tên Hiển Thị Của Bạn
                 </label>
                 <div class="flex gap-2">
                     <input id="input-player-name" type="text" maxlength="20" placeholder="Nhập tên của bạn (VD: Minh)..."
                         oninput="handlePlayerNameChange(this.value)"
-                        class="flex-1 bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3.5 py-2 text-sm font-semibold text-white placeholder-slate-500">
+                        class="flex-1 bg-slate-950 border border-slate-700 focus:border-indigo-400 focus:outline-none rounded-xl px-3.5 py-2 text-sm font-semibold text-white placeholder-slate-500">
                     <button onclick="saveAndApplyName()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-sky-300 transition">
                         Lưu Tên
                     </button>
@@ -566,27 +485,9 @@
 
             <div class="space-y-3.5">
                 <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                    <div class="flex items-center justify-between mb-1">
-                        <h3 class="text-sm font-bold text-white">1. Tạo Phòng Mới (Quân Trắng)</h3>
-                    </div>
-                    <p class="text-xs text-slate-400 mb-3">Chọn thời gian ván đấu, tạo mã phòng và gửi link cho bạn bè.</p>
-
-                    <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 mb-3">
-                        <span class="text-xs font-semibold text-slate-300">Thời gian mỗi bên:</span>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" data-time-min="3" onclick="selectTimeControl(3)" class="time-preset-btn px-3 py-1 rounded-lg font-mono text-xs font-bold border transition">
-                                3 phút
-                            </button>
-                            <button type="button" data-time-min="5" onclick="selectTimeControl(5)" class="time-preset-btn px-3 py-1 rounded-lg font-mono text-xs font-bold border transition">
-                                5 phút
-                            </button>
-                            <button type="button" data-time-min="10" onclick="selectTimeControl(10)" class="time-preset-btn px-3 py-1 rounded-lg font-mono text-xs font-bold border transition">
-                                10 phút
-                            </button>
-                        </div>
-                    </div>
-
-                    <button onclick="createOnlineRoom()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 via-teal-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition">
+                    <h3 class="text-sm font-bold text-white mb-1">1. Tạo Phòng Mới (Quân Trắng)</h3>
+                    <p class="text-xs text-slate-400 mb-3">Tạo mã phòng 6 ký tự và gửi link cho bạn bè vào chơi.</p>
+                    <button onclick="createOnlineRoom()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition">
                         Tạo Phòng & Lấy Link Mời
                     </button>
                 </div>
@@ -614,29 +515,29 @@
 
     <!-- Welcome Name Modal -->
     <div id="welcome-name-modal" class="fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 border border-sky-500/35 shadow-2xl">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 border border-indigo-500/35 shadow-2xl">
             <div class="text-center mb-5">
-                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 via-teal-500 to-indigo-600 text-white shadow-lg shadow-sky-500/30 mb-3">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 via-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/30 mb-3">
                     <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                     </svg>
                 </div>
-                <h2 class="text-xl sm:text-2xl font-extrabold cosmic-shimmer-text">Chào Mừng Đến Với Chess Online Của Hoàng Tiến Minh!</h2>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white">Chào Mừng Đến Với Chess Online Của Hoàng Tiến Minh!</h2>
                 <p class="text-xs text-slate-400 mt-1">Hãy đặt tên hiển thị của bạn để bắt đầu thi đấu cùng bạn bè</p>
             </div>
 
             <div class="space-y-4">
                 <div>
-                    <label for="welcome-name-input" class="block text-xs font-bold cosmic-accent-text uppercase tracking-wider mb-1.5">
+                    <label for="welcome-name-input" class="block text-xs font-bold text-sky-300 uppercase tracking-wider mb-1.5">
                         Tên Kỳ Thủ Của Bạn
                     </label>
                     <input id="welcome-name-input" type="text" maxlength="20" placeholder="Nhập tên của bạn..."
                         onkeydown="if(event.key==='Enter') confirmWelcomeName()"
-                        class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-4 py-3 text-sm font-bold text-white placeholder-slate-500">
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-400 focus:outline-none rounded-xl px-4 py-3 text-sm font-bold text-white placeholder-slate-500">
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-                    <button onclick="confirmWelcomeName()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 via-teal-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition">
+                    <button onclick="confirmWelcomeName()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition">
                         Xác Nhận & Tiếp Tục
                     </button>
                     <button onclick="skipWelcomeName()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold text-xs transition">
@@ -649,7 +550,7 @@
 
     <!-- Offline 2-Player Name Setup Modal -->
     <div id="local-setup-modal" class="hidden fixed inset-0 z-[55] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 border border-sky-500/35 shadow-2xl relative">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 border border-indigo-500/35 shadow-2xl relative">
             <button onclick="closeLocalSetupModal()" class="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -657,13 +558,13 @@
             </button>
 
             <div class="text-center mb-5">
-                <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-800 border border-sky-400/40 text-sky-300 mb-2.5">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-800 border border-indigo-400/40 text-sky-300 mb-2.5">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
                     </svg>
                 </div>
-                <h2 class="text-xl font-extrabold cosmic-shimmer-text">Chơi 2 Người (Chung Thiết Bị)</h2>
-                <p class="text-xs text-slate-400 mt-1">Đặt tên & chọn thời gian ván đấu cho 2 kỳ thủ</p>
+                <h2 class="text-xl font-extrabold text-white">Chơi 2 Người (Chung Thiết Bị)</h2>
+                <p class="text-xs text-slate-400 mt-1">Đặt tên riêng cho 2 kỳ thủ trước khi vào bàn đấu</p>
             </div>
 
             <div class="space-y-4">
@@ -674,35 +575,20 @@
                     </label>
                     <input id="local-p1-input" type="text" maxlength="20" placeholder="Tên Người Chơi 1..."
                         onkeydown="if(event.key==='Enter') document.getElementById('local-p2-input').focus()"
-                        class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500">
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500">
                 </div>
 
                 <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700">
                     <label for="local-p2-input" class="flex items-center gap-2 text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-                        <span class="w-3 h-3 rounded-full bg-slate-800 border border-sky-400 inline-block"></span>
+                        <span class="w-3 h-3 rounded-full bg-slate-800 border border-indigo-400 inline-block"></span>
                         Người Chơi 2 (Quân Đen)
                     </label>
                     <input id="local-p2-input" type="text" maxlength="20" placeholder="Tên Người Chơi 2..."
                         onkeydown="if(event.key==='Enter') confirmLocalSetup()"
-                        class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500">
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500">
                 </div>
 
-                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700">
-                    <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Thời gian mỗi bên:</span>
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" data-time-min="3" onclick="selectTimeControl(3)" class="time-preset-btn px-3 py-1 rounded-lg font-mono text-xs font-bold border transition">
-                            3p
-                        </button>
-                        <button type="button" data-time-min="5" onclick="selectTimeControl(5)" class="time-preset-btn px-3 py-1 rounded-lg font-mono text-xs font-bold border transition">
-                            5p
-                        </button>
-                        <button type="button" data-time-min="10" onclick="selectTimeControl(10)" class="time-preset-btn px-3 py-1 rounded-lg font-mono text-xs font-bold border transition">
-                            10p
-                        </button>
-                    </div>
-                </div>
-
-                <button onclick="confirmLocalSetup()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 via-teal-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition">
+                <button onclick="confirmLocalSetup()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition">
                     Lưu Tên & Bắt Đầu Trận Đấu
                 </button>
             </div>
@@ -713,7 +599,7 @@
 
     <script>
         /*************************************************************************
-         * 1. CHILL & SLOW COSMIC AURORA SKY, STARFIELD & SHOOTING STARS ENGINE
+         * 1. COSMIC AURORA WAVE, STARFIELD & SHOOTING STARS ENGINE
          *************************************************************************/
         (function initCosmicScene() {
             const canvas = document.getElementById('cosmic-canvas');
@@ -726,20 +612,19 @@
             function resize() {
                 width = canvas.width = window.innerWidth;
                 height = canvas.height = window.innerHeight;
-                const count = Math.min(185, Math.floor((width * height) / 7000));
+                const count = Math.min(180, Math.floor((width * height) / 7200));
                 stars = Array.from({ length: count }, () => {
                     const palette = [
-                        '226, 232, 240',
-                        '125, 211, 252',
-                        '110, 231, 183',
-                        '196, 181, 253'
+                        '226, 232, 240', // Starlight white
+                        '125, 211, 252', // Sky cyan
+                        '196, 181, 253'  // Soft violet
                     ];
                     return {
                         x: Math.random() * width,
                         y: Math.random() * height,
-                        r: Math.random() * 1.55 + 0.25,
-                        alpha: Math.random() * 0.75 + 0.2,
-                        speed: Math.random() * 0.007 + 0.002,
+                        r: Math.random() * 1.6 + 0.25,
+                        alpha: Math.random() * 0.8 + 0.2,
+                        speed: Math.random() * 0.012 + 0.003,
                         color: palette[Math.floor(Math.random() * palette.length)]
                     };
                 });
@@ -747,57 +632,47 @@
 
             function spawnShootingStar() {
                 const startX = Math.random() * width * 0.85 + width * 0.05;
-                const startY = Math.random() * height * 0.38;
-                const angle = (Math.PI / 5) + (Math.random() * 0.22 - 0.11);
-                const speed = Math.random() * 5.5 + 6.5;
+                const startY = Math.random() * height * 0.4;
+                const angle = (Math.PI / 5) + (Math.random() * 0.25 - 0.12); // ~32-45 deg diagonal
+                const speed = Math.random() * 7 + 8;
                 shootingStars.push({
                     x: startX,
                     y: startY,
                     vx: Math.cos(angle) * speed,
                     vy: Math.sin(angle) * speed,
-                    length: Math.random() * 95 + 75,
+                    length: Math.random() * 90 + 75,
                     life: 0,
-                    maxLife: Math.random() * 40 + 48,
-                    hue: Math.random() > 0.4 ? '165, 243, 252' : '167, 243, 208'
+                    maxLife: Math.random() * 35 + 42,
+                    hue: Math.random() > 0.45 ? '165, 243, 252' : '216, 180, 254'
                 });
             }
 
-            function drawAuroraRibbon(t, baseY, orbitRx, orbitRy, amp1, amp2, freq1, freq2, thickness, colorStops) {
+            function drawAuroraRibbon(t, baseY, amp1, amp2, freq1, freq2, thickness, colorStops) {
                 ctx.save();
                 ctx.globalCompositeOperation = 'screen';
-                ctx.filter = 'blur(48px)';
+                ctx.filter = 'blur(42px)';
 
-                const driftX = Math.cos(t * 0.45) * orbitRx;
-                const driftY = Math.sin(t * 0.38) * orbitRy;
-
-                const step = 44;
+                const step = 48;
                 ctx.beginPath();
-                ctx.moveTo(-140, height + 100);
+                ctx.moveTo(-60, height);
 
-                for (let x = -140; x <= width + 140; x += step) {
-                    const nx = x + driftX;
-                    const y = baseY + driftY
-                        + Math.sin(nx * freq1 + t) * amp1
-                        + Math.cos(nx * freq2 - t * 0.65) * amp2;
+                for (let x = -60; x <= width + 60; x += step) {
+                    const y = baseY
+                        + Math.sin(x * freq1 + t) * amp1
+                        + Math.cos(x * freq2 - t * 0.75) * amp2;
                     ctx.lineTo(x, y);
                 }
 
-                for (let x = width + 140; x >= -140; x -= step) {
-                    const nx = x + driftX;
-                    const y = baseY + driftY + thickness
-                        + Math.sin(nx * freq1 + t + 0.9) * (amp1 * 0.88)
-                        + Math.cos(nx * freq2 - t * 0.55) * (amp2 * 0.88);
+                for (let x = width + 60; x >= -60; x -= step) {
+                    const y = baseY + thickness
+                        + Math.sin(x * freq1 + t + 0.8) * (amp1 * 0.85)
+                        + Math.cos(x * freq2 - t * 0.6) * (amp2 * 0.85);
                     ctx.lineTo(x, y);
                 }
 
                 ctx.closePath();
 
-                const grad = ctx.createLinearGradient(
-                    Math.max(0, driftX),
-                    baseY + driftY - amp1,
-                    width + driftX,
-                    baseY + driftY + thickness + amp1
-                );
+                const grad = ctx.createLinearGradient(0, baseY - amp1, width, baseY + thickness + amp1);
                 for (const [stop, color] of colorStops) {
                     grad.addColorStop(stop, color);
                 }
@@ -807,83 +682,66 @@
             }
 
             function draw() {
-                time += 0.0022;
+                time += 0.0085;
                 ctx.clearRect(0, 0, width, height);
 
-                const nebulaX = width * 0.5 + Math.cos(time * 0.35) * (width * 0.14);
-                const nebulaY = height * 0.34 + Math.sin(time * 0.28) * (height * 0.09);
+                // 1. Subtle deep cosmic nebula glow
                 const nebula = ctx.createRadialGradient(
-                    nebulaX,
-                    nebulaY,
-                    30,
+                    width * 0.5 + Math.sin(time * 0.3) * 80,
+                    height * 0.32 + Math.cos(time * 0.25) * 40,
+                    20,
                     width * 0.5,
-                    height * 0.45,
-                    Math.max(width, height) * 0.85
+                    height * 0.4,
+                    Math.max(width, height) * 0.75
                 );
-                nebula.addColorStop(0, 'rgba(13, 148, 136, 0.14)');
-                nebula.addColorStop(0.45, 'rgba(30, 64, 175, 0.14)');
-                nebula.addColorStop(0.8, 'rgba(76, 29, 149, 0.09)');
+                nebula.addColorStop(0, 'rgba(88, 28, 135, 0.16)');
+                nebula.addColorStop(0.5, 'rgba(30, 58, 138, 0.12)');
                 nebula.addColorStop(1, 'rgba(4, 6, 18, 0)');
                 ctx.fillStyle = nebula;
                 ctx.fillRect(0, 0, width, height);
 
+                // 2. Flowing Aurora Ribbons (Harmonized Violet + Indigo + Cyan)
                 drawAuroraRibbon(
                     time,
-                    height * 0.18,
-                    95, 28,
-                    46, 26,
-                    0.0020, 0.0038,
-                    145,
-                    [
-                        [0.0, 'rgba(52, 211, 153, 0.02)'],
-                        [0.24, 'rgba(52, 211, 153, 0.20)'],
-                        [0.52, 'rgba(56, 189, 248, 0.24)'],
-                        [0.80, 'rgba(139, 92, 246, 0.16)'],
-                        [1.0, 'rgba(56, 189, 248, 0.02)']
-                    ]
-                );
-
-                drawAuroraRibbon(
-                    time * 0.82 + 2.1,
-                    height * 0.42,
-                    110, 34,
-                    52, 30,
-                    0.0017, 0.0032,
-                    165,
-                    [
-                        [0.0, 'rgba(56, 189, 248, 0.02)'],
-                        [0.28, 'rgba(14, 165, 233, 0.21)'],
-                        [0.60, 'rgba(45, 212, 191, 0.19)'],
-                        [0.86, 'rgba(129, 140, 248, 0.14)'],
-                        [1.0, 'rgba(56, 189, 248, 0.02)']
-                    ]
-                );
-
-                drawAuroraRibbon(
-                    time * 0.68 + 4.2,
-                    height * 0.68,
-                    85, 24,
-                    38, 22,
-                    0.0019, 0.0034,
+                    height * 0.22,
+                    55, 32,
+                    0.0022, 0.0041,
                     140,
                     [
-                        [0.0, 'rgba(99, 102, 241, 0.02)'],
-                        [0.32, 'rgba(56, 189, 248, 0.14)'],
-                        [0.68, 'rgba(167, 139, 250, 0.14)'],
-                        [1.0, 'rgba(45, 212, 191, 0.02)']
+                        [0.0, 'rgba(56, 189, 248, 0.04)'],
+                        [0.25, 'rgba(56, 189, 248, 0.22)'],
+                        [0.55, 'rgba(139, 92, 246, 0.26)'],
+                        [0.82, 'rgba(168, 85, 247, 0.18)'],
+                        [1.0, 'rgba(56, 189, 248, 0.03)']
                     ]
                 );
 
+                drawAuroraRibbon(
+                    time * 0.78 + 1.8,
+                    height * 0.44,
+                    48, 28,
+                    0.0018, 0.0035,
+                    160,
+                    [
+                        [0.0, 'rgba(129, 140, 248, 0.03)'],
+                        [0.3, 'rgba(124, 58, 237, 0.20)'],
+                        [0.65, 'rgba(14, 165, 233, 0.20)'],
+                        [1.0, 'rgba(129, 140, 248, 0.03)']
+                    ]
+                );
+
+                // 3. Twinkling Stars
                 for (const s of stars) {
                     s.alpha += s.speed;
-                    if (s.alpha > 0.92 || s.alpha < 0.15) s.speed = -s.speed;
+                    if (s.alpha > 0.95 || s.alpha < 0.15) s.speed = -s.speed;
                     ctx.beginPath();
                     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                     ctx.fillStyle = `rgba(${s.color}, ${s.alpha.toFixed(2)})`;
                     ctx.fill();
                 }
 
-                if (shootingStars.length < 2 && Math.random() < 0.0035) {
+                // 4. Occasional Gentle Shooting Stars
+                if (shootingStars.length < 2 && Math.random() < 0.0045) {
                     spawnShootingStar();
                 }
 
@@ -894,7 +752,7 @@
                     st.life++;
 
                     const progress = st.life / st.maxLife;
-                    const opacity = Math.sin(progress * Math.PI) * 0.82;
+                    const opacity = Math.sin(progress * Math.PI) * 0.85;
 
                     const speedMag = Math.hypot(st.vx, st.vy);
                     const tailX = st.x - (st.vx / speedMag) * st.length;
@@ -902,7 +760,7 @@
 
                     const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
                     grad.addColorStop(0, `rgba(255, 255, 255, ${opacity.toFixed(3)})`);
-                    grad.addColorStop(0.28, `rgba(${st.hue}, ${(opacity * 0.65).toFixed(3)})`);
+                    grad.addColorStop(0.25, `rgba(${st.hue}, ${(opacity * 0.65).toFixed(3)})`);
                     grad.addColorStop(1, `rgba(${st.hue}, 0)`);
 
                     ctx.save();
@@ -914,8 +772,9 @@
                     ctx.lineTo(tailX, tailY);
                     ctx.stroke();
 
+                    // Soft glowing head
                     ctx.beginPath();
-                    ctx.arc(st.x, st.y, 1.7, 0, Math.PI * 2);
+                    ctx.arc(st.x, st.y, 1.8, 0, Math.PI * 2);
                     ctx.fillStyle = `rgba(255, 255, 255, ${opacity.toFixed(3)})`;
                     ctx.fill();
                     ctx.restore();
@@ -934,28 +793,14 @@
         })();
 
         /*************************************************************************
-         * 2. REALISTIC WOODEN CHESS & CELESTA/HARP WEB AUDIO ENGINE
+         * 2. REFINED WOODEN CHESS & COSMIC CHIME WEB AUDIO ENGINE
          *************************************************************************/
         let soundEnabled = true;
         let audioCtx = null;
-        let roomReverbNode = null;
 
         function ensureAudio() {
             if (!audioCtx) {
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                const delay = audioCtx.createDelay();
-                delay.delayTime.value = 0.042;
-                const feedback = audioCtx.createGain();
-                feedback.gain.value = 0.24;
-                const lpFilter = audioCtx.createBiquadFilter();
-                lpFilter.type = 'lowpass';
-                lpFilter.frequency.value = 1800;
-
-                delay.connect(lpFilter);
-                lpFilter.connect(feedback);
-                feedback.connect(delay);
-                lpFilter.connect(audioCtx.destination);
-                roomReverbNode = delay;
             }
             if (audioCtx.state === 'suspended') {
                 audioCtx.resume();
@@ -973,74 +818,6 @@
             return buffer;
         }
 
-        function playWoodPlacement(startTime, { pitchStart = 148, pitchEnd = 64, bodyGainVal = 0.32, tapFreq = 920, tapGainVal = 0.16, duration = 0.085 } = {}) {
-            const bodyOsc = audioCtx.createOscillator();
-            const bodyGain = audioCtx.createGain();
-            bodyOsc.type = 'sine';
-            bodyOsc.frequency.setValueAtTime(pitchStart, startTime);
-            bodyOsc.frequency.exponentialRampToValueAtTime(pitchEnd, startTime + duration * 0.85);
-
-            bodyGain.gain.setValueAtTime(0.001, startTime);
-            bodyGain.gain.linearRampToValueAtTime(bodyGainVal, startTime + 0.004);
-            bodyGain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
-
-            bodyOsc.connect(bodyGain);
-            bodyGain.connect(audioCtx.destination);
-            if (roomReverbNode) bodyGain.connect(roomReverbNode);
-            bodyOsc.start(startTime);
-            bodyOsc.stop(startTime + duration + 0.01);
-
-            const tapNoise = audioCtx.createBufferSource();
-            tapNoise.buffer = createNoiseBuffer(0.032);
-            const tapFilter = audioCtx.createBiquadFilter();
-            tapFilter.type = 'bandpass';
-            tapFilter.frequency.setValueAtTime(tapFreq, startTime);
-            tapFilter.Q.setValueAtTime(2.4, startTime);
-
-            const tapGain = audioCtx.createGain();
-            tapGain.gain.setValueAtTime(tapGainVal, startTime);
-            tapGain.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.026);
-
-            tapNoise.connect(tapFilter);
-            tapFilter.connect(tapGain);
-            tapGain.connect(audioCtx.destination);
-            if (roomReverbNode) tapGain.connect(roomReverbNode);
-            tapNoise.start(startTime);
-            tapNoise.stop(startTime + 0.032);
-        }
-
-        function playCelestaNote(startTime, freq, peakGain = 0.15, decay = 0.65) {
-            const osc = audioCtx.createOscillator();
-            const overtone = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            const overtoneGain = audioCtx.createGain();
-
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, startTime);
-
-            overtone.type = 'sine';
-            overtone.frequency.setValueAtTime(freq * 2, startTime);
-
-            overtoneGain.gain.setValueAtTime(0.0005, startTime);
-            overtoneGain.gain.linearRampToValueAtTime(peakGain * 0.22, startTime + 0.008);
-            overtoneGain.gain.exponentialRampToValueAtTime(0.0003, startTime + decay * 0.45);
-
-            gain.gain.setValueAtTime(0.0005, startTime);
-            gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.012);
-            gain.gain.exponentialRampToValueAtTime(0.0004, startTime + decay);
-
-            osc.connect(gain);
-            overtone.connect(overtoneGain);
-            overtoneGain.connect(gain);
-            gain.connect(audioCtx.destination);
-            if (roomReverbNode) gain.connect(roomReverbNode);
-
-            osc.start(startTime);
-            overtone.start(startTime);
-            osc.stop(startTime + decay + 0.05);
-            overtone.stop(startTime + decay + 0.05);
-        }
-
         function playSound(type) {
             if (!soundEnabled) return;
             try {
@@ -1048,74 +825,128 @@
                 const now = audioCtx.currentTime;
 
                 if (type === 'move') {
-                    playWoodPlacement(now, {
-                        pitchStart: 142,
-                        pitchEnd: 62,
-                        bodyGainVal: 0.30,
-                        tapFreq: 900,
-                        tapGainVal: 0.15,
-                        duration: 0.082
-                    });
+                    // Warm wooden piece placement (soft resonant thud + subtle click)
+                    const bodyOsc = audioCtx.createOscillator();
+                    const bodyGain = audioCtx.createGain();
+                    bodyOsc.type = 'sine';
+                    bodyOsc.frequency.setValueAtTime(165, now);
+                    bodyOsc.frequency.exponentialRampToValueAtTime(68, now + 0.065);
+
+                    bodyGain.gain.setValueAtTime(0.001, now);
+                    bodyGain.gain.linearRampToValueAtTime(0.28, now + 0.005);
+                    bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+                    bodyOsc.connect(bodyGain);
+                    bodyGain.connect(audioCtx.destination);
+                    bodyOsc.start(now);
+                    bodyOsc.stop(now + 0.08);
+
+                    // Subtle tactile wooden tap transient
+                    const tapNoise = audioCtx.createBufferSource();
+                    tapNoise.buffer = createNoiseBuffer(0.03);
+                    const tapFilter = audioCtx.createBiquadFilter();
+                    tapFilter.type = 'bandpass';
+                    tapFilter.frequency.setValueAtTime(950, now);
+                    tapFilter.Q.setValueAtTime(2.2, now);
+
+                    const tapGain = audioCtx.createGain();
+                    tapGain.gain.setValueAtTime(0.14, now);
+                    tapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+
+                    tapNoise.connect(tapFilter);
+                    tapFilter.connect(tapGain);
+                    tapGain.connect(audioCtx.destination);
+                    tapNoise.start(now);
+                    tapNoise.stop(now + 0.03);
+
                 } else if (type === 'capture') {
-                    playWoodPlacement(now, {
-                        pitchStart: 210,
-                        pitchEnd: 95,
-                        bodyGainVal: 0.22,
-                        tapFreq: 1480,
-                        tapGainVal: 0.24,
-                        duration: 0.055
-                    });
-                    playWoodPlacement(now + 0.036, {
-                        pitchStart: 165,
-                        pitchEnd: 54,
-                        bodyGainVal: 0.38,
-                        tapFreq: 1050,
-                        tapGainVal: 0.26,
-                        duration: 0.105
-                    });
-                } else if (type === 'castle') {
-                    playWoodPlacement(now, {
-                        pitchStart: 144,
-                        pitchEnd: 64,
-                        bodyGainVal: 0.29,
-                        tapFreq: 910,
-                        tapGainVal: 0.15,
-                        duration: 0.08
-                    });
-                    playWoodPlacement(now + 0.095, {
-                        pitchStart: 158,
-                        pitchEnd: 68,
-                        bodyGainVal: 0.31,
-                        tapFreq: 980,
-                        tapGainVal: 0.17,
-                        duration: 0.085
-                    });
-                } else if (type === 'promote') {
-                    playWoodPlacement(now, {
-                        pitchStart: 155,
-                        pitchEnd: 66,
-                        bodyGainVal: 0.30,
-                        tapFreq: 960,
-                        tapGainVal: 0.16,
-                        duration: 0.085
-                    });
-                    const shimmerNotes = [659.25, 830.61, 987.77, 1318.51];
-                    shimmerNotes.forEach((freq, i) => {
-                        playCelestaNote(now + 0.03 + i * 0.055, freq, 0.11, 0.52);
-                    });
+                    // Crisp two-stage wooden knock + firm snap
+                    const impactOsc = audioCtx.createOscillator();
+                    const impactGain = audioCtx.createGain();
+                    impactOsc.type = 'triangle';
+                    impactOsc.frequency.setValueAtTime(230, now);
+                    impactOsc.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+
+                    impactGain.gain.setValueAtTime(0.001, now);
+                    impactGain.gain.linearRampToValueAtTime(0.36, now + 0.004);
+                    impactGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+                    impactOsc.connect(impactGain);
+                    impactGain.connect(audioCtx.destination);
+                    impactOsc.start(now);
+                    impactOsc.stop(now + 0.125);
+
+                    // Crisp wooden snap
+                    const snapNoise = audioCtx.createBufferSource();
+                    snapNoise.buffer = createNoiseBuffer(0.055);
+                    const snapFilter = audioCtx.createBiquadFilter();
+                    snapFilter.type = 'bandpass';
+                    snapFilter.frequency.setValueAtTime(1450, now);
+                    snapFilter.Q.setValueAtTime(1.8, now);
+
+                    const snapGain = audioCtx.createGain();
+                    snapGain.gain.setValueAtTime(0.28, now);
+                    snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+                    snapNoise.connect(snapFilter);
+                    snapFilter.connect(snapGain);
+                    snapGain.connect(audioCtx.destination);
+                    snapNoise.start(now);
+                    snapNoise.stop(now + 0.055);
+
                 } else if (type === 'check') {
-                    playCelestaNote(now, 880.0, 0.13, 0.48);
-                    playCelestaNote(now + 0.095, 1318.51, 0.14, 0.62);
-                } else if (type === 'tick') {
-                    playCelestaNote(now, 783.99, 0.06, 0.14);
-                } else if (type === 'checkmate' || type === 'gameover') {
-                    const grandChord = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51];
-                    grandChord.forEach((freq, idx) => {
-                        playCelestaNote(now + idx * 0.09, freq, 0.145, 1.15);
+                    // Clear, refined two-note alert chime (A5 -> E6)
+                    const notes = [880, 1318.5];
+                    notes.forEach((freq, idx) => {
+                        const t = now + idx * 0.085;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, t);
+
+                        gain.gain.setValueAtTime(0.001, t);
+                        gain.gain.linearRampToValueAtTime(0.16, t + 0.012);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.36);
                     });
-                } else if (type === 'draw') {
-                    playCelestaNote(now, 698.46, 0.12, 0.65);
-                    playCelestaNote(now + 0.11, 1046.50, 0.12, 0.80);
+
+                } else if (type === 'gameover') {
+                    // Grand cosmic harp/bell arpeggio (C5 - E5 - G5 - B5 - C6)
+                    const chord = [523.25, 659.25, 783.99, 987.77, 1046.50];
+                    chord.forEach((freq, idx) => {
+                        const t = now + idx * 0.095;
+                        const osc = audioCtx.createOscillator();
+                        const harmonic = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, t);
+
+                        harmonic.type = 'triangle';
+                        harmonic.frequency.setValueAtTime(freq * 2, t);
+
+                        const harmGain = audioCtx.createGain();
+                        harmGain.gain.setValueAtTime(0.035, t);
+                        harmGain.gain.exponentialRampToValueAtTime(0.0005, t + 0.55);
+
+                        gain.gain.setValueAtTime(0.001, t);
+                        gain.gain.linearRampToValueAtTime(0.16, t + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.85);
+
+                        osc.connect(gain);
+                        harmonic.connect(harmGain);
+                        harmGain.connect(gain);
+                        gain.connect(audioCtx.destination);
+
+                        osc.start(t);
+                        harmonic.start(t);
+                        osc.stop(t + 0.9);
+                        harmonic.stop(t + 0.9);
+                    });
                 }
             } catch (e) {}
         }
@@ -1152,7 +983,6 @@
         const STORAGE_NAME_KEY = 'cosmic_chess_player_name_v1';
         const STORAGE_LOCAL_P1_KEY = 'cosmic_chess_local_p1_v1';
         const STORAGE_LOCAL_P2_KEY = 'cosmic_chess_local_p2_v1';
-        const STORAGE_TIME_KEY = 'cosmic_chess_time_min_v1';
 
         let myName = localStorage.getItem(STORAGE_NAME_KEY) || 'Kỳ Thủ';
         let opponentName = 'Đối Thủ';
@@ -1220,7 +1050,6 @@
             closeLobbyModal();
             document.getElementById('local-p1-input').value = localPlayer1Name || myName || 'Người Chơi 1';
             document.getElementById('local-p2-input').value = localPlayer2Name || 'Người Chơi 2';
-            updateTimePresetButtonsUI();
             document.getElementById('local-setup-modal').classList.remove('hidden');
             setTimeout(() => document.getElementById('local-p1-input').focus(), 60);
         }
@@ -1243,7 +1072,7 @@
 
             if (gameMode === 'local') {
                 updatePlayerBars();
-                showToast(`Đã cập nhật: ${localPlayer1Name} vs ${localPlayer2Name}`, 'success');
+                showToast(`Đã cập nhật tên: ${localPlayer1Name} vs ${localPlayer2Name}`, 'success');
             } else {
                 startLocalGame();
             }
@@ -1282,7 +1111,7 @@
         }
 
         /*************************************************************************
-         * 5. CHESS STATE, CHESS CLOCK & MULTIPLAYER ENGINE
+         * 5. CHESS STATE & MULTIPLAYER ENGINE
          *************************************************************************/
         const chess = new Chess();
         let gameMode = 'idle';
@@ -1293,23 +1122,6 @@
         let lastMove = null;
         let pendingPromotion = null;
         let isGameOver = false;
-        let replayIndex = null;
-
-        // Pending action flags to prevent duplicate interactive toasts
-        let pendingDrawOffer = false;
-        let pendingRematchOffer = false;
-
-        // Chess Clock State (Default 5 minutes)
-        const VALID_TIME_MINUTES = [3, 5, 10];
-        const savedTimeMin = parseInt(localStorage.getItem(STORAGE_TIME_KEY), 10);
-        let selectedTimeMinutes = VALID_TIME_MINUTES.includes(savedTimeMin) ? savedTimeMin : 5;
-        let timeLeftMs = {
-            w: selectedTimeMinutes * 60 * 1000,
-            b: selectedTimeMinutes * 60 * 1000
-        };
-        let clockInterval = null;
-        let lastClockTickTime = null;
-        let lastLowTimeSecond = { w: null, b: null };
 
         let peer = null;
         let conn = null;
@@ -1317,7 +1129,7 @@
         let heartbeatTimer = null;
         let reconnectTimer = null;
         let lastPongTime = 0;
-        const PEER_PREFIX = 'htm-cosmic-royal-v3-';
+        const PEER_PREFIX = 'htm-cosmic-royal-v2-';
 
         const PEER_CONFIG = {
             debug: 1,
@@ -1334,298 +1146,6 @@
         const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
         const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
 
-        /*************************************************************************
-         * CHESS CLOCK FUNCTIONS
-         *************************************************************************/
-        function formatClockMs(ms) {
-            const safeMs = Math.max(0, ms);
-            const totalSeconds = Math.ceil(safeMs / 1000);
-            const minutes = Math.floor(totalSeconds / 60);
-            const seconds = totalSeconds % 60;
-            return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-        }
-
-        function isClockRunningCondition() {
-            if (isGameOver || chess.game_over()) return false;
-            if (gameMode === 'local') {
-                return chess.history().length > 0;
-            }
-            if (gameMode === 'online') {
-                return Boolean(conn && conn.open && chess.history().length > 0);
-            }
-            return false;
-        }
-
-        function startChessClockLoop() {
-            if (clockInterval) return;
-            lastClockTickTime = performance.now();
-            clockInterval = setInterval(tickChessClock, 100);
-        }
-
-        function stopChessClockLoop() {
-            if (clockInterval) {
-                clearInterval(clockInterval);
-                clockInterval = null;
-            }
-            lastClockTickTime = null;
-        }
-
-        function resetClocksToSelected() {
-            stopChessClockLoop();
-            const initialMs = selectedTimeMinutes * 60 * 1000;
-            timeLeftMs = { w: initialMs, b: initialMs };
-            lastLowTimeSecond = { w: null, b: null };
-            updateClockUI();
-        }
-
-        function tickChessClock() {
-            const now = performance.now();
-            if (!lastClockTickTime) {
-                lastClockTickTime = now;
-                return;
-            }
-            const delta = now - lastClockTickTime;
-            lastClockTickTime = now;
-
-            if (!isClockRunningCondition()) {
-                updateClockUI();
-                return;
-            }
-
-            const activeTurn = chess.turn();
-            timeLeftMs[activeTurn] = Math.max(0, timeLeftMs[activeTurn] - delta);
-
-            // Subtle warning tick when under 10 seconds
-            const secLeft = Math.ceil(timeLeftMs[activeTurn] / 1000);
-            if (secLeft > 0 && secLeft <= 10 && lastLowTimeSecond[activeTurn] !== secLeft) {
-                lastLowTimeSecond[activeTurn] = secLeft;
-                if (gameMode === 'local' || (gameMode === 'online' && activeTurn === myColor)) {
-                    playSound('tick');
-                }
-            }
-
-            updateClockUI();
-
-            if (timeLeftMs[activeTurn] <= 0) {
-                handleFlagFall(activeTurn);
-            }
-        }
-
-        function handleFlagFall(loserColor) {
-            if (isGameOver) return;
-            stopChessClockLoop();
-            timeLeftMs[loserColor] = 0;
-            updateClockUI();
-
-            const winnerColor = loserColor === 'w' ? 'b' : 'w';
-            let title = 'Hết Giờ!';
-            let subtitle = winnerColor === 'w' ? 'Quân Đen hết thời gian • Quân Trắng thắng!' : 'Quân Trắng hết thời gian • Quân Đen thắng!';
-
-            if (gameMode === 'online') {
-                sendNetwork({
-                    type: 'timeout',
-                    loserColor,
-                    timeLeftMs
-                });
-                if (loserColor === myColor) {
-                    subtitle = `Bạn đã hết thời gian! ${opponentName} giành chiến thắng.`;
-                } else {
-                    subtitle = `${opponentName} đã hết thời gian! Bạn giành chiến thắng.`;
-                }
-            } else if (gameMode === 'local') {
-                const loserName = loserColor === 'w' ? localPlayer1Name : localPlayer2Name;
-                const winnerName = winnerColor === 'w' ? localPlayer1Name : localPlayer2Name;
-                subtitle = `${loserName} hết giờ • Chúc mừng ${winnerName}!`;
-            }
-
-            endGame(title, subtitle, '⏰', false);
-        }
-
-        function updateClockUI() {
-            const topColor = boardFlipped ? 'w' : 'b';
-            const bottomColor = boardFlipped ? 'b' : 'w';
-            const topClockEl = document.getElementById('top-clock');
-            const bottomClockEl = document.getElementById('bottom-clock');
-
-            topClockEl.textContent = formatClockMs(timeLeftMs[topColor]);
-            bottomClockEl.textContent = formatClockMs(timeLeftMs[bottomColor]);
-
-            const running = isClockRunningCondition();
-            const currentTurn = chess.turn();
-
-            applyClockStyle(topClockEl, timeLeftMs[topColor], running && currentTurn === topColor);
-            applyClockStyle(bottomClockEl, timeLeftMs[bottomColor], running && currentTurn === bottomColor);
-        }
-
-        function applyClockStyle(el, remainingMs, isRunningTurn) {
-            const isLow = remainingMs <= 15000 && remainingMs > 0;
-            const isExpired = remainingMs <= 0;
-
-            let cls = 'font-mono text-base sm:text-lg font-extrabold px-3 py-1.5 rounded-xl border tracking-wider min-w-[78px] text-center transition-all ';
-
-            if (isExpired) {
-                cls += 'bg-rose-950/90 border-rose-500 text-rose-300';
-            } else if (isRunningTurn && isLow) {
-                cls += 'bg-rose-950/90 border-rose-400 text-rose-200 clock-low-time';
-            } else if (isRunningTurn) {
-                cls += 'bg-sky-950/90 border-sky-400/80 text-sky-200 shadow-[0_0_14px_rgba(56,189,248,0.28)]';
-            } else if (isLow) {
-                cls += 'bg-rose-950/60 border-rose-700/60 text-rose-300';
-            } else {
-                cls += 'bg-slate-950/85 border-slate-700/80 text-slate-400';
-            }
-
-            el.className = cls;
-        }
-
-        function updateTimePresetButtonsUI() {
-            const badge = document.getElementById('active-time-badge');
-            if (badge) badge.textContent = `⏱ ${selectedTimeMinutes} phút`;
-
-            const buttons = document.querySelectorAll('.time-preset-btn');
-            buttons.forEach(btn => {
-                const min = parseInt(btn.dataset.timeMin, 10);
-                const isSelected = min === selectedTimeMinutes;
-                if (isSelected) {
-                    btn.className = 'time-preset-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold border transition bg-gradient-to-r from-sky-500/30 to-teal-500/30 border-sky-400 text-sky-200 shadow-[0_0_10px_rgba(56,189,248,0.22)]';
-                } else {
-                    btn.className = 'time-preset-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold border transition bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200';
-                }
-            });
-        }
-
-        function selectTimeControl(minutes, fromNetwork = false) {
-            if (!VALID_TIME_MINUTES.includes(minutes)) return;
-
-            if (!fromNetwork && gameMode === 'online' && myColor !== 'w') {
-                showToast('Chỉ chủ phòng (Quân Trắng) mới có thể đổi thời gian ván đấu.', 'info');
-                return;
-            }
-
-            const hasMovesStarted = chess.history().length > 0 && !isGameOver;
-            if (!fromNetwork && hasMovesStarted) {
-                showInteractiveToast(
-                    `Đổi sang ${minutes} phút sẽ bắt đầu lại ván cờ mới. Tiếp tục chứ?`,
-                    'Đổi & Chơi Mới',
-                    () => applyTimeChangeAndReset(minutes, true),
-                    'Giữ Ván Hiện Tại',
-                    null
-                );
-                return;
-            }
-
-            applyTimeChangeAndReset(minutes, !fromNetwork);
-        }
-
-        function applyTimeChangeAndReset(minutes, broadcast) {
-            selectedTimeMinutes = minutes;
-            localStorage.setItem(STORAGE_TIME_KEY, String(minutes));
-            updateTimePresetButtonsUI();
-
-            if (gameMode === 'idle') {
-                resetClocksToSelected();
-                showToast(`Đã chọn thời gian thi đấu: ${minutes} phút / bên`, 'info');
-                return;
-            }
-
-            resetBoardState();
-            if (broadcast && gameMode === 'online' && conn && conn.open) {
-                sendNetwork({
-                    type: 'time_control',
-                    minutes: selectedTimeMinutes
-                });
-            }
-            showToast(`Đã đặt thời gian ván đấu: ${minutes} phút mỗi bên`, 'success');
-        }
-
-        /*************************************************************************
-         * REPLAY & HISTORY HELPERS
-         *************************************************************************/
-        function getFullHistory() {
-            return chess.history({ verbose: true });
-        }
-
-        function getActiveReplayIndex() {
-            const total = getFullHistory().length;
-            if (replayIndex === null || replayIndex >= total) return total;
-            return Math.max(0, replayIndex);
-        }
-
-        function isViewingPastMove() {
-            return getActiveReplayIndex() < getFullHistory().length;
-        }
-
-        function getViewChessInstance() {
-            const idx = getActiveReplayIndex();
-            const history = getFullHistory();
-            if (idx >= history.length) {
-                return { instance: chess, moveJustPlayed: idx > 0 ? history[idx - 1] : null };
-            }
-            const temp = new Chess();
-            for (let i = 0; i < idx; i++) {
-                temp.move(history[i]);
-            }
-            return { instance: temp, moveJustPlayed: idx > 0 ? history[idx - 1] : null };
-        }
-
-        function goToReplayIndex(targetIdx) {
-            const total = getFullHistory().length;
-            if (total === 0) return;
-            const clamped = Math.max(0, Math.min(total, targetIdx));
-            selectedSquare = null;
-            legalMovesForSelected = [];
-            replayIndex = clamped >= total ? null : clamped;
-            renderBoard();
-            renderMoveHistory();
-            renderCapturedAndAdvantage();
-            updatePlayerBars();
-            updateReplayControls();
-        }
-
-        function stepReplay(delta) {
-            const current = getActiveReplayIndex();
-            goToReplayIndex(current + delta);
-        }
-
-        function updateReplayControls() {
-            const total = getFullHistory().length;
-            const controlsEl = document.getElementById('replay-controls');
-            const showResultBtn = document.getElementById('btn-show-gameover');
-            const overlayHidden = document.getElementById('gameover-overlay').classList.contains('hidden');
-
-            if (total === 0) {
-                controlsEl.classList.add('hidden');
-                return;
-            }
-
-            controlsEl.classList.remove('hidden');
-            const current = getActiveReplayIndex();
-            document.getElementById('replay-step-label').textContent = `${current}/${total}`;
-            document.getElementById('btn-replay-first').disabled = current <= 0;
-            document.getElementById('btn-replay-prev').disabled = current <= 0;
-            document.getElementById('btn-replay-next').disabled = current >= total;
-            document.getElementById('btn-replay-last').disabled = current >= total;
-
-            if (isGameOver && overlayHidden) {
-                showResultBtn.classList.remove('hidden');
-            } else {
-                showResultBtn.classList.add('hidden');
-            }
-        }
-
-        function updateActionButtonsState() {
-            const drawBtn = document.getElementById('btn-offer-draw');
-            const resignBtn = document.getElementById('btn-resign');
-            const isActiveMatch = (gameMode === 'local') || (gameMode === 'online' && conn && conn.open);
-            const disabled = !isActiveMatch || isGameOver;
-
-            if (drawBtn) drawBtn.disabled = disabled || pendingDrawOffer;
-            if (resignBtn) resignBtn.disabled = disabled;
-        }
-
-        /*************************************************************************
-         * P2P MULTIPLAYER & SYNC
-         *************************************************************************/
         function generateRoomCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             let code = '';
@@ -1732,9 +1252,8 @@
 
             peer.on('open', () => {
                 setConnectionStatus('waiting', `Phòng ${roomCode} • Chờ đối thủ`);
-                showToast(`Đã tạo phòng ${roomCode} (${selectedTimeMinutes}p)! Gửi link cho đối thủ.`, 'success');
+                showToast(`Đã tạo phòng ${roomCode}! Hãy gửi link cho đối thủ.`, 'success');
                 updatePlayerBars();
-                updateActionButtonsState();
             });
 
             peer.on('connection', (incomingConn) => {
@@ -1828,18 +1347,6 @@
             }
         }
 
-        function buildSyncPayload() {
-            return {
-                type: 'sync',
-                fen: chess.fen(),
-                pgn: chess.pgn(),
-                hostName: myColor === 'w' ? myName : opponentName,
-                timeMinutes: selectedTimeMinutes,
-                timeLeftMs: { ...timeLeftMs },
-                isGameOver
-            };
-        }
-
         function setupConnectionHandlers() {
             conn.on('open', () => {
                 lastPongTime = Date.now();
@@ -1850,13 +1357,17 @@
                 conn.send({ type: 'profile', name: myName });
 
                 if (myColor === 'w') {
-                    conn.send(buildSyncPayload());
+                    conn.send({
+                        type: 'sync',
+                        fen: chess.fen(),
+                        history: chess.history({ verbose: true }),
+                        hostName: myName
+                    });
                 } else {
                     conn.send({ type: 'request_sync' });
                 }
 
                 updatePlayerBars();
-                updateActionButtonsState();
                 renderBoard();
             });
 
@@ -1885,57 +1396,32 @@
                         break;
 
                     case 'request_sync':
-                        sendNetwork(buildSyncPayload());
+                        sendNetwork({
+                            type: 'sync',
+                            fen: chess.fen(),
+                            history: chess.history({ verbose: true }),
+                            hostName: myName
+                        });
                         break;
 
                     case 'full':
                         showToast('Phòng này đã đủ 2 người chơi!', 'error');
                         cleanupPeer();
                         setConnectionStatus('error', 'Phòng đã đầy');
-                        updateActionButtonsState();
-                        break;
-
-                    case 'time_control':
-                        if (VALID_TIME_MINUTES.includes(data.minutes)) {
-                            applyTimeChangeAndReset(data.minutes, false);
-                        }
                         break;
 
                     case 'move':
-                        applyMoveFromNetwork(data.move, data.pgn, data.fen, data.timeLeftMs);
-                        break;
-
-                    case 'timeout':
-                        if (data.timeLeftMs) {
-                            timeLeftMs = { ...data.timeLeftMs };
-                        }
-                        if (data.loserColor && !isGameOver) {
-                            handleFlagFall(data.loserColor);
-                        }
+                        applyMoveFromNetwork(data.move, data.fen);
                         break;
 
                     case 'sync':
-                        if (data.hostName && myColor === 'b') opponentName = data.hostName;
-                        if (VALID_TIME_MINUTES.includes(data.timeMinutes)) {
-                            selectedTimeMinutes = data.timeMinutes;
-                            updateTimePresetButtonsUI();
-                        }
-                        if (data.timeLeftMs) {
-                            timeLeftMs = { ...data.timeLeftMs };
-                            updateClockUI();
-                        }
-                        if (data.pgn) {
-                            chess.load_pgn(data.pgn);
-                            const hist = chess.history({ verbose: true });
-                            lastMove = hist.length > 0 ? { from: hist[hist.length - 1].from, to: hist[hist.length - 1].to } : null;
-                            replayIndex = null;
-                            if (chess.history().length > 0 && !isGameOver) {
-                                startChessClockLoop();
-                            }
-                            renderAll();
-                        } else if (data.fen && data.fen !== chess.fen()) {
+                        if (data.hostName) opponentName = data.hostName;
+                        if (data.fen && data.fen !== chess.fen()) {
                             chess.load(data.fen);
-                            replayIndex = null;
+                            if (data.history && data.history.length > 0) {
+                                const last = data.history[data.history.length - 1];
+                                lastMove = { from: last.from, to: last.to };
+                            }
                             renderAll();
                         } else {
                             updatePlayerBars();
@@ -1952,7 +1438,7 @@
                             'Đồng Ý Hòa',
                             () => {
                                 sendNetwork({ type: 'draw_accept' });
-                                endGame('Hòa Cờ!', 'Hai kỳ thủ đã đồng ý hòa', '🤝', true);
+                                endGame('Hòa Cờ!', 'Hai kỳ thủ đã đồng ý hòa', '🤝');
                             },
                             'Từ Chối',
                             () => sendNetwork({ type: 'draw_decline' })
@@ -1960,20 +1446,16 @@
                         break;
 
                     case 'draw_accept':
-                        pendingDrawOffer = false;
-                        updateActionButtonsState();
-                        endGame('Hòa Cờ!', `${opponentName} đã chấp nhận lời xin hòa`, '🤝', true);
+                        endGame('Hòa Cờ!', `${opponentName} đã chấp nhận lời xin hòa`, '🤝');
                         break;
 
                     case 'draw_decline':
-                        pendingDrawOffer = false;
-                        updateActionButtonsState();
                         showToast(`${opponentName} đã từ chối lời xin hòa.`, 'info');
                         break;
 
                     case 'rematch_request':
                         showInteractiveToast(
-                            `${opponentName} mời bạn đấu ván mới (${selectedTimeMinutes}p • đổi màu quân)!`,
+                            `${opponentName} mời bạn đấu ván mới (đổi màu quân)!`,
                             'Chấp Nhận',
                             () => {
                                 myColor = myColor === 'w' ? 'b' : 'w';
@@ -1983,31 +1465,21 @@
                                 showToast('Ván mới đã bắt đầu!', 'success');
                             },
                             'Để Sau',
-                            () => sendNetwork({ type: 'rematch_decline' })
+                            null
                         );
                         break;
 
                     case 'rematch_accept':
-                        pendingRematchOffer = false;
                         myColor = myColor === 'w' ? 'b' : 'w';
                         boardFlipped = (myColor === 'b');
                         resetBoardState();
                         showToast(`${opponentName} đồng ý tái đấu! Ván mới bắt đầu.`, 'success');
-                        break;
-
-                    case 'rematch_decline':
-                        pendingRematchOffer = false;
-                        showToast(`${opponentName} chưa sẵn sàng tái đấu.`, 'info');
                         break;
                 }
             });
 
             conn.on('close', () => {
                 stopHeartbeat();
-                stopChessClockLoop();
-                pendingDrawOffer = false;
-                pendingRematchOffer = false;
-                updateActionButtonsState();
                 setConnectionStatus('waiting', 'Đối thủ mất kết nối...');
                 showToast(`${opponentName} tạm mất kết nối. Đang chờ kết nối lại...`, 'error');
                 if (myColor === 'b') {
@@ -2049,7 +1521,7 @@
             url.searchParams.delete('room');
             window.history.replaceState({}, '', url);
 
-            showToast(`${localPlayer1Name} (Trắng) vs ${localPlayer2Name} (Đen) • ${selectedTimeMinutes}p!`, 'success');
+            showToast(`${localPlayer1Name} (Trắng) vs ${localPlayer2Name} (Đen)!`, 'success');
         }
 
         /*************************************************************************
@@ -2062,15 +1534,8 @@
             lastMove = null;
             pendingPromotion = null;
             isGameOver = false;
-            replayIndex = null;
-            pendingDrawOffer = false;
-            pendingRematchOffer = false;
-
             document.getElementById('promotion-modal').classList.add('hidden');
             document.getElementById('gameover-overlay').classList.add('hidden');
-
-            resetClocksToSelected();
-            updateActionButtonsState();
             renderAll();
         }
 
@@ -2079,9 +1544,6 @@
             renderMoveHistory();
             renderCapturedAndAdvantage();
             updatePlayerBars();
-            updateClockUI();
-            updateReplayControls();
-            updateActionButtonsState();
             checkGameEndConditions();
         }
 
@@ -2089,16 +1551,13 @@
             const boardEl = document.getElementById('chessboard');
             boardEl.innerHTML = '';
 
-            const { instance: activeChess, moveJustPlayed } = getViewChessInstance();
-            const isPast = isViewingPastMove();
-
             const displayRanks = boardFlipped ? [...RANKS].reverse() : RANKS;
             const displayFiles = boardFlipped ? [...FILES].reverse() : FILES;
 
             let checkedKingSquare = null;
-            if (activeChess.in_check()) {
-                const turnColor = activeChess.turn();
-                const boardState = activeChess.board();
+            if (chess.in_check()) {
+                const turnColor = chess.turn();
+                const boardState = chess.board();
                 for (let r = 0; r < 8; r++) {
                     for (let c = 0; c < 8; c++) {
                         const p = boardState[r][c];
@@ -2120,10 +1579,10 @@
                     sqDiv.className = `square ${isLight ? 'light' : 'dark'}`;
                     sqDiv.dataset.square = sqName;
 
-                    if (!isPast && selectedSquare === sqName) {
+                    if (selectedSquare === sqName) {
                         sqDiv.classList.add('selected');
                     }
-                    if (moveJustPlayed && (moveJustPlayed.from === sqName || moveJustPlayed.to === sqName)) {
+                    if (lastMove && (lastMove.from === sqName || lastMove.to === sqName)) {
                         sqDiv.classList.add('last-move');
                     }
                     if (checkedKingSquare === sqName) {
@@ -2143,24 +1602,22 @@
                         sqDiv.appendChild(fileLabel);
                     }
 
-                    const piece = activeChess.get(sqName);
+                    const piece = chess.get(sqName);
                     if (piece) {
                         const key = piece.color + piece.type.toUpperCase();
                         sqDiv.insertAdjacentHTML('beforeend', PIECE_SVGS[key]);
                     }
 
-                    if (!isPast) {
-                        const legalTarget = legalMovesForSelected.find(m => m.to === sqName);
-                        if (legalTarget) {
-                            if (piece || legalTarget.flags.includes('e')) {
-                                const ring = document.createElement('div');
-                                ring.className = 'legal-capture';
-                                sqDiv.appendChild(ring);
-                            } else {
-                                const dot = document.createElement('div');
-                                dot.className = 'legal-dot';
-                                sqDiv.appendChild(dot);
-                            }
+                    const legalTarget = legalMovesForSelected.find(m => m.to === sqName);
+                    if (legalTarget) {
+                        if (piece || legalTarget.flags.includes('e')) {
+                            const ring = document.createElement('div');
+                            ring.className = 'legal-capture';
+                            sqDiv.appendChild(ring);
+                        } else {
+                            const dot = document.createElement('div');
+                            dot.className = 'legal-dot';
+                            sqDiv.appendChild(dot);
                         }
                     }
 
@@ -2171,7 +1628,7 @@
         }
 
         function handleSquareClick(sqName) {
-            if (isGameOver || isViewingPastMove()) return;
+            if (isGameOver) return;
 
             if (gameMode === 'online') {
                 if (!conn || !conn.open) {
@@ -2216,7 +1673,7 @@
 
             choices.forEach(type => {
                 const btn = document.createElement('button');
-                btn.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-800 hover:bg-sky-600/35 border border-slate-600 hover:border-sky-400 flex items-center justify-center transition transform hover:scale-105';
+                btn.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-800 hover:bg-indigo-600/40 border border-slate-600 hover:border-indigo-400 flex items-center justify-center transition transform hover:scale-105';
                 btn.innerHTML = PIECE_SVGS[turn + type.toUpperCase()];
                 btn.onclick = () => {
                     document.getElementById('promotion-modal').classList.add('hidden');
@@ -2236,66 +1693,33 @@
             selectedSquare = null;
             legalMovesForSelected = [];
             lastMove = { from: moveResult.from, to: moveResult.to };
-            replayIndex = null;
-
-            // Start clock immediately once the first move is made
-            if (!isGameOver && !chess.game_over()) {
-                startChessClockLoop();
-            }
 
             triggerMoveAudio(moveResult);
             renderAll();
 
             if (gameMode === 'online') {
-                sendNetwork({
-                    type: 'move',
-                    move: moveObj,
-                    fen: chess.fen(),
-                    pgn: chess.pgn(),
-                    timeLeftMs: { ...timeLeftMs }
-                });
+                sendNetwork({ type: 'move', move: moveObj, fen: chess.fen() });
             }
         }
 
-        function applyMoveFromNetwork(moveObj, remotePgn, remoteFen, remoteTimeLeftMs) {
+        function applyMoveFromNetwork(moveObj, remoteFen) {
             const moveResult = chess.move(moveObj);
-            if (!moveResult) {
-                // Preserve full move history via PGN before falling back to FEN
-                if (remotePgn) {
-                    chess.load_pgn(remotePgn);
-                } else if (remoteFen) {
-                    chess.load(remoteFen);
-                }
+            if (!moveResult && remoteFen) {
+                chess.load(remoteFen);
             }
-
-            if (remoteTimeLeftMs) {
-                timeLeftMs = { ...remoteTimeLeftMs };
-            }
-
             selectedSquare = null;
             legalMovesForSelected = [];
             lastMove = { from: moveObj.from, to: moveObj.to };
-            replayIndex = null;
-
-            if (!isGameOver && !chess.game_over()) {
-                startChessClockLoop();
-            }
 
             if (moveResult) triggerMoveAudio(moveResult);
             renderAll();
         }
 
         function triggerMoveAudio(moveResult) {
-            if (chess.in_checkmate()) {
-                playSound('checkmate');
-            } else if (chess.in_draw()) {
-                playSound('draw');
+            if (chess.in_checkmate() || chess.in_draw()) {
+                playSound('gameover');
             } else if (chess.in_check()) {
                 playSound('check');
-            } else if (moveResult.flags && (moveResult.flags.includes('k') || moveResult.flags.includes('q'))) {
-                playSound('castle');
-            } else if (moveResult.flags && moveResult.flags.includes('p')) {
-                playSound('promote');
             } else if (moveResult.captured) {
                 playSound('capture');
             } else {
@@ -2309,52 +1733,38 @@
             if (chess.in_checkmate()) {
                 const winnerColor = chess.turn() === 'w' ? 'b' : 'w';
                 const winnerText = winnerColor === 'w' ? 'Quân Trắng thắng!' : 'Quân Đen thắng!';
-                let sub = `Chiếu hết • ${winnerText}`;
+                let sub = `Chiếu bí • ${winnerText}`;
                 if (gameMode === 'online') {
                     sub = winnerColor === myColor
-                        ? `Chúc mừng ${myName}! Bạn đã chiếu hết ${opponentName}!`
-                        : `${opponentName} đã chiếu hết bạn!`;
+                        ? `Chúc mừng ${myName}! Bạn đã chiếu bí ${opponentName}!`
+                        : `${opponentName} đã chiếu bí bạn!`;
                 } else if (gameMode === 'local') {
                     const localWinner = winnerColor === 'w' ? localPlayer1Name : localPlayer2Name;
-                    sub = `Chúc mừng ${localWinner}! Chiếu hết đối phương.`;
+                    sub = `Chúc mừng ${localWinner}! Chiếu bí đối phương.`;
                 }
-                endGame('Chiếu Hết!', sub, '🏆', false);
+                endGame('Chiếu Bí!', sub, '🏆');
             } else if (chess.in_stalemate()) {
-                endGame('Hòa Cờ (Pat)!', 'Bên đi tiếp không còn nước đi hợp lệ', '🤝', true);
+                endGame('Hòa Cờ (Pat)!', 'Bên đi tiếp không còn nước đi hợp lệ', '🤝');
             } else if (chess.in_threefold_repetition()) {
-                endGame('Hòa Cờ!', 'Lặp lại thế cờ 3 lần', '🤝', true);
+                endGame('Hòa Cờ!', 'Lặp lại thế cờ 3 lần', '🤝');
             } else if (chess.insufficient_material()) {
-                endGame('Hòa Cờ!', 'Không đủ lực lượng để chiếu hết', '🤝', true);
+                endGame('Hòa Cờ!', 'Không đủ lực lượng để chiếu bí', '🤝');
             } else if (chess.in_draw()) {
-                endGame('Hòa Cờ!', 'Ván đấu kết thúc với tỷ số hòa', '🤝', true);
+                endGame('Hòa Cờ!', 'Ván đấu kết thúc với tỷ số hòa', '🤝');
             }
         }
 
-        function endGame(title, subtitle, icon, isDraw = false) {
-            stopChessClockLoop();
-            if (!isGameOver) {
-                playSound(isDraw ? 'draw' : 'checkmate');
-            }
+        function endGame(title, subtitle, icon) {
             isGameOver = true;
-            pendingDrawOffer = false;
+            playSound('gameover');
             document.getElementById('gameover-icon').textContent = icon;
             document.getElementById('gameover-title').textContent = title;
             document.getElementById('gameover-subtitle').textContent = subtitle;
             document.getElementById('gameover-overlay').classList.remove('hidden');
-            updateClockUI();
-            updateReplayControls();
-            updateActionButtonsState();
         }
 
         function hideGameOverOverlay() {
             document.getElementById('gameover-overlay').classList.add('hidden');
-            updateReplayControls();
-        }
-
-        function showGameOverOverlay() {
-            if (!isGameOver) return;
-            document.getElementById('gameover-overlay').classList.remove('hidden');
-            updateReplayControls();
         }
 
         /*************************************************************************
@@ -2363,9 +1773,7 @@
         function updatePlayerBars() {
             const topColor = boardFlipped ? 'w' : 'b';
             const bottomColor = boardFlipped ? 'b' : 'w';
-            const { instance: activeChess } = getViewChessInstance();
-            const currentTurn = activeChess.turn();
-            const isPast = isViewingPastMove();
+            const currentTurn = chess.turn();
 
             const topNameEl = document.getElementById('top-player-name');
             const bottomNameEl = document.getElementById('bottom-player-name');
@@ -2411,20 +1819,20 @@
 
             topAvatar.textContent = getInitialLetter(topDisplayName);
             topAvatar.className = topColor === 'w'
-                ? 'w-10 h-10 shrink-0 rounded-xl bg-slate-100 border border-white flex items-center justify-center font-extrabold text-sm text-slate-900 shadow'
-                : 'w-10 h-10 shrink-0 rounded-xl bg-slate-800 border border-sky-400/40 flex items-center justify-center font-extrabold text-sm text-sky-300 shadow-inner';
+                ? 'w-10 h-10 rounded-xl bg-slate-100 border border-white flex items-center justify-center font-extrabold text-sm text-slate-900 shadow'
+                : 'w-10 h-10 rounded-xl bg-slate-800 border border-indigo-400/40 flex items-center justify-center font-extrabold text-sm text-sky-300 shadow-inner';
 
             bottomAvatar.textContent = getInitialLetter(bottomDisplayName);
             bottomAvatar.className = bottomColor === 'w'
-                ? 'w-10 h-10 shrink-0 rounded-xl bg-slate-100 border border-white flex items-center justify-center font-extrabold text-sm text-slate-900 shadow'
-                : 'w-10 h-10 shrink-0 rounded-xl bg-slate-800 border border-sky-400/40 flex items-center justify-center font-extrabold text-sm text-sky-300 shadow-inner';
+                ? 'w-10 h-10 rounded-xl bg-slate-100 border border-white flex items-center justify-center font-extrabold text-sm text-slate-900 shadow'
+                : 'w-10 h-10 rounded-xl bg-slate-800 border border-indigo-400/40 flex items-center justify-center font-extrabold text-sm text-sky-300 shadow-inner';
 
             const topTurnTag = document.getElementById('top-turn-tag');
             const bottomTurnTag = document.getElementById('bottom-turn-tag');
             const topBar = document.getElementById('top-player-bar');
             const bottomBar = document.getElementById('bottom-player-bar');
 
-            if (currentTurn === topColor && !isGameOver && !isPast) {
+            if (currentTurn === topColor && !isGameOver) {
                 topTurnTag.classList.remove('hidden');
                 topTurnTag.textContent = (gameMode === 'online' && topColor === myColor) ? 'Lượt của bạn' : 'Đang đi';
                 topBar.classList.add('active-turn-badge');
@@ -2433,7 +1841,7 @@
                 topBar.classList.remove('active-turn-badge');
             }
 
-            if (currentTurn === bottomColor && !isGameOver && !isPast) {
+            if (currentTurn === bottomColor && !isGameOver) {
                 bottomTurnTag.classList.remove('hidden');
                 bottomTurnTag.textContent = (gameMode === 'online' && bottomColor === myColor) ? 'Lượt của bạn' : 'Đang đi';
                 bottomBar.classList.add('active-turn-badge');
@@ -2456,8 +1864,7 @@
                 b: { p: 0, n: 0, b: 0, r: 0, q: 0 }
             };
 
-            const { instance: activeChess } = getViewChessInstance();
-            const board = activeChess.board();
+            const board = chess.board();
             for (let r = 0; r < 8; r++) {
                 for (let c = 0; c < 8; c++) {
                     const p = board[r][c];
@@ -2524,37 +1931,18 @@
                 return;
             }
 
-            const activeIdx = getActiveReplayIndex();
-            const canJump = isGameOver || gameMode === 'local' || gameMode === 'idle';
-
             let html = '';
             for (let i = 0; i < history.length; i += 2) {
                 const moveNum = Math.floor(i / 2) + 1;
                 const whiteMove = history[i] || '';
                 const blackMove = history[i + 1] || '';
-
-                const wIdx = i + 1;
-                const bIdx = i + 2;
-
-                const wActive = activeIdx === wIdx;
-                const bActive = blackMove && activeIdx === bIdx;
-
-                const wClass = wActive
-                    ? 'bg-sky-500/30 text-sky-100 border border-sky-400/50 rounded px-1.5 py-0.5 font-bold'
-                    : (canJump ? 'hover:bg-slate-700/60 rounded px-1.5 py-0.5 cursor-pointer text-slate-200' : 'text-slate-300 px-1.5 py-0.5');
-
-                const bClass = bActive
-                    ? 'bg-sky-500/30 text-sky-100 border border-sky-400/50 rounded px-1.5 py-0.5 font-bold'
-                    : (blackMove && canJump ? 'hover:bg-slate-700/60 rounded px-1.5 py-0.5 cursor-pointer text-slate-200' : 'text-slate-300 px-1.5 py-0.5');
-
-                const wClick = canJump ? `onclick="goToReplayIndex(${wIdx})"` : '';
-                const bClick = (blackMove && canJump) ? `onclick="goToReplayIndex(${bIdx})"` : '';
+                const isLastRow = (i + 2 >= history.length);
 
                 html += `
-                    <div class="grid grid-cols-12 items-center px-2 py-1 rounded-lg hover:bg-slate-800/40">
+                    <div class="grid grid-cols-12 items-center px-2.5 py-1.5 rounded-lg ${isLastRow ? 'bg-indigo-500/20 text-sky-200 border border-indigo-400/25' : 'hover:bg-slate-800/50 text-slate-300'}">
                         <span class="col-span-2 text-slate-500">${moveNum}.</span>
-                        <span class="col-span-5 font-semibold ${wClass}" ${wClick}>${whiteMove}</span>
-                        <span class="col-span-5 font-semibold ${bClass}" ${bClick}>${blackMove}</span>
+                        <span class="col-span-5 font-semibold">${whiteMove}</span>
+                        <span class="col-span-5 font-semibold">${blackMove}</span>
                     </div>
                 `;
             }
@@ -2571,36 +1959,21 @@
             renderBoard();
             renderCapturedAndAdvantage();
             updatePlayerBars();
-            updateClockUI();
         }
 
         function offerDraw() {
-            if (isGameOver || gameMode === 'idle') return;
-            if (pendingDrawOffer) {
-                showToast('Bạn đã gửi lời xin hòa, vui lòng chờ phản hồi...', 'info');
-                return;
-            }
+            if (isGameOver) return;
             if (gameMode === 'local') {
-                pendingDrawOffer = true;
-                updateActionButtonsState();
                 showInteractiveToast(
                     'Xác nhận hòa ván đấu này?',
                     'Đồng Ý Hòa',
-                    () => {
-                        pendingDrawOffer = false;
-                        endGame('Hòa Cờ!', 'Hai người chơi đã đồng ý hòa', '🤝', true);
-                    },
+                    () => endGame('Hòa Cờ!', 'Hai người chơi đã đồng ý hòa', '🤝'),
                     'Hủy',
-                    () => {
-                        pendingDrawOffer = false;
-                        updateActionButtonsState();
-                    }
+                    null
                 );
                 return;
             }
             if (gameMode === 'online' && conn && conn.open) {
-                pendingDrawOffer = true;
-                updateActionButtonsState();
                 sendNetwork({ type: 'draw_offer' });
                 showToast(`Đã gửi lời xin hòa tới ${opponentName}.`, 'info');
             } else {
@@ -2609,18 +1982,22 @@
         }
 
         function confirmResign() {
-            if (isGameOver || gameMode === 'idle') return;
+            if (isGameOver) return;
             showInteractiveToast(
                 'Bạn có chắc chắn muốn đầu hàng ván này?',
                 'Đầu Hàng',
                 () => {
                     if (gameMode === 'online') {
                         sendNetwork({ type: 'resign' });
-                        endGame('Bạn Đã Đầu Hàng', `${opponentName} giành chiến thắng`, '🏳️', false);
+                        endGame('Bạn Đã Đầu Hàng', `${opponentName} giành chiến thắng`, '🏳️');
                     } else if (gameMode === 'local') {
                         const loser = chess.turn() === 'w' ? localPlayer1Name : localPlayer2Name;
                         const winner = chess.turn() === 'w' ? localPlayer2Name : localPlayer1Name;
-                        endGame(`${loser} Đầu Hàng`, `${winner} giành chiến thắng`, '🏳️', false);
+                        endGame(`${loser} Đầu Hàng`, `${winner} giành chiến thắng`, '🏳️');
+                    } else {
+                        const loser = chess.turn() === 'w' ? 'Quân Trắng' : 'Quân Đen';
+                        const winner = chess.turn() === 'w' ? 'Quân Đen' : 'Quân Trắng';
+                        endGame(`${loser} Đầu Hàng`, `${winner} giành chiến thắng`, '🏳️');
                     }
                 },
                 'Tiếp Tục Chơi',
@@ -2629,22 +2006,17 @@
         }
 
         function handleOpponentResign() {
-            endGame('Chiến Thắng!', `${opponentName} đã đầu hàng`, '🏆', false);
+            endGame('Chiến Thắng!', `${opponentName} đã đầu hàng`, '🏆');
         }
 
         function requestRematch() {
             if (gameMode === 'local') {
                 boardFlipped = !boardFlipped;
                 resetBoardState();
-                showToast(`Bắt đầu ván mới (${selectedTimeMinutes}p)!`, 'success');
+                showToast('Bắt đầu ván mới!', 'success');
                 return;
             }
             if (gameMode === 'online' && conn && conn.open) {
-                if (pendingRematchOffer) {
-                    showToast('Đã gửi lời mời tái đấu, đang chờ đối thủ...', 'info');
-                    return;
-                }
-                pendingRematchOffer = true;
                 sendNetwork({ type: 'rematch_request' });
                 showToast(`Đã gửi lời mời tái đấu tới ${opponentName}...`, 'info');
             } else {
@@ -2654,7 +2026,6 @@
 
         function openLobbyModal() {
             document.getElementById('input-player-name').value = myName;
-            updateTimePresetButtonsUI();
             document.getElementById('lobby-modal').classList.remove('hidden');
         }
 
@@ -2693,7 +2064,7 @@
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             const colors = {
-                info: 'bg-slate-900/95 border-sky-400/50 text-sky-100',
+                info: 'bg-slate-900/95 border-indigo-400/50 text-sky-100',
                 success: 'bg-slate-900/95 border-emerald-500/60 text-emerald-200',
                 error: 'bg-slate-900/95 border-rose-500/60 text-rose-200'
             };
@@ -2711,12 +2082,12 @@
         function showInteractiveToast(message, yesLabel, onYes, noLabel, onNo) {
             const container = document.getElementById('toast-container');
             const box = document.createElement('div');
-            box.className = 'pointer-events-auto w-full p-4 rounded-2xl bg-slate-900/95 border border-sky-400/60 shadow-2xl backdrop-blur-md text-xs sm:text-sm text-white';
+            box.className = 'pointer-events-auto w-full p-4 rounded-2xl bg-slate-900/95 border border-indigo-400/60 shadow-2xl backdrop-blur-md text-xs sm:text-sm text-white';
             box.innerHTML = `
                 <p class="font-medium mb-3">${message}</p>
                 <div class="flex justify-end gap-2">
                     <button id="toast-no" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">${noLabel}</button>
-                    <button id="toast-yes" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-600 hover:from-sky-400 hover:to-teal-500 text-white font-bold text-xs transition">${yesLabel}</button>
+                    <button id="toast-yes" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-xs transition">${yesLabel}</button>
                 </div>
             `;
             container.appendChild(box);
@@ -2738,8 +2109,6 @@
             const savedName = localStorage.getItem(STORAGE_NAME_KEY);
             document.getElementById('input-player-name').value = myName;
             document.getElementById('welcome-name-input').value = savedName || '';
-            updateTimePresetButtonsUI();
-            resetClocksToSelected();
             renderAll();
 
             const params = new URLSearchParams(window.location.search);
