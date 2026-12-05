@@ -811,6 +811,7 @@
     const musicBtn = document.getElementById("music-btn");
     const switchMusicBtn = document.getElementById("switch-music-btn");
 
+    const MUSIC_DIR = "music/";
     const randomPlaylist = [
       "TôiKhôngGiốngHọ.mp3",
       "ThầmThươngMáiTócNgắn.mp3",
@@ -935,7 +936,7 @@
       userPausedManually = false;
       currentTrack = fileName;
       bgMusic.dataset.started = "1";
-      bgMusic.src = encodeURI(fileName);
+      bgMusic.src = encodeURI(`${MUSIC_DIR}${fileName}`);
       bgMusic.load();
       bgMusic.volume = VOLUME_SUPPORTED && fadeIn ? 0.02 : TARGET_VOLUME;
 
@@ -962,7 +963,15 @@
     function switchTrackWithFade(fileName, { announce = true } = {}) {
       if (!randomPlaylist.length) return;
       const nextFile = fileName || pickNextTrack();
-
+      if (isSwitchingTrack) {
+        cancelVolumeFade();
+        autoSwitching = true;
+        isSwitchingTrack = true;
+        syncPlayState();
+        if (announce) showToast(`Đang phát: ${prettyName(nextFile)}`);
+        startTrackImmediately(nextFile, { fadeIn: true, announce: false });
+        return;
+      }
       if (!bgMusic.paused && bgMusic.currentTime > 0 && bgMusic.volume > 0.02) {
         isSwitchingTrack = true;
         autoSwitching = true;
