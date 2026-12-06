@@ -1551,8 +1551,11 @@
         let reconnectTries = 0, hostIdRetry = 0, suppressPersist = false;
         let lastPongTime = 0;
         let signalingRetryCount = 0;
+        let flagGraceTimer = null, flagGraceTries = 0, abandonTimer = null, opponentHidden = false;
+        let guestLostAt = 0, lastPersistAt = 0, pendingForfeitNotice = false, lastDownMs = 0, disconnectedSince = 0;
+        const PIECE_VN = { p: 'tốt', n: 'mã', b: 'tượng', r: 'xe', q: 'hậu', k: 'vua' };
         const PEER_PREFIX = 'htm-cosmic-royal-v4-';
-        function buildPeerConfig() {
+        function buildPeerConfigBase() {
             return {
                 debug: 1,
                 pingInterval: 5000,
@@ -1567,6 +1570,15 @@
                     sdpSemantics: 'unified-plan'
                 }
             };
+        }
+
+        function buildPeerConfig() {
+            const cfg = buildPeerConfigBase();
+            // Gắn máy chủ riêng (không cần sửa logic): window.HTM_EXTRA_ICE = [{urls:'turn:...',username:'..',credential:'..'}];
+            // window.HTM_PEER_SERVER = {host:'...', port:443, path:'/', secure:true, key:'peerjs'}
+            if (Array.isArray(window.HTM_EXTRA_ICE)) cfg.config.iceServers = window.HTM_EXTRA_ICE.concat(cfg.config.iceServers);
+            if (window.HTM_PEER_SERVER && typeof window.HTM_PEER_SERVER === 'object') Object.assign(cfg, window.HTM_PEER_SERVER);
+            return cfg;
         }
 
         function initLocalTabBridge(code) {
@@ -1684,6 +1696,7 @@
 
             const activeTurn = chess.turn();
             timeLeftMs[activeTurn] = Math.max(0, timeLeftMs[activeTurn] - delta);
+            if (now - lastPersistAt > 2000) { lastPersistAt = now; persistHostState(); }
 
             const secLeft = Math.ceil(timeLeftMs[activeTurn] / 1000);
             if (secLeft > 0 && secLeft <= 10 && lastLowTimeSecond[activeTurn] !== secLeft) {
@@ -1712,8 +1725,15 @@
             return minors >= 2 || (minors === 1 && oppPieces > 0);
         }
 
-        function handleFlagFall(loserColor) {
+        function handleFlagFall(loserColor, confirmed = false) {
             if (isGameOver) return;
+            if (gameMode === 'online' && loserColor !== myColor && !confirmed) {
+                // Đồng hồ đối thủ trên máy này chạy sớm hơn máy họ một độ trễ mạng: chờ chính họ báo hết giờ
+                timeLeftMs[loserColor] = 0;
+                updateClockUI();
+                armFlagGrace(loserColor);
+                return;
+            }
             stopChessClockLoop();
             timeLeftMs[loserColor] = 0;
             updateClockUI();
@@ -1723,11 +1743,7 @@
             let subtitle = winnerColor === 'w' ? 'Quân Đen hết thời gian • Quân Trắng thắng!' : 'Quân Trắng hết thời gian • Quân Đen thắng!';
 
             if (gameMode === 'online') {
-                sendNetwork({
-                    type: 'timeout',
-                    loserColor,
-                    timeLeftMs
-                });
+                if (loserColor === myColor) sendNetwork({ type: 'timeout', loserColor, timeLeftMs: { ...timeLeftMs } });
                 if (loserColor === myColor) {
                     subtitle = `Bạn đã hết thời gian! ${opponentName} giành chiến thắng.`;
                 } else {
@@ -2108,6 +2124,79 @@
             }
         }
 
+        function clearAbandonTimer() {
+            if (abandonTimer) { clearTimeout(abandonTimer); abandonTimer = null; }
+        }
+
+        // Đối thủ mất kết nối quá lâu -> cho phép xử thắng (và báo lại cho họ khi họ quay về)
+        function armAbandonTimer(ms) {
+            if (abandonTimer || gameMode !== 'online' || isGameOver || chess.history().length === 0) return;
+            abandonTimer = setTimeout(() => {
+                abandonTimer = null;
+                if (gameMode !== 'online' || isGameOver) return;
+                if (conn && conn.open && Date.now() - lastPongTime < 15000) return;
+                showInteractiveToast(
+                    `${opponentName} đã mất kết nối quá lâu. Bạn muốn xử thắng không?`,
+                    'Xử Thắng',
+                    () => {
+                        if (isGameOver) return;
+                        pendingForfeitNotice = true;
+                        endGame('Chiến Thắng!', `${opponentName} đã rời khỏi ván đấu`, '🏆', false);
+                    },
+                    'Chờ Thêm',
+                    () => armAbandonTimer(30000),
+                    0
+                );
+            }, ms);
+        }
+
+        function armFlagGrace(loserColor) {
+            if (flagGraceTimer) return;
+            flagGraceTimer = setTimeout(function check() {
+                flagGraceTimer = null;
+                if (isGameOver || gameMode !== 'online' || chess.turn() !== loserColor || timeLeftMs[loserColor] > 0) { flagGraceTries = 0; return; }
+                const alive = conn && conn.open && Date.now() - lastPongTime < 10000;
+                if (alive && ++flagGraceTries < 6) { flagGraceTimer = setTimeout(check, 3000); return; }
+                flagGraceTries = 0;
+                handleFlagFall(loserColor, true);
+            }, 3000);
+        }
+
+        // Khách đi trước host đúng 1 nước (nước đó bị mất trên đường truyền): gửi lại nước thay vì bị ghi đè
+        function keepAheadState(data) {
+            if (isGameOver) return false;
+            const start = new Chess();
+            const key = f => String(f).split(' ').slice(0, 4).join(' ');
+            let theirs = [];
+            if (typeof data.pgn === 'string' && data.pgn.trim()) {
+                if (data.pgn.length >= 20000) return false;
+                const cand = new Chess();
+                try { if (cand.load_pgn(data.pgn) !== true) return false; } catch (e) { return false; }
+                theirs = cand.history();
+            } else if (typeof data.fen !== 'string' || key(data.fen) !== key(start.fen())) {
+                return false;
+            }
+            const mine = chess.history({ verbose: true });
+            if (mine.length !== theirs.length + 1) return false;
+            for (let i = 0; i < theirs.length; i++) if (mine[i].san !== theirs[i]) return false;
+            const last = mine[mine.length - 1];
+            if (last.color !== myColor) return false;
+            const mv = { from: last.from, to: last.to };
+            if (last.promotion) mv.promotion = last.promotion;
+            sendNetwork({ type: 'move', move: mv, ply: mine.length, fen: chess.fen(), pgn: chess.pgn(), timeLeftMs: { ...timeLeftMs } });
+            return true;
+        }
+
+        function cancelPromotion() {
+            const pm = document.getElementById('promotion-modal');
+            if (pm.classList.contains('hidden')) return;
+            pm.classList.add('hidden');
+            pendingPromotion = null;
+            selectedSquare = null;
+            legalMovesForSelected = [];
+            renderBoard();
+        }
+
         function stopHeartbeat() {
             if (heartbeatTimer) {
                 clearInterval(heartbeatTimer);
@@ -2130,8 +2219,10 @@
                 } catch (e) {}
 
                 const silenceMs = Date.now() - lastPongTime;
-                if (silenceMs > 9000) {
-                    setConnectionStatus('waiting', 'Mạng yếu, đang đồng bộ lại...');
+                if (silenceMs > (opponentHidden ? 120000 : 15000)) {
+                    if (!disconnectedSince) disconnectedSince = lastPongTime;
+                    setConnectionStatus('waiting', isHost ? 'Đối thủ im lặng, đang chờ...' : 'Mạng yếu, đang đồng bộ lại...');
+                    armAbandonTimer(30000);
                     if (!isHost && roomCode) {
                         attemptGuestReconnect(true);
                     }
@@ -2144,6 +2235,8 @@
             clearJoinTimer();
             closeLocalTabBridge();
             clearPendingDrawOffer(false);
+            if (flagGraceTimer) { clearTimeout(flagGraceTimer); flagGraceTimer = null; }
+            clearAbandonTimer();
             outboundQueue = [];
             if (conn) {
                 try { conn.close(); } catch (e) {}
@@ -2160,7 +2253,7 @@
             try {
                 sessionStorage.setItem('htm_host_state', JSON.stringify({
                     room: roomCode, pgn: chess.pgn(), tl: timeLeftMs,
-                    minutes: selectedTimeMinutes, c: myColor, over: isGameOver
+                    minutes: selectedTimeMinutes, c: myColor, over: isGameOver, at: Date.now()
                 }));
             } catch (e) {}
         }
@@ -2213,6 +2306,11 @@
             if (restore && restore.room === roomCode && typeof restore.pgn === 'string' && restore.pgn && chess.load_pgn(restore.pgn)) {
                 if (VALID_TIME_MINUTES.includes(restore.minutes)) { selectedTimeMinutes = restore.minutes; updateTimePresetButtonsUI(); }
                 if (restore.tl && Number.isFinite(restore.tl.w) && Number.isFinite(restore.tl.b)) timeLeftMs = { w: restore.tl.w, b: restore.tl.b };
+                if (!restore.over && chess.history().length > 0 && Number.isFinite(restore.at)) {
+                    const el = Math.max(0, Math.min(Date.now() - restore.at, 600000));
+                    const t = chess.turn();
+                    timeLeftMs[t] = Math.max(0, timeLeftMs[t] - el);
+                }
                 myColor = restore.c === 'b' ? 'b' : 'w';
                 boardFlipped = (myColor === 'b');
                 const h = chess.history({ verbose: true });
@@ -2250,8 +2348,13 @@
 
             peer.on('connection', (incomingConn) => {
                 const cid = incomingConn.metadata && incomingConn.metadata.cid;
-                const sameGuest = guestCid && cid === guestCid;
-                if (!sameGuest && (guestCid || (conn && conn.open))) {
+                const sameGuest = !!(guestCid && cid === guestCid);
+                const guestAlive = !!(conn && conn.open && Date.now() - lastPongTime < 20000);
+                if (!sameGuest && guestCid && !guestAlive && Date.now() - (guestLostAt || lastPongTime) > 30000) {
+                    guestCid = null;
+                    opponentName = 'Đang chờ đối thủ...';
+                }
+                if (!sameGuest && (guestCid || guestAlive)) {
                     incomingConn.on('open', () => {
                         incomingConn.send({ type: 'full' });
                         setTimeout(() => incomingConn.close(), 300);
@@ -2274,9 +2377,10 @@
             peer.on('error', (err) => {
                 console.error('Peer error:', err);
                 if (err.type === 'unavailable-id') {
-                    if (forcedCode && hostIdRetry < 8) {
+                    if (forcedCode && hostIdRetry < 30) {
                         hostIdRetry++;
-                        setTimeout(() => { if (gameMode === 'online' && isHost && roomCode === forcedCode) createOnlineRoom(forcedCode); }, 2000);
+                        setConnectionStatus('waiting', `Đang giành lại phòng ${forcedCode} (${hostIdRetry}/30)...`);
+                        setTimeout(() => { if (gameMode === 'online' && isHost && roomCode === forcedCode) createOnlineRoom(forcedCode); }, 2500);
                         return;
                     }
                     showToast('Mã phòng bị trùng, đang tạo mã mới...', 'info');
@@ -2481,6 +2585,7 @@
         function setupConnectionHandlers() {
             const thisConn = conn;
             let wasOpen = false;
+            const rxTimes = [], chatTimes = [];
             thisConn.on('error', (e) => {
                 console.error('Conn error:', e);
                 if (!isHost && thisConn === conn && !wasOpen) scheduleGuestRetry(1000, joinAttempt % 2 === 0);
@@ -2490,7 +2595,11 @@
                 wasOpen = true;
                 clearJoinTimer();
                 joinAttempt = 0;
+                lastDownMs = Math.max(disconnectedSince ? Date.now() - disconnectedSince : 0, Date.now() - lastPongTime);
+                disconnectedSince = 0; guestLostAt = 0; opponentHidden = false;
+                clearAbandonTimer();
                 lastPongTime = Date.now();
+                if (pendingForfeitNotice) { pendingForfeitNotice = false; try { conn.send({ type: 'forfeit' }); } catch (e) {} }
                 setConnectionStatus('connected', `Phòng ${roomCode}`);
                 reconnectTries = 0;
                 startHeartbeat();
@@ -2515,7 +2624,18 @@
             thisConn.on('data', (data) => {
                 if (thisConn !== conn) return;
                 if (!data || typeof data.type !== 'string') return;
-                lastPongTime = Date.now();
+                const nowT = Date.now();
+                while (rxTimes.length && nowT - rxTimes[0] > 2000) rxTimes.shift();
+                if (rxTimes.length >= 80) return;
+                rxTimes.push(nowT);
+                if (data.type === 'chat') {
+                    while (chatTimes.length && nowT - chatTimes[0] > 10000) chatTimes.shift();
+                    if (chatTimes.length >= 6) return;
+                    chatTimes.push(nowT);
+                }
+                lastPongTime = nowT;
+                disconnectedSince = 0;
+                clearAbandonTimer();
 
                 if (isHost && (data.type === 'sync' || data.type === 'time_control' || data.type === 'full')) return;
 
@@ -2536,10 +2656,13 @@
                     case 'profile': {
                         const nm = cleanName(data.name);
                         if (nm && nm !== opponentName) {
+                            const first = ['Đang chờ đối thủ...', 'Chủ phòng', 'Đối Thủ'].includes(opponentName);
                             opponentName = nm;
                             updatePlayerBars();
-                            showToast(`${opponentName} đã sẵn sàng thi đấu!`, 'success');
-                            appendChatMessage({ isSystem: true, text: `${opponentName} đã vào phòng.` });
+                            if (first) {
+                                showToast(`${opponentName} đã sẵn sàng thi đấu!`, 'success');
+                                appendChatMessage({ isSystem: true, text: `${opponentName} đã vào phòng.` });
+                            }
                         }
                         break;
                     }
@@ -2578,22 +2701,36 @@
                     }
 
                     case 'move': {
-                        applyMoveFromNetwork(data.move, data.pgn, data.fen, data.timeLeftMs);
+                        applyMoveFromNetwork(data.move, data.pgn, data.fen, data.timeLeftMs, data.ply);
                         break;
                     }
 
                     case 'timeout': {
                         if ((data.loserColor === 'w' || data.loserColor === 'b') && !isGameOver) {
-                            if (timeLeftMs[data.loserColor] <= 2500) {
-                                handleFlagFall(data.loserColor);
+                            // Người tự báo thua giờ của chính mình thì luôn tin; yêu cầu "bạn hết giờ" thì phải đối chiếu đồng hồ mình
+                            if (data.loserColor !== myColor || timeLeftMs[data.loserColor] <= 2500) {
+                                handleFlagFall(data.loserColor, true);
                             } else {
-                                sendNetwork({ type: 'request_sync' });
+                                sendNetwork(isHost ? buildSyncPayload() : { type: 'request_sync' });
                             }
                         }
                         break;
                     }
 
+                    case 'vis': {
+                        opponentHidden = !!data.hidden;
+                        break;
+                    }
+
+                    case 'forfeit': {
+                        if (!isGameOver && lastDownMs >= 30000 && chess.history().length > 0) {
+                            endGame('Bạn Đã Thua', `${opponentName} đã xử thắng vì bạn mất kết nối quá lâu`, '🏳️', false);
+                        }
+                        break;
+                    }
+
                     case 'sync': {
+                        if (!isHost && keepAheadState(data)) break;
                         if (!isHost && cleanName(data.hostName)) {
                             opponentName = cleanName(data.hostName);
                         }
@@ -2759,6 +2896,7 @@
                             updatePlayerBars();
                         } else {
                             setConnectionStatus('error', 'Chủ phòng đã đóng phòng');
+                            try { sessionStorage.removeItem('htm_guest_room'); } catch (e) {}
                         }
                         try { conn.close(); } catch (e) {}
                         conn = null;
@@ -2775,6 +2913,9 @@
                     return;
                 }
                 stopHeartbeat();
+                disconnectedSince = Date.now();
+                if (isHost) guestLostAt = Date.now();
+                armAbandonTimer(45000);
                 clearPendingDrawOffer(false);
                 pendingRematchOffer = false;
                 updateActionButtonsState();
@@ -2847,6 +2988,10 @@
 
             document.getElementById('promotion-modal').classList.add('hidden');
             document.getElementById('gameover-overlay').classList.add('hidden');
+            if (flagGraceTimer) { clearTimeout(flagGraceTimer); flagGraceTimer = null; }
+            flagGraceTries = 0;
+            clearAbandonTimer();
+            pendingForfeitNotice = false;
 
             resetClocksToSelected();
             updateActionButtonsState();
@@ -2995,7 +3140,7 @@
 
                     sqDiv.setAttribute('role', 'button');
                     sqDiv.tabIndex = 0;
-                    sqDiv.setAttribute('aria-label', piece ? `${sqName}, ${piece.color === 'w' ? 'trắng' : 'đen'} ${piece.type}` : sqName);
+                    sqDiv.setAttribute('aria-label', piece ? `${sqName}, ${piece.color === 'w' ? 'trắng' : 'đen'} ${PIECE_VN[piece.type] || piece.type}` : sqName);
                     sqDiv.addEventListener('click', () => handleSquareClick(sqName));
                     sqDiv.addEventListener('keydown', (e) => {
                         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSquareClick(sqName); }
@@ -3060,6 +3205,7 @@
             };
 
             const onUp = (upEv) => {
+                const cancelled = upEv.type === 'pointercancel';
                 window.removeEventListener('pointermove', onMove);
                 window.removeEventListener('pointerup', onUp);
                 window.removeEventListener('pointercancel', onUp);
@@ -3076,7 +3222,7 @@
                 const originSq = draggedFromSquare;
                 draggedFromSquare = null;
 
-                if (dropSq && originSq && dropSq !== originSq) {
+                if (!cancelled && dropSq && originSq && dropSq !== originSq) {
                     const legalTarget = legalMovesForSelected.find(m => m.to === dropSq);
                     if (legalTarget) {
                         if (legalTarget.flags.includes('p')) {
@@ -3151,7 +3297,9 @@
                 container.appendChild(btn);
             });
 
-            document.getElementById('promotion-modal').classList.remove('hidden');
+            const pm = document.getElementById('promotion-modal');
+            pm.onclick = (ev) => { if (ev.target === pm) cancelPromotion(); };
+            pm.classList.remove('hidden');
         }
 
         function recordMoveVisualEffects(moveResult) {
@@ -3162,6 +3310,8 @@
         }
 
         function executeLocalMove(moveObj) {
+            if (isGameOver || isViewingPastMove()) return;
+            if (gameMode === 'online' && (!conn || !conn.open || chess.turn() !== myColor)) return;
             const moveResult = chess.move(moveObj);
             if (!moveResult) return;
 
@@ -3183,6 +3333,7 @@
                 sendNetwork({
                     type: 'move',
                     move: moveObj,
+                    ply: chess.history().length,
                     fen: chess.fen(),
                     pgn: chess.pgn(),
                     timeLeftMs: { ...timeLeftMs }
@@ -3190,7 +3341,7 @@
             }
         }
 
-        function applyMoveFromNetwork(remoteMove, remotePgn, remoteFen, remoteTimeLeftMs) {
+        function applyMoveFromNetwork(remoteMove, remotePgn, remoteFen, remoteTimeLeftMs, remotePly) {
             const resync = () => sendNetwork(isHost ? buildSyncPayload() : { type: 'request_sync' });
             if (
                 isGameOver ||
@@ -3233,6 +3384,11 @@
 
             triggerMoveAudio(moveResult);
             renderAll();
+            const fenKey = f => String(f).split(' ').slice(0, 4).join(' ');
+            if ((typeof remoteFen === 'string' && fenKey(remoteFen) !== fenKey(chess.fen())) ||
+                (Number.isFinite(remotePly) && remotePly !== chess.history().length)) {
+                resync();
+            }
         }
 
         function triggerMoveAudio(moveResult) {
@@ -3282,6 +3438,10 @@
 
         function endGame(title, subtitle, icon, isDraw = false) {
             stopChessClockLoop();
+            document.getElementById('promotion-modal').classList.add('hidden');
+            pendingPromotion = null;
+            if (flagGraceTimer) { clearTimeout(flagGraceTimer); flagGraceTimer = null; }
+            clearAbandonTimer();
             clearPendingDrawOffer(false);
             if (!isGameOver) {
                 playSound(isDraw ? 'draw' : 'checkmate');
@@ -3742,6 +3902,8 @@
             resetClocksToSelected();
             renderAll();
 
+            const tc = document.getElementById('toast-container');
+            if (tc) tc.setAttribute('aria-live', 'polite');
             const params = new URLSearchParams(window.location.search);
             const urlRoom = params.get('room');
             let savedHostRoom = null;
@@ -3784,7 +3946,12 @@
             if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} }
             if (!isHost) attemptGuestReconnect();
         }
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recoverConnection(); });
+        document.addEventListener('visibilitychange', () => {
+            const hidden = document.visibilityState !== 'visible';
+            if (gameMode === 'online') sendNetwork({ type: 'vis', hidden });
+            if (!hidden) recoverConnection();
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cancelPromotion(); });
         window.addEventListener('online', recoverConnection);
 
         window.addEventListener('beforeunload', (e) => {
