@@ -2,7 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://hoangtienminh.io.vn/">
+  <meta property="og:url" content="https://hoangtienminh.io.vn/">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:image" content="https://hoangtienminh.io.vn/hacker.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="apple-touch-icon" href="hacker.png">
   <title>HoangTienMinh | Trang Web Cá Nhân Của Hoàng Tiến Minh</title>
   <meta name="description" content="Website cá nhân của Hoàng Tiến Minh — nơi chia sẻ thông tin, dự án và các liên kết của tôi.">
   <meta name="theme-color" content="#05070c">
@@ -14,10 +21,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      color-scheme: dark;
+      --glass-tint: transparent;
+      --glass-sheen: none;
+      --glass-filter: none;
+      --shadow-base: inset 0 0 0 1px rgba(255, 255, 255, 0.11);
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
       font-family: 'Be Vietnam Pro', Arial, sans-serif;
       color: #f4f7fb;
@@ -26,7 +44,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 52px 20px 64px;
+      padding: calc(52px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(64px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
     }
 
     #sky-canvas {
@@ -40,8 +58,8 @@
 
     .top-controls {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: max(16px, env(safe-area-inset-top, 0px));
+      right: max(16px, env(safe-area-inset-right, 0px));
       z-index: 5;
       display: flex;
       flex-direction: column;
@@ -52,33 +70,6 @@
     .top-controls-row {
       display: flex;
       gap: 8px;
-    }
-
-    .ctrl-btn {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #cbd5e1;
-      font-family: inherit;
-      font-size: 0.8rem;
-      padding: 7px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-    }
-
-    .ctrl-btn:hover {
-      border-color: rgba(125, 211, 252, 0.55);
-      color: #ffffff;
-      background: rgba(30, 41, 59, 0.85);
-    }
-
-    .ctrl-btn.playing {
-      border-color: rgba(56, 239, 125, 0.65);
-      color: #6ee7b7;
-      box-shadow: 0 0 12px rgba(56, 239, 125, 0.22);
     }
 
     .container {
@@ -97,7 +88,7 @@
       animation: fadeUp 0.7s ease both;
     }
 
-    /* --- VÒNG TRÒN QUANG PHỔ XOAY QUANH AVATAR --- */
+    /* --- VÒNG HÀO QUANG TÍM - XANH DỊU XOAY CHẬM QUANH AVATAR --- */
     .avatar-container {
       position: relative;
       width: 248px;
@@ -105,9 +96,11 @@
       margin-bottom: 24px;
       transition: transform 0.3s ease;
     }
+
     .avatar-container:hover {
       transform: scale(1.03);
     }
+
     .avatar-container::before {
       content: '';
       position: absolute;
@@ -131,9 +124,11 @@
       z-index: 0;
       transition: opacity 0.3s ease;
     }
+
     .avatar-container:hover::before {
       opacity: 0.82;
     }
+
     .avatar-container::after {
       content: '';
       position: absolute;
@@ -158,10 +153,12 @@
         0 0 10px rgba(35, 100, 255, 0.45);
       animation: spinRing 12s linear infinite;
     }
+
     @keyframes spinRing {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
+
     .avatar-inner {
       position: relative;
       z-index: 1;
@@ -173,6 +170,7 @@
       border: 2.5px solid rgba(255, 255, 255, 0.88);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
     }
+
     .avatar {
       width: 100%;
       height: 100%;
@@ -181,6 +179,7 @@
       transform: scale(1.15);
       display: block;
     }
+
     .hero-heading {
       display: flex;
       flex-direction: column;
@@ -191,6 +190,7 @@
       font-weight: 700;
       line-height: 1.25;
     }
+
     .heading-line {
       display: inline-flex;
       align-items: center;
@@ -198,6 +198,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+
     .spectral-title,
     .spectral-highlight,
     .subtitle {
@@ -205,7 +206,7 @@
       background-clip: text;
       color: transparent;
     }
-    /* Tiêu đề chính: quang phổ trôi chậm rãi (15s) */
+
     .spectral-title {
       font-size: inherit;
       font-weight: 700;
@@ -228,7 +229,6 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* Hiệu ứng chuyển động cho toàn bộ dòng mô tả */
     .subtitle {
       margin-top: 14px;
       font-size: clamp(0.96rem, 2vw, 1.12rem);
@@ -279,48 +279,13 @@
     }
 
     .card {
-      --mx: 50%;
-      --my: 50%;
-      position: relative;
-      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       text-decoration: none;
       color: #f8fafc;
-      background: rgba(15, 23, 42, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 15px 18px;
-      border-radius: 16px;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
       animation: fadeUp 0.6s ease both;
-    }
-
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(260px circle at var(--mx) var(--my), rgba(125, 211, 252, 0.14), transparent 70%);
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-    }
-
-    .card:hover::before {
-      opacity: 1;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(125, 211, 252, 0.5);
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
-    }
-
-    .card:active {
-      transform: scale(0.985);
     }
 
     .card:hover .spectral-highlight,
@@ -373,7 +338,7 @@
 
     .card-label {
       font-size: 0.83rem;
-      color: #94a3b8;
+      color: #b6c4d8;
       line-height: 1.35;
       word-break: break-word;
     }
@@ -435,19 +400,8 @@
     }
 
     .copy-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #cbd5e1;
       font-size: 0.76rem;
-      padding: 5px 9px;
-      border-radius: 8px;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .copy-btn:hover {
-      background: rgba(125, 211, 252, 0.22);
-      color: #ffffff;
     }
 
     .arrow {
@@ -465,11 +419,13 @@
 
     .toast {
       position: fixed;
-      bottom: 36px;
-      right: 24px;
+      bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+      right: max(24px, env(safe-area-inset-right, 0px));
       z-index: 10;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: rgba(10, 16, 30, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
       color: #e0f2fe;
       padding: 10px 16px;
       border-radius: 10px;
@@ -478,6 +434,7 @@
       transform: translateY(10px);
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
     }
 
     .toast.show {
@@ -485,9 +442,142 @@
       transform: translateY(0);
     }
 
+    /* ===== LIQUID GLASS TRONG SUỐT HOÀN TOÀN ===== */
+    .card, .ctrl-btn, .copy-btn {
+      --mx: 50%;
+      --my: 50%;
+      --glow: 125, 211, 252;
+      --shadow-drop: 0 6px 18px rgba(0, 0, 0, 0.16);
+      --shadow-glow: 0 0 0 0 transparent;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border: 0;
+      background: var(--glass-sheen), var(--glass-tint);
+      -webkit-backdrop-filter: var(--glass-filter);
+      backdrop-filter: var(--glass-filter);
+      box-shadow: var(--shadow-base), var(--shadow-drop), var(--shadow-glow);
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease, color .2s ease, background .28s ease;
+    }
+
+    .card {
+      --glow-size: 240px;
+      border-radius: 20px;
+      padding: 16px 18px;
+      animation-fill-mode: backwards;
+    }
+
+    .ctrl-btn {
+      --glow-size: 90px;
+      font-family: inherit;
+      font-size: .82rem;
+      font-weight: 500;
+      color: #eef6ff;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    }
+
+    .copy-btn {
+      --glow-size: 60px;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: transparent;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 5px 11px;
+      min-width: 52px;
+    }
+
+    .card::before, .ctrl-btn::before, .copy-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .3s ease;
+      background: radial-gradient(
+        var(--glow-size) circle at var(--mx) var(--my),
+        rgba(var(--glow), .18),
+        rgba(var(--glow), .05) 50%,
+        transparent 75%
+      );
+    }
+
+    @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+      .card::after, .ctrl-btn::after, .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        padding: 1px;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: .55;
+        transition: opacity .3s ease;
+        background: linear-gradient(
+          150deg,
+          rgba(255, 255, 255, 0.28),
+          rgba(255, 255, 255, 0.08) 45%,
+          rgba(125, 211, 252, 0.16) 100%
+        );
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+      }
+    }
+
+    .card:hover, .ctrl-btn:hover, .copy-btn:hover {
+      background: transparent;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover::before, .ctrl-btn:hover::before, .copy-btn:hover::before { opacity: 1; }
+      .card:hover::after, .ctrl-btn:hover::after, .copy-btn:hover::after { opacity: 0.9; }
+      .card:hover {
+        transform: translateY(-3px);
+        --shadow-drop: 0 12px 28px rgba(0, 0, 0, 0.28);
+        --shadow-glow: 0 0 20px rgba(var(--glow), .1);
+      }
+      .ctrl-btn:hover {
+        transform: translateY(-1px) scale(1.04);
+        color: #fff;
+        --shadow-glow: 0 0 16px rgba(var(--glow), .2);
+      }
+      .copy-btn:hover {
+        color: #fff;
+        --shadow-glow: 0 0 12px rgba(var(--glow), .2);
+      }
+    }
+
+    .card:focus-visible::before, .ctrl-btn:focus-visible::before, .copy-btn:focus-visible::before { opacity: 1; }
+    .card:has(:focus-visible)::before { opacity: 1; }
+    .card:active { transform: scale(.985); }
+    .ctrl-btn:active { transform: scale(.95); }
+    .copy-btn:active { transform: scale(.93); }
+    .card:has(.copy-btn:active) { transform: none; }
+    .card:active::before, .ctrl-btn:active::before, .copy-btn:active::before { opacity: 1; }
+
+    .ctrl-btn.playing {
+      --glow: 52, 225, 150;
+      color: #86efc0;
+      --shadow-glow: 0 0 16px rgba(52, 225, 150, .24);
+    }
+    .ctrl-btn.playing::before { opacity: .4; }
+    .ctrl-btn.playing:hover::before { opacity: 1; }
+
     footer {
       position: absolute;
-      bottom: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       left: 0;
       width: 100%;
       z-index: 1;
@@ -501,28 +591,21 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-      }
-      .avatar-container:hover,
-      .card:hover { transform: none; }
+    @media (pointer: coarse) {
+      .ctrl-btn { min-height: 40px; padding: 8px 14px; }
+      .copy-btn { min-height: 38px; min-width: 56px; padding: 6px 12px; }
     }
 
-    /* --- TỐI ƯU RIÊNG CHO MÀN HÌNH ĐIỆN THOẠI --- */
     @media (max-width: 600px) {
       body {
-        padding: 92px 16px 60px;
+        padding: calc(106px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(60px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
         background: radial-gradient(ellipse at bottom, #121c2e 0%, #05070c 100%);
       }
 
       .top-controls {
-        top: 12px;
-        left: 12px;
-        right: 12px;
+        top: max(12px, env(safe-area-inset-top, 0px));
+        left: max(12px, env(safe-area-inset-left, 0px));
+        right: max(12px, env(safe-area-inset-right, 0px));
         flex-direction: row;
         align-items: flex-start;
         justify-content: space-between;
@@ -536,14 +619,19 @@
       }
 
       .ctrl-btn {
-        font-size: 0.74rem;
+        font-size: .78rem;
         padding: 6px 10px;
-      }
-
-      .card, .ctrl-btn {
+        background: transparent;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
-        background: rgba(15, 23, 42, 0.8);
+      }
+
+      .card {
+        background: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        padding: 13px 15px;
+        border-radius: 14px;
       }
 
       .hero {
@@ -577,22 +665,41 @@
         gap: 11px;
       }
 
-      .card {
-        padding: 13px 15px;
-        border-radius: 14px;
-      }
-
       .card-value {
         font-size: 0.9rem;
-        word-break: break-all;
+        word-break: normal;
       }
 
       .toast {
         left: 16px;
         right: 16px;
-        bottom: 48px;
+        bottom: calc(48px + env(safe-area-inset-bottom, 0px));
         text-align: center;
       }
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .card, .ctrl-btn { background: transparent; }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .card, .ctrl-btn, .copy-btn {
+        background: rgba(15, 23, 42, 0.94);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+      .avatar-container:hover,
+      .card:hover,
+      .ctrl-btn:hover { transform: none; }
     }
   </style>
 </head>
@@ -756,12 +863,18 @@
     // --- CARD HOVER GLOW & COPY ---
     document.querySelectorAll(".card").forEach((card, idx) => {
       card.style.animationDelay = `${0.08 + idx * 0.04}s`;
-      card.addEventListener("pointermove", (event) => {
-        if (event.pointerType === "touch") return;
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-        card.style.setProperty("--my", `${event.clientY - rect.top}px`);
-      }, { passive: true });
+    });
+
+    const trackGlow = (e) => {
+      if (e.type === "pointermove" && e.pointerType === "touch") return;
+      const r = e.currentTarget.getBoundingClientRect();
+      e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+    };
+
+    document.querySelectorAll(".card, .ctrl-btn, .copy-btn").forEach((el) => {
+      el.addEventListener("pointermove", trackGlow, { passive: true });
+      el.addEventListener("pointerdown", trackGlow, { passive: true });
     });
 
     const toast = document.getElementById("toast");
@@ -774,6 +887,9 @@
           "radial-gradient(circle at 35% 30%, #334155, #0f172a 65%, #020617)";
         avatar.parentElement.setAttribute("aria-label", "Ảnh đại diện hiện không khả dụng");
       }, { once: true });
+      if (avatar.complete && avatar.naturalWidth === 0) {
+        avatar.dispatchEvent(new Event("error"));
+      }
     }
 
     let toastTimer;
@@ -797,9 +913,15 @@
       helper.style.opacity = "0";
       helper.style.pointerEvents = "none";
       document.body.appendChild(helper);
+      helper.focus();
       helper.select();
-      const copied = document.execCommand("copy");
-      helper.remove();
+      helper.setSelectionRange(0, helper.value.length);
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } finally {
+        helper.remove();
+      }
       if (!copied) throw new Error("Clipboard copy was rejected");
     }
 
@@ -857,15 +979,15 @@
 
     let playQueue = [];
     let currentTrack = "";
-    let pendingNext = "";          // bài kế tiếp đang chờ fade-out xong
+    let pendingNext = "";
     let fadeIntervalId = null;
     let fadeToken = 0;
-    let playToken = 0;             // mỗi lần phát bài mới +1; kết quả play() cũ bị bỏ qua
-    let isSwitching = false;       // đang đổi bài / đang tải bài mới
+    let playToken = 0;
+    let isSwitching = false;
     let userPausedManually = false;
     let failStreak = 0;
+    let lastFailedSource = "";
 
-    // Tab ẩn thì timer bị trình duyệt làm chậm -> không fade, cắt bài ngay cho chắc.
     const canFade = () => VOLUME_SUPPORTED && !document.hidden;
     const isActive = () => isSwitching || (!bgMusic.paused && !userPausedManually);
 
@@ -914,30 +1036,47 @@
         if (onComplete && token === fadeToken) onComplete();
         return;
       }
-
       const startTime = Date.now();
-      fadeIntervalId = setInterval(() => {
+
+      const intervalId = setInterval(() => {
         if (token !== fadeToken) {
-          clearInterval(fadeIntervalId);
+          clearInterval(intervalId);
+
+          if (fadeIntervalId === intervalId) {
+            fadeIntervalId = null;
+          }
           return;
         }
+
         const progress = Math.min(1, (Date.now() - startTime) / durationMs);
+
         const eased = progress < 0.5
           ? 2 * progress * progress
           : 1 - Math.pow(-2 * progress + 2, 2) / 2;
 
-        bgMusic.volume = Math.max(0, Math.min(1, startVol + diff * eased));
+        bgMusic.volume = Math.max(
+          0,
+          Math.min(1, startVol + diff * eased)
+        );
 
         if (progress >= 1) {
-          clearInterval(fadeIntervalId);
-          fadeIntervalId = null;
+          clearInterval(intervalId);
+
+          if (fadeIntervalId === intervalId) {
+            fadeIntervalId = null;
+          }
+
           bgMusic.volume = targetVol;
-          if (onComplete && token === fadeToken) onComplete();
+
+          if (onComplete && token === fadeToken) {
+            onComplete();
+          }
         }
       }, 40);
+
+      fadeIntervalId = intervalId;
     }
 
-    // --- MEDIA SESSION: tên bài + nút play/pause/next trên màn hình khóa, thông báo, phím media ---
     function updateMediaSession(fileName) {
       if (!hasMediaSession) return;
       try {
@@ -969,13 +1108,14 @@
       bgMusic.dataset.started = "1";
 
       const useFade = fadeIn && canFade();
-      bgMusic.src = encodeURI(`${MUSIC_DIR}${fileName}`);
+      bgMusic.src = `${MUSIC_DIR}${encodeURIComponent(fileName)}`;
+      lastFailedSource = "";
       bgMusic.volume = useFade ? 0.02 : TARGET_VOLUME;
       updateMediaSession(fileName);
       syncPlayState();
 
       bgMusic.play().then(() => {
-        if (token !== playToken) return;       // đã có yêu cầu mới hơn / người dùng đã tắt
+        if (token !== playToken) return;
         isSwitching = false;
         failStreak = 0;
         syncPlayState();
@@ -990,14 +1130,15 @@
           syncPlayState();
           showToast("Trình duyệt đang chặn tự phát. Hãy bấm “Bật nhạc”.");
         } else {
-          onTrackFailed();
+          onTrackFailed(token, bgMusic.currentSrc || bgMusic.src);
         }
       });
     }
 
-    // Bài lỗi (thiếu file, sai tên...) -> tự nhảy sang bài khác, tối đa một vòng playlist.
-    function onTrackFailed() {
-      if (userPausedManually || !currentTrack) return;
+    function onTrackFailed(expectedToken = playToken, failedSource = bgMusic.currentSrc || bgMusic.src) {
+      if (expectedToken !== playToken || userPausedManually || !currentTrack) return;
+      if (failedSource && lastFailedSource === failedSource) return;
+      if (failedSource) lastFailedSource = failedSource;
       isSwitching = false;
       failStreak += 1;
       if (failStreak < randomPlaylist.length) {
@@ -1034,7 +1175,7 @@
 
     function pauseMusic() {
       userPausedManually = true;
-      playToken += 1;               // vô hiệu mọi play() đang chờ
+      playToken += 1;
       pendingNext = "";
       isSwitching = false;
       cancelVolumeFade();
@@ -1061,7 +1202,7 @@
         startTrack(pickNextTrack(), { fadeIn: true, announce: true });
         return;
       }
-      if (!bgMusic.paused) {        // đang fade-out để tắt -> bật lại luôn
+      if (!bgMusic.paused) {
         syncPlayState();
         fadeVolumeTo(TARGET_VOLUME, 900);
         return;
@@ -1086,7 +1227,6 @@
       switchTrack(pickNextTrack(), { announce: true });
     });
 
-    // Hết bài: luôn chạy được cả khi tab ẩn / khóa màn hình (không phụ thuộc timer).
     bgMusic.addEventListener("ended", () => {
       if (userPausedManually) return;
       if (pendingNext) {
@@ -1096,11 +1236,12 @@
       }
     });
 
-    bgMusic.addEventListener("error", onTrackFailed);
+    bgMusic.addEventListener("error", () => {
+      onTrackFailed(playToken, bgMusic.currentSrc || bgMusic.src);
+    });
     bgMusic.addEventListener("play", syncPlayState);
     bgMusic.addEventListener("pause", () => { if (!bgMusic.ended) syncPlayState(); });
 
-    // Fade-out cuối bài chỉ khi tab đang mở; tab ẩn thì để sự kiện "ended" lo.
     bgMusic.addEventListener("timeupdate", () => {
       if (userPausedManually || bgMusic.paused || isSwitching || document.hidden || !VOLUME_SUPPORTED) return;
       const d = bgMusic.duration;
@@ -1120,7 +1261,11 @@
       setAction("play", () => { if (!isActive()) resumeMusic(); });
       setAction("pause", () => { if (isActive()) pauseMusic(); });
       setAction("nexttrack", () => switchTrack(pickNextTrack(), { announce: false }));
-      setAction("previoustrack", () => { bgMusic.currentTime = 0; });
+      setAction("previoustrack", () => {
+        try {
+          if (Number.isFinite(bgMusic.duration)) bgMusic.currentTime = 0;
+        } catch {}
+      });
     }
 
     // --- CỰC QUANG XANH TÍM DỊU CHẬM + NỐI SAO + ĐỔI MÀU ĐÚNG NỀN ---
@@ -1138,7 +1283,7 @@
     function resize(rebuild = true) {
       width = Math.max(1, window.innerWidth);
       height = Math.max(1, window.innerHeight);
-      pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      pixelRatio = Math.min(window.devicePixelRatio || 1, width <= 600 ? 1.5 : 2);
       canvas.width = Math.round(width * pixelRatio);
       canvas.height = Math.round(height * pixelRatio);
       canvas.style.width = `${width}px`;
