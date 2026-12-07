@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05070c">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Trang bạn đang tìm kiếm không tồn tại hoặc đã được chuyển đến địa chỉ khác.">
@@ -20,7 +20,7 @@
       --muted: #94a3b8;
       --accent: #7dd3fc;
       --text-gradient: linear-gradient(115deg, #38bdf8 8%, #67e8f9 48%, #6ee7b7 92%);
-      --line: rgba(255,255,255,.16);
+      --shadow-base: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -31,18 +31,17 @@
       min-height: 100vh;
       min-height: 100svh;
       margin: 0;
-      padding: 34px 18px 20px;
+      padding: 34px 18px 56px;
       display: grid;
       grid-template-rows: 1fr auto;
       justify-items: center;
       overflow-x: hidden;
       position: relative;
-      isolation: isolate;
       color: var(--text);
       font-family: "Be Vietnam Pro", Arial, sans-serif;
       background:
-        radial-gradient(ellipse at 50% 110%, rgba(14,116,144,.18), transparent 55%),
-        radial-gradient(ellipse at 10% 10%, rgba(79,70,229,.12), transparent 42%),
+        radial-gradient(ellipse at 50% 110%, rgba(14,116,144,.22), transparent 58%),
+        radial-gradient(ellipse at 10% 10%, rgba(79,70,229,.16), transparent 45%),
         var(--bg);
     }
 
@@ -63,11 +62,13 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: -1;
+      z-index: 0;
       pointer-events: none;
     }
 
     .error-layout {
+      position: relative;
+      z-index: 2;
       width: min(100%, 570px);
       align-self: center;
       display: grid;
@@ -89,31 +90,76 @@
       user-select: none;
     }
 
-    .error-card {
-      width: 100%;
+    /* ===== LIQUID GLASS TRONG SUỐT ~82-85% ===== */
+    .error-card, .path-box, .button {
+      --mx: 50%;
+      --my: 50%;
+      --glow: 125, 211, 252;
+      --shadow-drop: 0 14px 38px rgba(0, 0, 0, 0.28);
+      --shadow-glow: 0 0 0 0 transparent;
       position: relative;
       isolation: isolate;
       overflow: hidden;
-      padding: clamp(28px, 6vw, 44px) clamp(20px, 5vw, 36px) 32px;
-      text-align: center;
-      border: 1px solid var(--line);
-      border-radius: 30px;
-      background: linear-gradient(145deg, rgba(255,255,255,.085), rgba(15,23,42,.5) 55%, rgba(8,13,24,.72));
-      -webkit-backdrop-filter: blur(12px) saturate(150%);
-      backdrop-filter: blur(12px) saturate(150%);
-      box-shadow: 0 26px 80px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.18);
-      animation: card-enter .65s cubic-bezier(.2,.75,.25,1) both;
+      border: 0;
+      box-shadow: var(--shadow-base), var(--shadow-drop), var(--shadow-glow);
     }
 
-    .error-card::after {
+    .error-card {
+      --glow-size: 320px;
+      width: 100%;
+      padding: clamp(28px, 6vw, 44px) clamp(20px, 5vw, 36px) 32px;
+      text-align: center;
+      border-radius: 30px;
+      background: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.065) 0%,
+        rgba(15, 23, 42, 0.12) 52%,
+        rgba(8, 13, 24, 0.2) 100%
+      );
+      -webkit-backdrop-filter: blur(2.5px) saturate(125%);
+      backdrop-filter: blur(2.5px) saturate(125%);
+      animation: card-enter .65s cubic-bezier(.2,.75,.25,1) both;
+      transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease;
+    }
+
+    .error-card::before, .button::before {
       content: "";
       position: absolute;
+      inset: 0;
       z-index: -1;
-      left: 12%;
-      right: 12%;
-      bottom: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(125,211,252,.7), rgba(196,181,253,.65), transparent);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .3s ease;
+      background: radial-gradient(
+        var(--glow-size) circle at var(--mx) var(--my),
+        rgba(var(--glow), .2),
+        rgba(var(--glow), .06) 50%,
+        transparent 75%
+      );
+    }
+
+    @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+      .error-card::after, .path-box::after, .button::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        padding: 1px;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: .72;
+        transition: opacity .3s ease;
+        background: linear-gradient(
+          150deg,
+          rgba(255, 255, 255, 0.36),
+          rgba(255, 255, 255, 0.1) 45%,
+          rgba(125, 211, 252, 0.26) 100%
+        );
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+      }
     }
 
     h1 {
@@ -123,15 +169,17 @@
       font-weight: 800;
       letter-spacing: -.045em;
       text-wrap: balance;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
     }
 
     .description {
       max-width: 460px;
       margin: 16px auto 0;
-      color: #dbe5f1;
+      color: #e6effa;
       font-size: clamp(.92rem, 2.5vw, 1.02rem);
       line-height: 1.75;
       text-wrap: pretty;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
     }
 
     .admin-name {
@@ -153,12 +201,14 @@
 
     .path-label {
       margin: 26px 0 8px;
-      color: var(--muted);
+      color: #b6c4d8;
       font-size: .82rem;
       font-weight: 600;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
     }
 
     .path-box {
+      --shadow-drop: 0 6px 16px rgba(0, 0, 0, 0.2);
       max-width: 100%;
       min-height: 44px;
       display: flex;
@@ -166,12 +216,13 @@
       justify-content: center;
       padding: 10px 14px;
       overflow-wrap: anywhere;
-      border: 1px solid rgba(186,230,253,.2);
-      border-radius: 13px;
-      background: rgba(2,8,23,.48);
+      border-radius: 14px;
+      background: rgba(8, 15, 30, 0.2);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
       color: var(--accent);
       font: 500 .86rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
     }
 
     .actions {
@@ -183,48 +234,68 @@
     }
 
     .button {
+      --glow-size: 110px;
+      --shadow-drop: 0 8px 20px rgba(0, 0, 0, 0.22);
       min-height: 48px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 9px;
-      padding: 12px 21px;
-      border: 1px solid rgba(255,255,255,.2);
+      padding: 12px 22px;
       border-radius: 999px;
-      color: #fff;
+      color: #f4f9ff;
       font: inherit;
       font-size: .92rem;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
-      transition: transform .2s ease, filter .2s ease, border-color .2s ease;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+      transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, background .25s ease;
       -webkit-tap-highlight-color: transparent;
     }
 
     .button-primary {
+      --glow: 56, 189, 248;
       min-width: min(100%, 235px);
-      background: linear-gradient(100deg, #0369a1, #0f766e 52%, #4f46e5);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+      background: linear-gradient(110deg, rgba(14, 116, 144, 0.26), rgba(15, 118, 110, 0.22) 52%, rgba(79, 70, 229, 0.26));
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
     }
 
-    .button-ghost { background: rgba(255,255,255,.06); }
+    .button-ghost {
+      background: rgba(255, 255, 255, 0.055);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
 
-    .button:active { transform: scale(.985); }
+    .button:active { transform: scale(.97); }
+    .button:active::before { opacity: 1; }
+
     @media (hover: hover) and (pointer: fine) {
-      .button:hover { transform: translateY(-2px); filter: brightness(1.12); border-color: rgba(255,255,255,.42); }
-      .error-card { transition: border-color .25s ease, box-shadow .25s ease; }
+      .error-card:hover::before, .button:hover::before { opacity: 1; }
+      .error-card:hover::after, .button:hover::after { opacity: .95; }
       .error-card:hover {
-        border-color: rgba(255,255,255,.24);
-        box-shadow: 0 28px 85px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.2);
+        --shadow-drop: 0 18px 46px rgba(0, 0, 0, 0.32);
+        --shadow-glow: 0 0 24px rgba(var(--glow), 0.12);
+      }
+      .button:hover {
+        transform: translateY(-2px);
+        --shadow-glow: 0 0 18px rgba(var(--glow), 0.24);
+      }
+      .button-primary:hover {
+        background: linear-gradient(110deg, rgba(14, 116, 144, 0.36), rgba(15, 118, 110, 0.3) 52%, rgba(79, 70, 229, 0.36));
+      }
+      .button-ghost:hover {
+        background: rgba(255, 255, 255, 0.095);
       }
     }
 
     footer {
       position: absolute;
-      bottom: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       left: 0;
       width: 100%;
-      z-index: 1;
+      z-index: 2;
       font-size: 0.9rem;
       color: #aaa;
       text-align: center;
@@ -241,12 +312,12 @@
     }
 
     @media (max-width: 480px) {
-      body { padding: 22px 14px 16px; }
+      body { padding: 22px 14px 52px; }
       .error-code { font-size: clamp(6rem, 26vw, 8rem); }
       .error-card {
         border-radius: 25px;
-        -webkit-backdrop-filter: blur(8px) saturate(140%);
-        backdrop-filter: blur(8px) saturate(140%);
+        -webkit-backdrop-filter: blur(2px) saturate(120%);
+        backdrop-filter: blur(2px) saturate(120%);
       }
       footer { font-size: .7rem; }
     }
@@ -254,6 +325,14 @@
     @media (max-width: 340px) {
       h1 { font-size: 1.35rem; }
       .error-card { padding-inline: 16px; }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .error-card, .path-box, .button {
+        background: rgba(15, 23, 42, 0.94);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -302,7 +381,17 @@
       "use strict";
       const $ = id => document.getElementById(id);
 
-      // Đường dẫn bị lỗi (giải mã tiếng Việt cho dễ đọc)
+      const trackGlow = e => {
+        if (e.type === "pointermove" && e.pointerType === "touch") return;
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+      };
+      document.querySelectorAll(".error-card, .button").forEach(el => {
+        el.addEventListener("pointermove", trackGlow, { passive: true });
+        el.addEventListener("pointerdown", trackGlow, { passive: true });
+      });
+
       const origin = /^https?:/.test(location.origin) ? location.origin : "https://hoangtienminh.io.vn";
       let shown = origin + location.pathname + location.search + location.hash;
       try { shown = decodeURI(shown); } catch (e) {}
@@ -316,7 +405,6 @@
         back.addEventListener("click", () => history.back());
       }
 
-      // Bầu trời sao
       const canvas = $("sky-canvas");
       const ctx = canvas.getContext && canvas.getContext("2d");
       if (!ctx) return;
@@ -339,13 +427,12 @@
         canvas.height = Math.round(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Chỉ tạo lại sao khi chiều rộng đổi (tránh "nhảy" khi thanh địa chỉ mobile co giãn)
         if (w !== lastW || !stars.length) {
           lastW = w;
-          const n = Math.min(small() ? 115 : 210, Math.max(45, Math.floor(w * h / 6500)));
+          const n = Math.min(small() ? 135 : 240, Math.max(55, Math.floor(w * h / 5500)));
           stars = Array.from({ length: n }, () => ({
-            x: rnd(0, w), y: rnd(0, h), r: rnd(.35, 1.35),
-            phase: rnd(0, 6.2832), speed: rnd(.35, 1.15), depth: rnd(.2, 1)
+            x: rnd(0, w), y: rnd(0, h), r: rnd(.65, 1.85),
+            phase: rnd(0, 6.2832), speed: rnd(.45, 1.25), depth: rnd(.2, 1)
           }));
         }
         if (motion.matches) paintStatic();
@@ -355,7 +442,7 @@
         const R = small() ? 105 : 145;
         const near = [];
         for (const s of stars) {
-          const a = Math.max(.12, .42 + .38 * Math.sin(time * s.speed + s.phase));
+          const a = Math.max(.3, .65 + .35 * Math.sin(time * s.speed + s.phase));
           const x = (s.x - par.x * s.depth + w) % w;
           const y = (s.y - par.y * s.depth + h) % h;
           ctx.fillStyle = `rgba(235,247,255,${a.toFixed(2)})`;
@@ -479,7 +566,7 @@
         if (document.hidden) { stop(); shooting.length = 0; } else { start(); }
       });
       addEventListener("pagehide", stop);
-      addEventListener("pageshow", e => { if (e.persisted) sync(); }); // khôi phục từ bfcache
+      addEventListener("pageshow", e => { if (e.persisted) sync(); });
       motion.addEventListener("change", sync);
 
       resize();
