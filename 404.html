@@ -20,7 +20,7 @@
       --muted: #94a3b8;
       --accent: #7dd3fc;
       --text-gradient: linear-gradient(115deg, #38bdf8 8%, #67e8f9 48%, #6ee7b7 92%);
-      --shadow-base: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+      --shadow-base: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -39,10 +39,7 @@
       position: relative;
       color: var(--text);
       font-family: "Be Vietnam Pro", Arial, sans-serif;
-      background:
-        radial-gradient(ellipse at 50% 110%, rgba(14,116,144,.22), transparent 58%),
-        radial-gradient(ellipse at 10% 10%, rgba(79,70,229,.16), transparent 45%),
-        var(--bg);
+      background: radial-gradient(ellipse at bottom, #0f1726 0%, #05070c 100%);
     }
 
     .sr-only {
@@ -90,12 +87,12 @@
       user-select: none;
     }
 
-    /* ===== LIQUID GLASS TRONG SUỐT ~82-85% ===== */
+    /* ===== LIQUID GLASS TRONG SUỐT ~82-85% (NHÌN XUYÊN RÕ SAO TRỜI) ===== */
     .error-card, .path-box, .button {
       --mx: 50%;
       --my: 50%;
       --glow: 125, 211, 252;
-      --shadow-drop: 0 14px 38px rgba(0, 0, 0, 0.28);
+      --shadow-drop: 0 12px 34px rgba(0, 0, 0, 0.24);
       --shadow-glow: 0 0 0 0 transparent;
       position: relative;
       isolation: isolate;
@@ -112,12 +109,10 @@
       border-radius: 30px;
       background: linear-gradient(
         155deg,
-        rgba(255, 255, 255, 0.065) 0%,
-        rgba(15, 23, 42, 0.12) 52%,
-        rgba(8, 13, 24, 0.2) 100%
+        rgba(255, 255, 255, 0.05) 0%,
+        rgba(15, 23, 42, 0.11) 52%,
+        rgba(8, 13, 24, 0.17) 100%
       );
-      -webkit-backdrop-filter: blur(2.5px) saturate(125%);
-      backdrop-filter: blur(2.5px) saturate(125%);
       animation: card-enter .65s cubic-bezier(.2,.75,.25,1) both;
       transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease;
     }
@@ -132,8 +127,8 @@
       transition: opacity .3s ease;
       background: radial-gradient(
         var(--glow-size) circle at var(--mx) var(--my),
-        rgba(var(--glow), .2),
-        rgba(var(--glow), .06) 50%,
+        rgba(var(--glow), .18),
+        rgba(var(--glow), .05) 50%,
         transparent 75%
       );
     }
@@ -147,13 +142,13 @@
         padding: 1px;
         border-radius: inherit;
         pointer-events: none;
-        opacity: .72;
+        opacity: .68;
         transition: opacity .3s ease;
         background: linear-gradient(
           150deg,
-          rgba(255, 255, 255, 0.36),
-          rgba(255, 255, 255, 0.1) 45%,
-          rgba(125, 211, 252, 0.26) 100%
+          rgba(255, 255, 255, 0.34),
+          rgba(255, 255, 255, 0.09) 45%,
+          rgba(125, 211, 252, 0.24) 100%
         );
         -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
         -webkit-mask-composite: xor;
@@ -169,7 +164,7 @@
       font-weight: 800;
       letter-spacing: -.045em;
       text-wrap: balance;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78);
     }
 
     .description {
@@ -179,7 +174,7 @@
       font-size: clamp(.92rem, 2.5vw, 1.02rem);
       line-height: 1.75;
       text-wrap: pretty;
-      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.82);
     }
 
     .admin-name {
@@ -204,11 +199,11 @@
       color: #b6c4d8;
       font-size: .82rem;
       font-weight: 600;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.78);
     }
 
     .path-box {
-      --shadow-drop: 0 6px 16px rgba(0, 0, 0, 0.2);
+      --shadow-drop: 0 6px 16px rgba(0, 0, 0, 0.18);
       max-width: 100%;
       min-height: 44px;
       display: flex;
@@ -217,12 +212,10 @@
       padding: 10px 14px;
       overflow-wrap: anywhere;
       border-radius: 14px;
-      background: rgba(8, 15, 30, 0.2);
-      -webkit-backdrop-filter: blur(2px);
-      backdrop-filter: blur(2px);
+      background: rgba(8, 15, 30, 0.16);
       color: var(--accent);
       font: 500 .86rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.82);
     }
 
     .actions {
@@ -235,7 +228,7 @@
 
     .button {
       --glow-size: 110px;
-      --shadow-drop: 0 8px 20px rgba(0, 0, 0, 0.22);
+      --shadow-drop: 0 8px 20px rgba(0, 0, 0, 0.2);
       min-height: 48px;
       display: inline-flex;
       align-items: center;
@@ -249,7 +242,7 @@
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.78);
       transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, background .25s ease;
       -webkit-tap-highlight-color: transparent;
     }
@@ -257,15 +250,11 @@
     .button-primary {
       --glow: 56, 189, 248;
       min-width: min(100%, 235px);
-      background: linear-gradient(110deg, rgba(14, 116, 144, 0.26), rgba(15, 118, 110, 0.22) 52%, rgba(79, 70, 229, 0.26));
-      -webkit-backdrop-filter: blur(2px);
-      backdrop-filter: blur(2px);
+      background: linear-gradient(110deg, rgba(14, 116, 144, 0.24), rgba(15, 118, 110, 0.2) 52%, rgba(79, 70, 229, 0.24));
     }
 
     .button-ghost {
-      background: rgba(255, 255, 255, 0.055);
-      -webkit-backdrop-filter: blur(2px);
-      backdrop-filter: blur(2px);
+      background: rgba(255, 255, 255, 0.045);
     }
 
     .button:active { transform: scale(.97); }
@@ -275,18 +264,18 @@
       .error-card:hover::before, .button:hover::before { opacity: 1; }
       .error-card:hover::after, .button:hover::after { opacity: .95; }
       .error-card:hover {
-        --shadow-drop: 0 18px 46px rgba(0, 0, 0, 0.32);
-        --shadow-glow: 0 0 24px rgba(var(--glow), 0.12);
+        --shadow-drop: 0 18px 46px rgba(0, 0, 0, 0.3);
+        --shadow-glow: 0 0 24px rgba(var(--glow), 0.11);
       }
       .button:hover {
         transform: translateY(-2px);
-        --shadow-glow: 0 0 18px rgba(var(--glow), 0.24);
+        --shadow-glow: 0 0 18px rgba(var(--glow), 0.22);
       }
       .button-primary:hover {
-        background: linear-gradient(110deg, rgba(14, 116, 144, 0.36), rgba(15, 118, 110, 0.3) 52%, rgba(79, 70, 229, 0.36));
+        background: linear-gradient(110deg, rgba(14, 116, 144, 0.34), rgba(15, 118, 110, 0.28) 52%, rgba(79, 70, 229, 0.34));
       }
       .button-ghost:hover {
-        background: rgba(255, 255, 255, 0.095);
+        background: rgba(255, 255, 255, 0.085);
       }
     }
 
@@ -311,14 +300,13 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    @media (max-width: 480px) {
-      body { padding: 22px 14px 52px; }
-      .error-code { font-size: clamp(6rem, 26vw, 8rem); }
-      .error-card {
-        border-radius: 25px;
-        -webkit-backdrop-filter: blur(2px) saturate(120%);
-        backdrop-filter: blur(2px) saturate(120%);
+    @media (max-width: 600px) {
+      body {
+        padding: 22px 14px 56px;
+        background: radial-gradient(ellipse at bottom, #121c2e 0%, #05070c 100%);
       }
+      .error-code { font-size: clamp(6rem, 26vw, 8rem); }
+      .error-card { border-radius: 25px; }
       footer { font-size: .7rem; }
     }
 
@@ -330,8 +318,6 @@
     @media (prefers-reduced-transparency: reduce) {
       .error-card, .path-box, .button {
         background: rgba(15, 23, 42, 0.94);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
       }
     }
 
@@ -405,171 +391,481 @@
         back.addEventListener("click", () => history.back());
       }
 
+      // --- CỰC QUANG XANH TÍM DỊU CHẬM + SAO TRÒN DỊU + NỐI SAO & MÀU MỜ DẦN RẤT MƯỢT ---
       const canvas = $("sky-canvas");
       const ctx = canvas.getContext && canvas.getContext("2d");
       if (!ctx) return;
 
       const motion = matchMedia("(prefers-reduced-motion: reduce)");
-      const coarse = matchMedia("(pointer: coarse)").matches;
-      const small = () => innerWidth <= 600;
-      const rnd = (a, b) => Math.random() * (b - a) + a;
-      const pointer = { x: -1000, y: -1000 };
-      const target = { x: 0, y: 0 };
-      const par = { x: 0, y: 0 };
-      let w = 0, h = 0, lastW = 0, stars = [], shooting = [];
-      let raf = 0, timer = 0, resizeTimer = 0, last = 0, t = 0;
+      const isMobileView = () => innerWidth <= 600;
 
-      function resize() {
-        w = Math.max(1, innerWidth);
-        h = Math.max(1, innerHeight);
-        const dpr = Math.min(devicePixelRatio || 1, small() ? 1.5 : 2);
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      let width = 0, height = 0, pixelRatio = 1, lastW = 0;
+      let stars = [], shootingStars = [];
+      const linkTrails = new Map();
+      let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
+      let pointerX = -9999, pointerY = -9999;
+      let rafId = null, shootingTimer = null, resizeTimer = null;
+      let lastFrameTime = performance.now(), auroraTime = 0;
 
-        if (w !== lastW || !stars.length) {
-          lastW = w;
-          const n = Math.min(small() ? 135 : 240, Math.max(55, Math.floor(w * h / 5500)));
-          stars = Array.from({ length: n }, () => ({
-            x: rnd(0, w), y: rnd(0, h), r: rnd(.65, 1.85),
-            phase: rnd(0, 6.2832), speed: rnd(.45, 1.25), depth: rnd(.2, 1)
-          }));
+      function resize(rebuild = true) {
+        width = Math.max(1, innerWidth);
+        height = Math.max(1, innerHeight);
+        pixelRatio = Math.min(devicePixelRatio || 1, isMobileView() ? 1.5 : 2);
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+        const starCount = Math.min(185, Math.max(40, Math.floor((width * height) / 6800)));
+        if (rebuild || width !== lastW || !stars.length) {
+          lastW = width;
+          linkTrails.clear();
+          stars = Array.from({ length: starCount }, (_, id) => {
+            const twinkles = Math.random() < 0.25;
+            const depth = Math.random() * 0.8 + 0.2;
+            return {
+              id,
+              x: Math.random() * width,
+              y: Math.random() * height,
+              r: (Math.random() * 1.05 + 0.45) * (0.65 + depth * 0.5),
+              alpha: Math.random() * 0.45 + 0.35,
+              minAlpha: Math.random() * 0.18 + 0.24,
+              maxAlpha: Math.random() * 0.18 + 0.72,
+              delta: twinkles
+                ? (Math.random() * 0.0014 + 0.0006) * (Math.random() < 0.5 ? 1 : -1)
+                : (Math.random() * 0.00035 + 0.00015) * (Math.random() < 0.5 ? 1 : -1),
+              depth,
+              glowStrength: 0,
+              glowRgb: { r: 125, g: 211, b: 252 }
+            };
+          });
         }
         if (motion.matches) paintStatic();
       }
 
-      function drawStars(time) {
-        const R = small() ? 105 : 145;
-        const near = [];
-        for (const s of stars) {
-          const a = Math.max(.3, .65 + .35 * Math.sin(time * s.speed + s.phase));
-          const x = (s.x - par.x * s.depth + w) % w;
-          const y = (s.y - par.y * s.depth + h) % h;
-          ctx.fillStyle = `rgba(235,247,255,${a.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(x, y, s.r, 0, 6.2832);
-          ctx.fill();
-          if (!coarse && pointer.x >= 0 && Math.hypot(x - pointer.x, y - pointer.y) < R) near.push({ x, y });
+      function computeAuroraBlobs(isMobile) {
+        const diag = Math.hypot(width, height);
+        const boost = isMobile ? 1.15 : 1;
+        const cyanMix = 0.5 + 0.5 * Math.sin(auroraTime * 0.24);
+        const violetMix = 1 - cyanMix;
+
+        const cyanBlob = {
+          x: width * (0.5 + 0.34 * Math.cos(auroraTime * 0.19)),
+          y: height * (0.5 + 0.32 * Math.sin(auroraTime * 0.15)),
+          radius: diag * (isMobile ? 0.56 : 0.48),
+          alpha: (0.06 + 0.075 * cyanMix) * boost,
+          rgb: [56, 189, 248],
+          midRgb: [45, 212, 191]
+        };
+
+        const violetBlob = {
+          x: width * (0.5 - 0.34 * Math.cos(auroraTime * 0.17 + 0.9)),
+          y: height * (0.5 - 0.32 * Math.sin(auroraTime * 0.21 + 0.6)),
+          radius: diag * (isMobile ? 0.58 : 0.5),
+          alpha: (0.06 + 0.08 * violetMix) * boost,
+          rgb: [168, 85, 247],
+          midRgb: [129, 140, 248]
+        };
+
+        return { cyanBlob, violetBlob };
+      }
+
+      function drawAuroraBlob(blob) {
+        const grad = ctx.createRadialGradient(blob.x, blob.y, 0, blob.x, blob.y, blob.radius);
+        grad.addColorStop(0, `rgba(${blob.rgb[0]}, ${blob.rgb[1]}, ${blob.rgb[2]}, ${blob.alpha.toFixed(3)})`);
+        grad.addColorStop(0.5, `rgba(${blob.midRgb[0]}, ${blob.midRgb[1]}, ${blob.midRgb[2]}, ${(blob.alpha * 0.45).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${blob.rgb[0]}, ${blob.rgb[1]}, ${blob.rgb[2]}, 0)`);
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      function sampleBackgroundRgbAt(px, py, cyanBlob, violetBlob) {
+        const dCyan = Math.hypot(px - cyanBlob.x, py - cyanBlob.y);
+        const dViolet = Math.hypot(px - violetBlob.x, py - violetBlob.y);
+
+        const wCyan = Math.max(0, 1 - dCyan / Math.max(1, cyanBlob.radius)) * (0.35 + cyanBlob.alpha * 5);
+        const wViolet = Math.max(0, 1 - dViolet / Math.max(1, violetBlob.radius)) * (0.35 + violetBlob.alpha * 5);
+        const total = wCyan + wViolet;
+
+        if (total <= 0.001) {
+          return { r: 125, g: 211, b: 252 };
         }
-        ctx.lineWidth = .7;
-        for (let i = 0; i < near.length; i++) {
-          for (let j = i + 1; j < near.length; j++) {
-            const a = near[i], b = near[j];
-            const d = Math.hypot(a.x - b.x, a.y - b.y);
-            if (d > 78) continue;
-            const prox = Math.max(0, 1 - Math.hypot(a.x - pointer.x, a.y - pointer.y) / R);
-            ctx.strokeStyle = `rgba(125,211,252,${(prox * (1 - d / 78) * .34).toFixed(3)})`;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
+
+        const tViolet = wViolet / total;
+        return {
+          r: Math.round(cyanBlob.rgb[0] + (violetBlob.rgb[0] - cyanBlob.rgb[0]) * tViolet),
+          g: Math.round(cyanBlob.rgb[1] + (violetBlob.rgb[1] - cyanBlob.rgb[1]) * tViolet),
+          b: Math.round(cyanBlob.rgb[2] + (violetBlob.rgb[2] - cyanBlob.rgb[2]) * tViolet)
+        };
+      }
+
+      function drawRoundStar(x, y, radius, r, g, b, alpha, haloStrength = 0) {
+        if (haloStrength > 0.008) {
+          const haloRadius = radius * 3.8;
+          const halo = ctx.createRadialGradient(x, y, radius * 0.25, x, y, haloRadius);
+          halo.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(alpha * haloStrength * 0.34).toFixed(3)})`);
+          halo.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(alpha * haloStrength * 0.1).toFixed(3)})`);
+          halo.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+          ctx.beginPath();
+          ctx.arc(x, y, haloRadius, 0, Math.PI * 2);
+          ctx.fillStyle = halo;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+        ctx.fill();
+      }
+
+      function clearShootingSchedule() {
+        if (shootingTimer !== null) {
+          clearTimeout(shootingTimer);
+          shootingTimer = null;
         }
       }
 
-      function drawShooting(dt) {
-        for (let i = shooting.length - 1; i >= 0; i--) {
-          const s = shooting[i];
-          s.x += s.ux * s.speed * dt;
-          s.y += s.uy * s.speed * dt;
-          s.life -= s.decay * dt;
-          if (s.life <= 0 || s.x < -180 || s.y > h + 180) { shooting.splice(i, 1); continue; }
+      function scheduleShootingStar() {
+        clearShootingSchedule();
+        if (document.hidden || motion.matches) return;
+        const delay = Math.random() * 4500 + 3500;
+        shootingTimer = setTimeout(() => {
+          if (document.hidden || motion.matches) return;
+          spawnShootingStar();
+          scheduleShootingStar();
+        }, delay);
+      }
 
-          const tx = s.x - s.ux * s.len, ty = s.y - s.uy * s.len;
-          const g = ctx.createLinearGradient(s.x, s.y, tx, ty);
-          g.addColorStop(0, `rgba(255,255,255,${s.life})`);
-          g.addColorStop(.35, `rgba(125,211,252,${s.life * .55})`);
-          g.addColorStop(1, "rgba(255,255,255,0)");
-          ctx.beginPath();
-          ctx.moveTo(s.x, s.y);
-          ctx.lineTo(tx, ty);
-          ctx.strokeStyle = g;
-          ctx.lineWidth = 1.6;
-          ctx.lineCap = "round";
-          ctx.stroke();
-        }
+      function spawnShootingStar() {
+        if (document.hidden || motion.matches) return;
+        const angle = (Math.random() * 14 + 32) * (Math.PI / 180);
+        const speed = Math.random() * 5 + 11;
+        shootingStars.push({
+          x: Math.random() * width * 0.9 + width * 0.15,
+          y: Math.random() * height * 0.35,
+          vx: -Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          len: Math.random() * 90 + 80,
+          speed,
+          life: 1,
+          decayPerSec: Math.random() * 0.5 + 1.35
+        });
       }
 
       function paintStatic() {
-        ctx.clearRect(0, 0, w, h);
-        drawStars(0);
+        ctx.clearRect(0, 0, width, height);
+        const isMobile = isMobileView();
+        const { cyanBlob, violetBlob } = computeAuroraBlobs(isMobile);
+        drawAuroraBlob(cyanBlob);
+        drawAuroraBlob(violetBlob);
+
+        for (const s of stars) {
+          const halo = (isMobile && s.r > 0.95) ? 0.55 : (s.r > 1.25 ? 0.35 : 0);
+          drawRoundStar(s.x, s.y, s.r, 244, 250, 255, s.alpha, halo);
+        }
       }
 
-      function scheduleShot() {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          if (!raf) return;
-          if (shooting.length < 2) {
-            const angle = rnd(28, 48) * Math.PI / 180;
-            shooting.push({
-              x: rnd(w * .45, w * 1.05), y: rnd(0, h * .38),
-              ux: -Math.cos(angle), uy: Math.sin(angle),
-              speed: rnd(360, 560), len: rnd(65, 115), life: 1, decay: rnd(.75, 1.15)
-            });
+      function draw(now = performance.now()) {
+        if (document.hidden || motion.matches) {
+          rafId = null;
+          return;
+        }
+
+        const rawDt = (now - lastFrameTime) / 1000;
+        lastFrameTime = now;
+        const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+        const frameScale = dt * 60;
+        auroraTime += dt;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const isMobile = isMobileView();
+        const { cyanBlob, violetBlob } = computeAuroraBlobs(isMobile);
+        drawAuroraBlob(cyanBlob);
+        drawAuroraBlob(violetBlob);
+
+        const lerpFactor = 1 - Math.pow(1 - 0.04, frameScale);
+        mouseX += (targetX - mouseX) * lerpFactor;
+        mouseY += (targetY - mouseY) * lerpFactor;
+
+        const nearMouseStars = [];
+        const mouseRadius = isMobile ? 120 : 175;
+        const linkDist = isMobile ? 95 : 135;
+        const posById = new Map();
+
+        for (const s of stars) {
+          s.alpha += s.delta * frameScale;
+          if (s.alpha <= s.minAlpha || s.alpha >= s.maxAlpha) {
+            s.alpha = Math.min(s.maxAlpha, Math.max(s.minAlpha, s.alpha));
+            s.delta *= -1;
           }
-          scheduleShot();
-        }, rnd(4500, 8500));
-      }
 
-      function frame(now) {
-        if (document.hidden || motion.matches) { raf = 0; return; }
-        const dt = Math.min((now - (last || now)) / 1000, .04);
-        last = now;
-        t += dt;
-        const k = 1 - Math.pow(.001, dt);
-        par.x += (target.x - par.x) * k;
-        par.y += (target.y - par.y) * k;
-        ctx.clearRect(0, 0, w, h);
-        drawStars(t);
-        drawShooting(dt);
-        raf = requestAnimationFrame(frame);
+          const drawX = (s.x - mouseX * s.depth + width) % width;
+          const drawY = (s.y - mouseY * s.depth + height) % height;
+          const distToMouse = Math.hypot(drawX - pointerX, drawY - pointerY);
+          const proximity = distToMouse < mouseRadius ? 1 - distToMouse / mouseRadius : 0;
+
+          const item = { s, drawX, drawY, proximity };
+          posById.set(s.id, item);
+
+          if (proximity > 0) {
+            nearMouseStars.push(item);
+          }
+        }
+
+        const activePairs = new Set();
+        const activeStarTarget = new Map();
+        const trailFadeInRate = 1 - Math.pow(0.015, dt * 5);
+
+        if (nearMouseStars.length > 1) {
+          for (let i = 0; i < nearMouseStars.length; i++) {
+            for (let j = i + 1; j < nearMouseStars.length; j++) {
+              const a = nearMouseStars[i];
+              const b = nearMouseStars[j];
+              const dist = Math.hypot(a.drawX - b.drawX, a.drawY - b.drawY);
+
+              if (dist < linkDist) {
+                const distFade = Math.pow(1 - dist / linkDist, 1.5);
+                const cursorFade = Math.pow(Math.min(a.proximity, b.proximity), 0.85);
+                const targetStrength = distFade * cursorFade;
+                if (targetStrength <= 0.006) continue;
+
+                const minId = Math.min(a.s.id, b.s.id);
+                const maxId = Math.max(a.s.id, b.s.id);
+                const key = `${minId}:${maxId}`;
+                activePairs.add(key);
+
+                const midX = (a.drawX + b.drawX) * 0.5;
+                const midY = (a.drawY + b.drawY) * 0.5;
+                const cA = sampleBackgroundRgbAt(a.drawX, a.drawY, cyanBlob, violetBlob);
+                const cMid = sampleBackgroundRgbAt(midX, midY, cyanBlob, violetBlob);
+                const cB = sampleBackgroundRgbAt(b.drawX, b.drawY, cyanBlob, violetBlob);
+
+                let entry = linkTrails.get(key);
+                if (!entry) {
+                  entry = {
+                    aId: a.s.id,
+                    bId: b.s.id,
+                    strength: targetStrength * 0.45,
+                    distFade,
+                    cA,
+                    cMid,
+                    cB
+                  };
+                  linkTrails.set(key, entry);
+                } else {
+                  entry.aId = a.s.id;
+                  entry.bId = b.s.id;
+                  entry.distFade = distFade;
+                  entry.cA = cA;
+                  entry.cMid = cMid;
+                  entry.cB = cB;
+                  if (targetStrength >= entry.strength) {
+                    entry.strength += (targetStrength - entry.strength) * trailFadeInRate;
+                  } else {
+                    entry.strength = Math.max(targetStrength, entry.strength - dt * 0.35);
+                  }
+                }
+
+                activeStarTarget.set(a.s.id, Math.max(activeStarTarget.get(a.s.id) || 0, entry.strength));
+                activeStarTarget.set(b.s.id, Math.max(activeStarTarget.get(b.s.id) || 0, entry.strength));
+              }
+            }
+          }
+        }
+
+        // Đường nối mờ dần chậm hơn để khi rê chuột nhanh vẫn còn vệt tan từ từ
+        const lineFadeOutRate = dt / 2.0;
+        const visibleTrails = [];
+
+        for (const [key, entry] of linkTrails.entries()) {
+          if (!activePairs.has(key)) {
+            entry.strength = Math.max(0, entry.strength - lineFadeOutRate * (0.55 + entry.strength * 0.65));
+          }
+
+          if (entry.strength <= 0.003) {
+            linkTrails.delete(key);
+            continue;
+          }
+
+          const pA = posById.get(entry.aId);
+          const pB = posById.get(entry.bId);
+          if (!pA || !pB) {
+            linkTrails.delete(key);
+            continue;
+          }
+
+          const softStrength = Math.pow(entry.strength, 0.85);
+          const opacity = softStrength * 0.58;
+          if (opacity > 0.004) {
+            visibleTrails.push({ pA, pB, entry, opacity });
+          }
+
+          activeStarTarget.set(entry.aId, Math.max(activeStarTarget.get(entry.aId) || 0, softStrength));
+          activeStarTarget.set(entry.bId, Math.max(activeStarTarget.get(entry.bId) || 0, softStrength));
+        }
+
+        // Phát sáng màu trên ngôi sao mờ dần đồng bộ
+        const glowFadeOutRate = dt / 2.0;
+        const glowFadeInRate = 1 - Math.pow(0.02, dt * 4);
+
+        for (const item of posById.values()) {
+          const { s, drawX, drawY } = item;
+          const targetLink = activeStarTarget.get(s.id) || 0;
+
+          if (targetLink > 0.005) {
+            const sampled = sampleBackgroundRgbAt(drawX, drawY, cyanBlob, violetBlob);
+            s.glowRgb.r = sampled.r;
+            s.glowRgb.g = sampled.g;
+            s.glowRgb.b = sampled.b;
+            if (targetLink >= s.glowStrength) {
+              s.glowStrength += (targetLink - s.glowStrength) * glowFadeInRate;
+            } else {
+              s.glowStrength = Math.max(targetLink, s.glowStrength - glowFadeOutRate * 0.5);
+            }
+          } else if (s.glowStrength > 0) {
+            s.glowStrength = Math.max(0, s.glowStrength - glowFadeOutRate * (0.65 + s.glowStrength * 0.5));
+          }
+
+          const effectiveGlow = s.glowStrength;
+          const baseHalo = (isMobile && s.r > 0.95) ? 0.55 : (s.r > 1.25 ? 0.35 : 0);
+
+          if (effectiveGlow > 0.004) {
+            const { r, g, b } = s.glowRgb;
+            const blend = Math.min(1, effectiveGlow * 1.35);
+            const sr = Math.round(255 + (r - 255) * blend);
+            const sg = Math.round(255 + (g - 255) * blend);
+            const sb = Math.round(255 + (b - 255) * blend);
+            const starAlpha = Math.min(1, s.alpha + blend * 0.25);
+            const starRadius = s.r + blend * 0.75;
+            drawRoundStar(drawX, drawY, starRadius, sr, sg, sb, starAlpha, Math.max(baseHalo, blend * 0.85));
+          } else {
+            drawRoundStar(drawX, drawY, s.r, 255, 255, 255, s.alpha, baseHalo);
+          }
+        }
+
+        if (visibleTrails.length > 0) {
+          ctx.save();
+          ctx.lineCap = "round";
+
+          for (const { pA, pB, entry, opacity } of visibleTrails) {
+            const { cA, cMid, cB, distFade } = entry;
+            const lineGrad = ctx.createLinearGradient(pA.drawX, pA.drawY, pB.drawX, pB.drawY);
+            lineGrad.addColorStop(0, `rgba(${cA.r}, ${cA.g}, ${cA.b}, ${(opacity * 0.72).toFixed(3)})`);
+            lineGrad.addColorStop(0.5, `rgba(${cMid.r}, ${cMid.g}, ${cMid.b}, ${opacity.toFixed(3)})`);
+            lineGrad.addColorStop(1, `rgba(${cB.r}, ${cB.g}, ${cB.b}, ${(opacity * 0.72).toFixed(3)})`);
+
+            ctx.beginPath();
+            ctx.moveTo(pA.drawX, pA.drawY);
+            ctx.lineTo(pB.drawX, pB.drawY);
+            ctx.strokeStyle = lineGrad;
+            ctx.lineWidth = 0.65 + distFade * 0.65;
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          st.x += st.vx * frameScale;
+          st.y += st.vy * frameScale;
+          st.life -= st.decayPerSec * dt;
+
+          if (st.life <= 0 || st.x < -200 || st.y > height + 200) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+
+          const tailX = st.x - (st.vx / st.speed) * st.len;
+          const tailY = st.y - (st.vy / st.speed) * st.len;
+          const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${st.life.toFixed(2)})`);
+          grad.addColorStop(0.3, isMobile ? `rgba(125, 211, 252, ${(st.life * 0.72).toFixed(2)})` : `rgba(186, 230, 253, ${(st.life * 0.6).toFixed(2)})`);
+          grad.addColorStop(0.65, isMobile ? `rgba(192, 132, 252, ${(st.life * 0.35).toFixed(2)})` : `rgba(186, 230, 253, 0)`);
+          grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.8;
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, 1.75, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${st.life.toFixed(2)})`;
+          ctx.fill();
+        }
+
+        rafId = requestAnimationFrame(draw);
       }
 
       function start() {
-        if (raf || document.hidden || motion.matches) return;
-        last = 0;
-        raf = requestAnimationFrame(frame);
-        scheduleShot();
+        if (rafId !== null || document.hidden || motion.matches) return;
+        lastFrameTime = performance.now();
+        scheduleShootingStar();
+        rafId = requestAnimationFrame(draw);
       }
 
       function stop() {
-        clearTimeout(timer);
-        cancelAnimationFrame(raf);
-        raf = 0;
+        clearShootingSchedule();
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
       }
 
       function sync() {
         stop();
-        shooting.length = 0;
-        if (motion.matches) paintStatic(); else start();
+        shootingStars = [];
+        linkTrails.clear();
+        if (motion.matches) paintStatic();
+        else start();
       }
 
       addEventListener("resize", () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(resize, 120);
+        resizeTimer = setTimeout(() => {
+          const rebuild = innerWidth !== lastW || Math.abs(innerHeight - height) > 160;
+          resize(rebuild);
+        }, 120);
       }, { passive: true });
 
-      if (!coarse) {
-        addEventListener("pointermove", e => {
-          pointer.x = e.clientX;
-          pointer.y = e.clientY;
-          target.x = (e.clientX - w / 2) * .01;
-          target.y = (e.clientY - h / 2) * .01;
-        }, { passive: true });
-        document.documentElement.addEventListener("pointerleave", () => {
-          pointer.x = pointer.y = -1000;
-          target.x = target.y = 0;
-        }, { passive: true });
-      }
+      addEventListener("pointermove", e => {
+        if (e.pointerType === "touch") return;
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        targetX = (e.clientX - width / 2) * 0.018;
+        targetY = (e.clientY - height / 2) * 0.018;
+      }, { passive: true });
+
+      document.documentElement.addEventListener("pointerleave", () => {
+        pointerX = -9999;
+        pointerY = -9999;
+        targetX = 0;
+        targetY = 0;
+      }, { passive: true });
 
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden) { stop(); shooting.length = 0; } else { start(); }
+        if (document.hidden) {
+          stop();
+          shootingStars = [];
+          linkTrails.clear();
+        } else {
+          start();
+        }
       });
+
       addEventListener("pagehide", stop);
       addEventListener("pageshow", e => { if (e.persisted) sync(); });
       motion.addEventListener("change", sync);
 
-      resize();
+      resize(true);
+      setTimeout(spawnShootingStar, 1400);
       sync();
     })();
   </script>
