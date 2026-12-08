@@ -55,7 +55,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: calc(52px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+      padding: calc(52px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(64px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
     }
 
     #sky-canvas {
@@ -578,32 +578,38 @@
     .card:has(.copy-btn:active) { transform: none; }
     .card:active::before, .ctrl-btn:active::before, .copy-btn:active::before { opacity: 1; }
 
-    /* --- NÚT NHẠC ĐANG PHÁT: CẦU VỒNG CỰC QUANG HÒA MÀU + PHÁT SÁNG BÊN NGOÀI GIỮ TRONG SUỐT --- */
+    /* --- NÚT NHẠC ĐANG PHÁT: VỆT SÁNG XOAY QUANH VIỀN + PHA MÀU CHUYỂN TIẾP MƯỢT --- */
+    #music-btn {
+      --spot-rgb: 125, 211, 252;
+      --spot-lead-rgb: 192, 132, 252;
+    }
+
     .ctrl-btn.playing {
-      --glow: 125, 211, 252;
+      --glow: var(--spot-rgb);
       color: #f0f9ff;
       --shadow-glow:
-        0 0 14px rgba(125, 211, 252, 0.42),
-        0 0 28px rgba(168, 85, 247, 0.28),
-        0 0 38px rgba(110, 231, 183, 0.14);
+        0 0 14px rgba(var(--spot-rgb), 0.38),
+        0 0 28px rgba(var(--spot-lead-rgb), 0.22);
     }
 
     .ctrl-btn.playing::before {
-      opacity: 0.35;
-    }
-
-    .ctrl-btn.playing:hover::before,
-    .ctrl-btn.playing:active::before,
-    .ctrl-btn.playing:focus-visible::before {
-      opacity: 1;
+      opacity: 0.36;
+      background: radial-gradient(
+        115px circle at var(--mx) var(--my),
+        rgba(var(--spot-rgb), 0.28),
+        rgba(var(--spot-lead-rgb), 0.08) 55%,
+        transparent 78%
+      );
     }
 
     @media (hover: hover) and (pointer: fine) {
+      .ctrl-btn.playing:hover::before {
+        opacity: 0.92;
+      }
       .ctrl-btn.playing:hover {
         --shadow-glow:
-          0 0 18px rgba(125, 211, 252, 0.52),
-          0 0 32px rgba(192, 132, 252, 0.34),
-          0 0 42px rgba(110, 231, 183, 0.18);
+          0 0 18px rgba(var(--spot-rgb), 0.5),
+          0 0 34px rgba(var(--spot-lead-rgb), 0.28);
       }
     }
 
@@ -614,22 +620,21 @@
         will-change: --music-ring-angle;
         background: conic-gradient(
           from var(--music-ring-angle),
-          #7dd3fc 0%,
-          #6ee7b7 18%,
-          #38bdf8 36%,
-          #a5b4fc 54%,
-          #e879f9 72%,
-          #f9a8d4 86%,
-          #7dd3fc 100%
+          rgba(var(--spot-rgb), 0.95) 0deg,
+          rgba(var(--spot-lead-rgb), 0.75) 48deg,
+          rgba(255, 255, 255, 0.16) 115deg,
+          rgba(255, 255, 255, 0.08) 255deg,
+          rgba(var(--spot-rgb), 0.35) 325deg,
+          rgba(var(--spot-rgb), 0.95) 360deg
         );
-        animation: spinMusicRing 4.5s linear infinite;
+        animation: spinMusicRing 3.6s linear infinite;
       }
     }
 
     footer {
-      position: static;
-      margin-top: auto;
-      padding-top: 28px;
+      position: absolute;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      left: 0;
       width: 100%;
       z-index: 1;
       font-size: 0.9rem;
@@ -643,18 +648,18 @@
     }
 
     @media (pointer: coarse) {
-      .ctrl-btn { min-height: 44px; padding: 8px 14px; }
-      .copy-btn { min-height: 40px; min-width: 56px; padding: 6px 12px; }
+      .ctrl-btn { min-height: 40px; padding: 8px 14px; }
+      .copy-btn { min-height: 38px; min-width: 56px; padding: 6px 12px; }
       .ctrl-btn.playing {
         --shadow-glow:
-          0 0 16px rgba(125, 211, 252, 0.46),
-          0 0 30px rgba(168, 85, 247, 0.3);
+          0 0 16px rgba(var(--spot-rgb), 0.44),
+          0 0 30px rgba(var(--spot-lead-rgb), 0.24);
       }
     }
 
     @media (max-width: 600px) {
       body {
-        padding: calc(108px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+        padding: calc(106px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(60px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
         background: radial-gradient(ellipse at bottom, #121c2e 0%, #05070c 100%);
       }
 
@@ -743,17 +748,6 @@
         background: rgba(15, 23, 42, 0.94);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
-      }
-    }
-
-    @media (forced-colors: active) {
-      .spectral-title,
-      .spectral-highlight,
-      .subtitle {
-        color: CanvasText;
-        background-image: none;
-        -webkit-background-clip: border-box;
-        background-clip: border-box;
       }
     }
 
@@ -1007,9 +1001,111 @@
       });
     });
 
-    // --- ĐIỀU KHIỂN NHẠC NỀN: SHUFFLE BAG + FADE + PHÁT KHI TẮT MÀN HÌNH ---
-    const bgMusic = document.getElementById("bg-music");
+    // --- PHA MÀU PHÁT SÁNG CHUYỂN TIẾP MƯỢT CHO NÚT NHẠC ---
     const musicBtn = document.getElementById("music-btn");
+    const PALETTE_HUES = [198, 272, 326, 158, 42, 224, 290, 348];
+
+    function hslToRgb(h, s = 0.88, l = 0.68) {
+      const hue = ((h % 360) + 360) % 360;
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+      const m = l - c / 2;
+      let r1 = 0, g1 = 0, b1 = 0;
+
+      if (hue < 60) { r1 = c; g1 = x; }
+      else if (hue < 120) { r1 = x; g1 = c; }
+      else if (hue < 180) { g1 = c; b1 = x; }
+      else if (hue < 240) { g1 = x; b1 = c; }
+      else if (hue < 300) { r1 = x; b1 = c; }
+      else { r1 = c; b1 = x; }
+
+      return [
+        Math.round((r1 + m) * 255),
+        Math.round((g1 + m) * 255),
+        Math.round((b1 + m) * 255)
+      ];
+    }
+
+    function shortestHueDelta(fromHue, toHue) {
+      return ((toHue - fromHue + 540) % 360) - 180;
+    }
+
+    let currentHue = PALETTE_HUES[0];
+    let fromHue = PALETTE_HUES[0];
+    let targetHue = PALETTE_HUES[1];
+    let lastHueIndex = 0;
+    let morphElapsed = 0;
+    const MORPH_DURATION = 1.85;
+    let colorRafId = null;
+    let colorLastTime = performance.now();
+
+    function pickNextTargetHue() {
+      let idx = Math.floor(Math.random() * PALETTE_HUES.length);
+      if (idx === lastHueIndex) {
+        idx = (idx + 1 + Math.floor(Math.random() * (PALETTE_HUES.length - 1))) % PALETTE_HUES.length;
+      }
+      lastHueIndex = idx;
+      return PALETTE_HUES[idx];
+    }
+
+    function queueNextBlendColor() {
+      fromHue = ((currentHue % 360) + 360) % 360;
+      targetHue = pickNextTargetHue();
+      morphElapsed = 0;
+    }
+
+    function applyBlendedColor(hue) {
+      const [r, g, b] = hslToRgb(hue, 0.88, 0.68);
+      const [lr, lg, lb] = hslToRgb(hue + 28, 0.9, 0.72);
+      musicBtn.style.setProperty("--spot-rgb", `${r}, ${g}, ${b}`);
+      musicBtn.style.setProperty("--spot-lead-rgb", `${lr}, ${lg}, ${lb}`);
+    }
+
+    function stepColorBlend(now = performance.now()) {
+      const dt = Math.min(Math.max((now - colorLastTime) / 1000, 0.001), 0.05);
+      colorLastTime = now;
+
+      if (!musicBtn.classList.contains("playing") || document.hidden || prefersReducedMotion) {
+        colorRafId = null;
+        return;
+      }
+
+      morphElapsed += dt;
+      const rawT = Math.min(1, morphElapsed / MORPH_DURATION);
+      const easedT = rawT < 0.5
+        ? 4 * rawT * rawT * rawT
+        : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+
+      currentHue = fromHue + shortestHueDelta(fromHue, targetHue) * easedT;
+      applyBlendedColor(currentHue);
+
+      if (rawT >= 1) {
+        currentHue = targetHue;
+        queueNextBlendColor();
+      }
+
+      colorRafId = requestAnimationFrame(stepColorBlend);
+    }
+
+    function startColorBlend() {
+      stopColorBlend();
+      queueNextBlendColor();
+      applyBlendedColor(currentHue);
+      colorLastTime = performance.now();
+      if (!document.hidden && !prefersReducedMotion) {
+        colorRafId = requestAnimationFrame(stepColorBlend);
+      }
+    }
+
+    function stopColorBlend() {
+      if (colorRafId !== null) {
+        cancelAnimationFrame(colorRafId);
+        colorRafId = null;
+      }
+    }
+
+    // --- ĐIỀU KHIỂN NHẠC NỀN: CHỐT FADE NGAY KHI ĐỔI TAB NHANH + TỐI ƯU HIỆU NĂNG ---
+    const bgMusic = document.getElementById("bg-music");
     const switchMusicBtn = document.getElementById("switch-music-btn");
 
     const MUSIC_DIR = "music/";
@@ -1043,19 +1139,20 @@
     })();
     const prettyName = (f) => f.replace(/\.mp3$/i, "").replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ");
     const hasMediaSession = "mediaSession" in navigator && typeof MediaMetadata !== "undefined";
-    const coverUrl = new URL("hacker.png", window.location.href).href;
 
     let playQueue = [];
     let currentTrack = "";
     let pendingNext = "";
-    let fadeIntervalId = null;
+    let fadeRafId = null;
     let fadeToken = 0;
+    let activeFadeTarget = null;
+    let activeFadeCallback = null;
     let playToken = 0;
     let isSwitching = false;
-    let autoSwitchingToNext = false;
     let userPausedManually = false;
     let failStreak = 0;
     let lastFailedSource = "";
+    let prevActiveState = false;
 
     const canFade = () => VOLUME_SUPPORTED && !document.hidden;
     const isActive = () => isSwitching || (!bgMusic.paused && !userPausedManually);
@@ -1088,11 +1185,32 @@
 
     function cancelVolumeFade() {
       fadeToken += 1;
-      if (fadeIntervalId !== null) {
-        clearInterval(fadeIntervalId);
-        fadeIntervalId = null;
+      activeFadeTarget = null;
+      activeFadeCallback = null;
+      if (fadeRafId !== null) {
+        cancelAnimationFrame(fadeRafId);
+        fadeRafId = null;
       }
       return fadeToken;
+    }
+
+    // Chốt ngay fade đang chạy khi chuyển tab sang ẩn để không bị kẹt nửa chừng
+    function settleFadeOnTabHidden() {
+      if (fadeRafId === null && activeFadeTarget === null) return;
+      const targetVol = activeFadeTarget;
+      const onComplete = activeFadeCallback;
+      cancelVolumeFade();
+
+      if (VOLUME_SUPPORTED && typeof targetVol === "number") {
+        bgMusic.volume = Math.max(0, Math.min(1, targetVol));
+      }
+      if (typeof onComplete === "function") {
+        onComplete();
+      } else if (userPausedManually) {
+        if (!bgMusic.paused) bgMusic.pause();
+        bgMusic.volume = TARGET_VOLUME;
+        syncPlayState();
+      }
     }
 
     function fadeVolumeTo(targetVol, durationMs = 1100, onComplete) {
@@ -1100,36 +1218,53 @@
       const startVol = Math.max(0, Math.min(1, bgMusic.volume));
       const diff = targetVol - startVol;
 
-      if (!VOLUME_SUPPORTED || durationMs <= 0 || Math.abs(diff) < 0.005) {
-        bgMusic.volume = targetVol;
+      if (!VOLUME_SUPPORTED || durationMs <= 0 || Math.abs(diff) < 0.005 || document.hidden) {
+        if (VOLUME_SUPPORTED) bgMusic.volume = targetVol;
         if (onComplete && token === fadeToken) onComplete();
         return;
       }
-      const startTime = Date.now();
 
-      const intervalId = setInterval(() => {
+      activeFadeTarget = targetVol;
+      activeFadeCallback = onComplete || null;
+      const startTime = performance.now();
+      let lastAppliedVol = -1;
+
+      const step = (now) => {
         if (token !== fadeToken) {
-          clearInterval(intervalId);
-          if (fadeIntervalId === intervalId) fadeIntervalId = null;
+          fadeRafId = null;
           return;
         }
 
-        const progress = Math.min(1, (Date.now() - startTime) / durationMs);
+        if (document.hidden) {
+          settleFadeOnTabHidden();
+          return;
+        }
+
+        const progress = Math.min(1, (now - startTime) / durationMs);
         const eased = progress < 0.5
           ? 2 * progress * progress
           : 1 - Math.pow(-2 * progress + 2, 2) / 2;
 
-        bgMusic.volume = Math.max(0, Math.min(1, startVol + diff * eased));
+        const nextVol = Math.max(0, Math.min(1, startVol + diff * eased));
+        const quantizedVol = Math.round(nextVol * 200) / 200;
+        if (quantizedVol !== lastAppliedVol) {
+          bgMusic.volume = quantizedVol;
+          lastAppliedVol = quantizedVol;
+        }
 
         if (progress >= 1) {
-          clearInterval(intervalId);
-          if (fadeIntervalId === intervalId) fadeIntervalId = null;
+          fadeRafId = null;
+          activeFadeTarget = null;
+          activeFadeCallback = null;
           bgMusic.volume = targetVol;
           if (onComplete && token === fadeToken) onComplete();
+          return;
         }
-      }, 40);
 
-      fadeIntervalId = intervalId;
+        fadeRafId = requestAnimationFrame(step);
+      };
+
+      fadeRafId = requestAnimationFrame(step);
     }
 
     function updateMediaSession(fileName) {
@@ -1138,10 +1273,7 @@
         navigator.mediaSession.metadata = new MediaMetadata({
           title: prettyName(fileName),
           artist: "HoangTienMinh",
-          album: "Nhạc nền",
-          artwork: [
-            { src: coverUrl, sizes: "256x256", type: "image/png" }
-          ]
+          album: "Nhạc nền"
         });
       } catch {}
     }
@@ -1150,6 +1282,11 @@
       const active = isActive();
       musicBtn.textContent = active ? "⏸️ Tắt nhạc" : "🎵 Bật nhạc";
       musicBtn.classList.toggle("playing", active);
+      if (active !== prevActiveState) {
+        prevActiveState = active;
+        if (active) startColorBlend();
+        else stopColorBlend();
+      }
       if (hasMediaSession) {
         try { navigator.mediaSession.playbackState = active ? "playing" : "paused"; } catch {}
       }
@@ -1160,7 +1297,6 @@
       const token = ++playToken;
       cancelVolumeFade();
       pendingNext = "";
-      autoSwitchingToNext = false;
       userPausedManually = false;
       isSwitching = true;
       currentTrack = fileName;
@@ -1169,7 +1305,9 @@
       const useFade = fadeIn && canFade();
       bgMusic.src = `${MUSIC_DIR}${encodeURIComponent(fileName)}`;
       lastFailedSource = "";
-      bgMusic.volume = useFade ? 0.02 : TARGET_VOLUME;
+      if (VOLUME_SUPPORTED) {
+        bgMusic.volume = useFade ? 0.02 : TARGET_VOLUME;
+      }
       updateMediaSession(fileName);
       syncPlayState();
 
@@ -1178,14 +1316,16 @@
         isSwitching = false;
         failStreak = 0;
         syncPlayState();
-        if (useFade) fadeVolumeTo(TARGET_VOLUME, 1200);
-        else bgMusic.volume = TARGET_VOLUME;
+        if (useFade && !document.hidden) {
+          fadeVolumeTo(TARGET_VOLUME, 1200);
+        } else if (VOLUME_SUPPORTED) {
+          bgMusic.volume = TARGET_VOLUME;
+        }
         if (announce && !document.hidden) showToast(`Đang phát: ${prettyName(fileName)}`);
       }).catch((error) => {
         if (token !== playToken || (error && error.name === "AbortError")) return;
         isSwitching = false;
-        autoSwitchingToNext = false;
-        bgMusic.volume = TARGET_VOLUME;
+        if (VOLUME_SUPPORTED) bgMusic.volume = TARGET_VOLUME;
         if (error && error.name === "NotAllowedError") {
           syncPlayState();
           if (!document.hidden) showToast("Trình duyệt đang chặn tự phát. Hãy bấm “Bật nhạc”.");
@@ -1200,7 +1340,6 @@
       if (failedSource && lastFailedSource === failedSource) return;
       if (failedSource) lastFailedSource = failedSource;
       isSwitching = false;
-      autoSwitchingToNext = false;
       failStreak += 1;
       if (failStreak < randomPlaylist.length) {
         if (!document.hidden) showToast(`Không phát được ${prettyName(currentTrack)}, chuyển bài khác...`);
@@ -1227,17 +1366,16 @@
         if (announce && !document.hidden) showToast(`Đang đổi bài: ${prettyName(nextFile)}...`);
         fadeVolumeTo(0, 1400, () => {
           if (token !== playToken) return;
-          const targetFile = pendingNext || nextFile;
-          startTrack(targetFile, { fadeIn: true, announce: true });
+          const target = pendingNext || nextFile;
+          startTrack(target, { fadeIn: !document.hidden, announce: !document.hidden });
         });
       } else {
-        startTrack(nextFile, { fadeIn: false, announce });
+        startTrack(nextFile, { fadeIn: !document.hidden, announce: !document.hidden && announce });
       }
     }
 
     function pauseMusic() {
       userPausedManually = true;
-      autoSwitchingToNext = false;
       playToken += 1;
       pendingNext = "";
       isSwitching = false;
@@ -1245,7 +1383,7 @@
 
       const finish = () => {
         bgMusic.pause();
-        bgMusic.volume = TARGET_VOLUME;
+        if (VOLUME_SUPPORTED) bgMusic.volume = TARGET_VOLUME;
         syncPlayState();
       };
 
@@ -1262,40 +1400,53 @@
       cancelVolumeFade();
 
       if (!bgMusic.dataset.started || !currentTrack || bgMusic.ended || bgMusic.error) {
-        startTrack(pickNextTrack(), { fadeIn: true, announce: true });
+        startTrack(pickNextTrack(), { fadeIn: !document.hidden, announce: !document.hidden });
         return;
       }
       if (!bgMusic.paused) {
         syncPlayState();
-        fadeVolumeTo(TARGET_VOLUME, 900);
+        if (!document.hidden) fadeVolumeTo(TARGET_VOLUME, 900);
+        else if (VOLUME_SUPPORTED) bgMusic.volume = TARGET_VOLUME;
         return;
       }
 
       const token = ++playToken;
-      bgMusic.volume = canFade() ? 0.02 : TARGET_VOLUME;
+      if (VOLUME_SUPPORTED) {
+        bgMusic.volume = canFade() ? 0.02 : TARGET_VOLUME;
+      }
       syncPlayState();
       bgMusic.play().then(() => {
         if (token !== playToken) return;
         syncPlayState();
-        fadeVolumeTo(TARGET_VOLUME, 900);
+        if (!document.hidden) fadeVolumeTo(TARGET_VOLUME, 900);
+        else if (VOLUME_SUPPORTED) bgMusic.volume = TARGET_VOLUME;
       }).catch((error) => {
         if (token !== playToken || (error && error.name === "AbortError")) return;
-        startTrack(pickNextTrack(), { fadeIn: true, announce: true });
+        startTrack(pickNextTrack(), { fadeIn: !document.hidden, announce: !document.hidden });
       });
     }
 
-    musicBtn.addEventListener("click", () => (isActive() ? pauseMusic() : resumeMusic()));
+    musicBtn.addEventListener("click", () => {
+      if (isActive()) {
+        pauseMusic();
+      } else {
+        queueNextBlendColor();
+        resumeMusic();
+      }
+    });
 
     switchMusicBtn.addEventListener("click", () => {
-      autoSwitchingToNext = false;
+      if (musicBtn.classList.contains("playing")) queueNextBlendColor();
       switchTrack(pickNextTrack(), { announce: true });
     });
 
     bgMusic.addEventListener("ended", () => {
       if (userPausedManually) return;
-      const next = pendingNext || pickNextTrack();
-      autoSwitchingToNext = false;
-      startTrack(next, { fadeIn: false, announce: true });
+      if (pendingNext) {
+        startTrack(pendingNext, { fadeIn: !document.hidden, announce: !document.hidden });
+      } else if (!isSwitching) {
+        startTrack(pickNextTrack(), { fadeIn: !document.hidden, announce: !document.hidden });
+      }
     });
 
     bgMusic.addEventListener("error", () => {
@@ -1305,32 +1456,38 @@
     bgMusic.addEventListener("pause", () => { if (!bgMusic.ended) syncPlayState(); });
 
     bgMusic.addEventListener("timeupdate", () => {
-      if (
-        userPausedManually ||
-        bgMusic.paused ||
-        isSwitching ||
-        autoSwitchingToNext ||
-        document.hidden ||
-        !VOLUME_SUPPORTED
-      ) return;
+      if (userPausedManually || bgMusic.paused || isSwitching || document.hidden || !VOLUME_SUPPORTED) return;
       const d = bgMusic.duration;
       if (Number.isFinite(d) && d > 4 && d - bgMusic.currentTime <= 1.7) {
-        autoSwitchingToNext = true;
         switchTrack(pickNextTrack(), { announce: true });
       }
     });
 
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        syncPlayState();
-        return;
-      }
-      cancelVolumeFade();
-      if (VOLUME_SUPPORTED && !userPausedManually && !bgMusic.paused) {
+    function handleTabHidden() {
+      stopColorBlend();
+      settleFadeOnTabHidden();
+      if (userPausedManually) {
+        if (!bgMusic.paused) bgMusic.pause();
+        if (VOLUME_SUPPORTED) bgMusic.volume = TARGET_VOLUME;
+      } else if (VOLUME_SUPPORTED && !bgMusic.paused) {
         bgMusic.volume = TARGET_VOLUME;
       }
       syncPlayState();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        handleTabHidden();
+      } else {
+        syncPlayState();
+        if (musicBtn.classList.contains("playing") && !prefersReducedMotion && colorRafId === null) {
+          colorLastTime = performance.now();
+          colorRafId = requestAnimationFrame(stepColorBlend);
+        }
+      }
     });
+
+    window.addEventListener("pagehide", handleTabHidden);
 
     if (hasMediaSession) {
       const setAction = (name, handler) => {
@@ -1338,10 +1495,7 @@
       };
       setAction("play", () => { if (!isActive()) resumeMusic(); });
       setAction("pause", () => { if (isActive()) pauseMusic(); });
-      setAction("nexttrack", () => {
-        autoSwitchingToNext = false;
-        switchTrack(pickNextTrack(), { announce: false });
-      });
+      setAction("nexttrack", () => switchTrack(pickNextTrack(), { announce: false }));
       setAction("previoustrack", () => {
         try {
           if (Number.isFinite(bgMusic.duration)) bgMusic.currentTime = 0;
@@ -1362,24 +1516,16 @@
     let auroraTime = 0;
     let rafId = null;
 
-    function wrapMod(value, size) {
-      if (!size || size <= 0) return 0;
-      return ((value % size) + size) % size;
-    }
-
     function resize(rebuild = true) {
       width = Math.max(1, window.innerWidth);
       height = Math.max(1, window.innerHeight);
-      const isSmallScreen = width <= 600;
-      pixelRatio = Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.5 : 2);
+      pixelRatio = Math.min(window.devicePixelRatio || 1, width <= 600 ? 1.5 : 2);
       canvas.width = Math.round(width * pixelRatio);
       canvas.height = Math.round(height * pixelRatio);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      const maxStars = isSmallScreen ? 180 : 420;
-      const densityDivisor = isSmallScreen ? 4600 : 3400;
-      const starCount = Math.min(maxStars, Math.floor((width * height) / densityDivisor));
+      const starCount = Math.min(420, Math.floor((width * height) / 3400));
 
       if (rebuild || !stars.length) {
         linkTrails.clear();
@@ -1470,15 +1616,8 @@
       if (event.pointerType === "touch") return;
       pointerX = event.clientX;
       pointerY = event.clientY;
-      targetX = Math.max(-28, Math.min(28, (event.clientX - width / 2) * 0.014));
-      targetY = Math.max(-28, Math.min(28, (event.clientY - height / 2) * 0.014));
-    }, { passive: true });
-
-    window.addEventListener("pointerdown", (event) => {
-      if (event.pointerType === "touch") {
-        pointerX = -9999;
-        pointerY = -9999;
-      }
+      targetX = (event.clientX - width / 2) * 0.018;
+      targetY = (event.clientY - height / 2) * 0.018;
     }, { passive: true });
 
     document.documentElement.addEventListener("pointerleave", () => {
@@ -1596,8 +1735,8 @@
           s.delta *= -1;
         }
 
-        const drawX = wrapMod(s.x - mouseX * s.depth, width);
-        const drawY = wrapMod(s.y - mouseY * s.depth, height);
+        const drawX = (s.x - mouseX * s.depth + width) % width;
+        const drawY = (s.y - mouseY * s.depth + height) % height;
         const distToMouse = Math.hypot(drawX - pointerX, drawY - pointerY);
         const proximity = distToMouse < mouseRadius ? 1 - distToMouse / mouseRadius : 0;
 
@@ -1618,7 +1757,6 @@
           for (let j = i + 1; j < nearMouseStars.length; j++) {
             const a = nearMouseStars[i];
             const b = nearMouseStars[j];
-            if (Math.abs(a.drawY - b.drawY) > linkDist || Math.abs(a.drawX - b.drawX) > linkDist) continue;
             const dist = Math.hypot(a.drawX - b.drawX, a.drawY - b.drawY);
 
             if (dist < linkDist) {
@@ -1671,7 +1809,8 @@
         }
       }
 
-      const lineFadeOutRate = dt / 2.0;
+      // Trang chính để ~2.4s để đường nối và màu phát sáng trên sao tan mượt khi rê chuột nhanh
+      const lineFadeOutRate = dt / 2.4;
       const visibleTrails = [];
 
       for (const [key, entry] of linkTrails.entries()) {
@@ -1686,7 +1825,7 @@
 
         const pA = posById.get(entry.aId);
         const pB = posById.get(entry.bId);
-        if (!pA || !pB || Math.hypot(pA.drawX - pB.drawX, pA.drawY - pB.drawY) > linkDist * 1.45) {
+        if (!pA || !pB) {
           linkTrails.delete(key);
           continue;
         }
@@ -1701,7 +1840,7 @@
         activeStarTarget.set(entry.bId, Math.max(activeStarTarget.get(entry.bId) || 0, softStrength));
       }
 
-      const glowFadeOutRate = dt / 2.0;
+      const glowFadeOutRate = dt / 2.4;
       const glowFadeInRate = 1 - Math.pow(0.02, dt * 4);
 
       for (const item of posById.values()) {
