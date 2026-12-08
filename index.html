@@ -44,7 +44,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: calc(52px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(64px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+      padding: calc(52px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
     }
 
     #sky-canvas {
@@ -576,9 +576,9 @@
     .ctrl-btn.playing:hover::before { opacity: 1; }
 
     footer {
-      position: absolute;
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-      left: 0;
+      position: static;
+      margin-top: auto;
+      padding-top: 28px;
       width: 100%;
       z-index: 1;
       font-size: 0.9rem;
@@ -592,13 +592,13 @@
     }
 
     @media (pointer: coarse) {
-      .ctrl-btn { min-height: 40px; padding: 8px 14px; }
-      .copy-btn { min-height: 38px; min-width: 56px; padding: 6px 12px; }
+      .ctrl-btn { min-height: 44px; padding: 8px 14px; }
+      .copy-btn { min-height: 40px; min-width: 56px; padding: 6px 12px; }
     }
 
     @media (max-width: 600px) {
       body {
-        padding: calc(106px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(60px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+        padding: calc(108px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
         background: radial-gradient(ellipse at bottom, #121c2e 0%, #05070c 100%);
       }
 
@@ -687,6 +687,17 @@
         background: rgba(15, 23, 42, 0.94);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .spectral-title,
+      .spectral-highlight,
+      .subtitle {
+        color: CanvasText;
+        background-image: none;
+        -webkit-background-clip: border-box;
+        background-clip: border-box;
       }
     }
 
@@ -940,7 +951,7 @@
       });
     });
 
-    // --- ĐIỀU KHIỂN NHẠC NỀN: SHUFFLE BAG + FADE (CHỈ KHI TAB ĐANG MỞ) + MEDIA SESSION (KHI RA NGOÀI TAB / KHÓA MÀN HÌNH) ---
+    // --- ĐIỀU KHIỂN NHẠC NỀN: SHUFFLE BAG + FADE + PHÁT KHI TẮT MÀN HÌNH ---
     const bgMusic = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
     const switchMusicBtn = document.getElementById("switch-music-btn");
@@ -976,6 +987,7 @@
     })();
     const prettyName = (f) => f.replace(/\.mp3$/i, "").replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ");
     const hasMediaSession = "mediaSession" in navigator && typeof MediaMetadata !== "undefined";
+    const coverUrl = new URL("hacker.png", window.location.href).href;
 
     let playQueue = [];
     let currentTrack = "";
@@ -984,6 +996,7 @@
     let fadeToken = 0;
     let playToken = 0;
     let isSwitching = false;
+    let autoSwitchingToNext = false;
     let userPausedManually = false;
     let failStreak = 0;
     let lastFailedSource = "";
@@ -1041,36 +1054,22 @@
       const intervalId = setInterval(() => {
         if (token !== fadeToken) {
           clearInterval(intervalId);
-
-          if (fadeIntervalId === intervalId) {
-            fadeIntervalId = null;
-          }
+          if (fadeIntervalId === intervalId) fadeIntervalId = null;
           return;
         }
 
         const progress = Math.min(1, (Date.now() - startTime) / durationMs);
-
         const eased = progress < 0.5
           ? 2 * progress * progress
           : 1 - Math.pow(-2 * progress + 2, 2) / 2;
 
-        bgMusic.volume = Math.max(
-          0,
-          Math.min(1, startVol + diff * eased)
-        );
+        bgMusic.volume = Math.max(0, Math.min(1, startVol + diff * eased));
 
         if (progress >= 1) {
           clearInterval(intervalId);
-
-          if (fadeIntervalId === intervalId) {
-            fadeIntervalId = null;
-          }
-
+          if (fadeIntervalId === intervalId) fadeIntervalId = null;
           bgMusic.volume = targetVol;
-
-          if (onComplete && token === fadeToken) {
-            onComplete();
-          }
+          if (onComplete && token === fadeToken) onComplete();
         }
       }, 40);
 
@@ -1083,7 +1082,10 @@
         navigator.mediaSession.metadata = new MediaMetadata({
           title: prettyName(fileName),
           artist: "HoangTienMinh",
-          album: "Nhạc nền"
+          album: "Nhạc nền",
+          artwork: [
+            { src: coverUrl, sizes: "256x256", type: "image/png" }
+          ]
         });
       } catch {}
     }
@@ -1102,6 +1104,7 @@
       const token = ++playToken;
       cancelVolumeFade();
       pendingNext = "";
+      autoSwitchingToNext = false;
       userPausedManually = false;
       isSwitching = true;
       currentTrack = fileName;
@@ -1121,14 +1124,15 @@
         syncPlayState();
         if (useFade) fadeVolumeTo(TARGET_VOLUME, 1200);
         else bgMusic.volume = TARGET_VOLUME;
-        if (announce) showToast(`Đang phát: ${prettyName(fileName)}`);
+        if (announce && !document.hidden) showToast(`Đang phát: ${prettyName(fileName)}`);
       }).catch((error) => {
         if (token !== playToken || (error && error.name === "AbortError")) return;
         isSwitching = false;
+        autoSwitchingToNext = false;
         bgMusic.volume = TARGET_VOLUME;
         if (error && error.name === "NotAllowedError") {
           syncPlayState();
-          showToast("Trình duyệt đang chặn tự phát. Hãy bấm “Bật nhạc”.");
+          if (!document.hidden) showToast("Trình duyệt đang chặn tự phát. Hãy bấm “Bật nhạc”.");
         } else {
           onTrackFailed(token, bgMusic.currentSrc || bgMusic.src);
         }
@@ -1140,14 +1144,15 @@
       if (failedSource && lastFailedSource === failedSource) return;
       if (failedSource) lastFailedSource = failedSource;
       isSwitching = false;
+      autoSwitchingToNext = false;
       failStreak += 1;
       if (failStreak < randomPlaylist.length) {
-        showToast(`Không phát được ${prettyName(currentTrack)}, chuyển bài khác...`);
+        if (!document.hidden) showToast(`Không phát được ${prettyName(currentTrack)}, chuyển bài khác...`);
         startTrack(pickNextTrack(), { fadeIn: false, announce: false });
       } else {
         failStreak = 0;
         syncPlayState();
-        showToast("Không phát được bài nào. Hãy kiểm tra thư mục music/.");
+        if (!document.hidden) showToast("Không phát được bài nào. Hãy kiểm tra thư mục music/.");
       }
     }
 
@@ -1163,18 +1168,20 @@
         userPausedManually = false;
         pendingNext = nextFile;
         syncPlayState();
-        if (announce) showToast(`Đang đổi bài: ${prettyName(nextFile)}...`);
+        if (announce && !document.hidden) showToast(`Đang đổi bài: ${prettyName(nextFile)}...`);
         fadeVolumeTo(0, 1400, () => {
           if (token !== playToken) return;
-          startTrack(nextFile, { fadeIn: true, announce: true });
+          const targetFile = pendingNext || nextFile;
+          startTrack(targetFile, { fadeIn: true, announce: true });
         });
       } else {
-        startTrack(nextFile, { fadeIn: true, announce });
+        startTrack(nextFile, { fadeIn: false, announce });
       }
     }
 
     function pauseMusic() {
       userPausedManually = true;
+      autoSwitchingToNext = false;
       playToken += 1;
       pendingNext = "";
       isSwitching = false;
@@ -1224,16 +1231,15 @@
     musicBtn.addEventListener("click", () => (isActive() ? pauseMusic() : resumeMusic()));
 
     switchMusicBtn.addEventListener("click", () => {
+      autoSwitchingToNext = false;
       switchTrack(pickNextTrack(), { announce: true });
     });
 
     bgMusic.addEventListener("ended", () => {
       if (userPausedManually) return;
-      if (pendingNext) {
-        startTrack(pendingNext, { fadeIn: true, announce: true });
-      } else if (!isSwitching) {
-        startTrack(pickNextTrack(), { fadeIn: true, announce: true });
-      }
+      const next = pendingNext || pickNextTrack();
+      autoSwitchingToNext = false;
+      startTrack(next, { fadeIn: false, announce: true });
     });
 
     bgMusic.addEventListener("error", () => {
@@ -1243,15 +1249,31 @@
     bgMusic.addEventListener("pause", () => { if (!bgMusic.ended) syncPlayState(); });
 
     bgMusic.addEventListener("timeupdate", () => {
-      if (userPausedManually || bgMusic.paused || isSwitching || document.hidden || !VOLUME_SUPPORTED) return;
+      if (
+        userPausedManually ||
+        bgMusic.paused ||
+        isSwitching ||
+        autoSwitchingToNext ||
+        document.hidden ||
+        !VOLUME_SUPPORTED
+      ) return;
       const d = bgMusic.duration;
       if (Number.isFinite(d) && d > 4 && d - bgMusic.currentTime <= 1.7) {
+        autoSwitchingToNext = true;
         switchTrack(pickNextTrack(), { announce: true });
       }
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) syncPlayState();
+      if (!document.hidden) {
+        syncPlayState();
+        return;
+      }
+      cancelVolumeFade();
+      if (VOLUME_SUPPORTED && !userPausedManually && !bgMusic.paused) {
+        bgMusic.volume = TARGET_VOLUME;
+      }
+      syncPlayState();
     });
 
     if (hasMediaSession) {
@@ -1260,7 +1282,10 @@
       };
       setAction("play", () => { if (!isActive()) resumeMusic(); });
       setAction("pause", () => { if (isActive()) pauseMusic(); });
-      setAction("nexttrack", () => switchTrack(pickNextTrack(), { announce: false }));
+      setAction("nexttrack", () => {
+        autoSwitchingToNext = false;
+        switchTrack(pickNextTrack(), { announce: false });
+      });
       setAction("previoustrack", () => {
         try {
           if (Number.isFinite(bgMusic.duration)) bgMusic.currentTime = 0;
@@ -1268,11 +1293,12 @@
       });
     }
 
-    // --- CỰC QUANG XANH TÍM DỊU CHẬM + NỐI SAO + ĐỔI MÀU ĐÚNG NỀN ---
+    // --- CỰC QUANG XANH TÍM DỊU CHẬM + SAO TRÒN DỊU + NỐI SAO & MÀU MỜ DẦN RẤT MƯỢT ---
     const canvas = document.getElementById("sky-canvas");
     const ctx = canvas.getContext("2d");
 
     let width, height, pixelRatio = 1, stars = [], shootingStars = [];
+    const linkTrails = new Map();
     let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
     let pointerX = -9999, pointerY = -9999;
     let shootingTimer = null;
@@ -1280,18 +1306,27 @@
     let auroraTime = 0;
     let rafId = null;
 
+    function wrapMod(value, size) {
+      if (!size || size <= 0) return 0;
+      return ((value % size) + size) % size;
+    }
+
     function resize(rebuild = true) {
       width = Math.max(1, window.innerWidth);
       height = Math.max(1, window.innerHeight);
-      pixelRatio = Math.min(window.devicePixelRatio || 1, width <= 600 ? 1.5 : 2);
+      const isSmallScreen = width <= 600;
+      pixelRatio = Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.5 : 2);
       canvas.width = Math.round(width * pixelRatio);
       canvas.height = Math.round(height * pixelRatio);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      const starCount = Math.min(420, Math.floor((width * height) / 3400));
+      const maxStars = isSmallScreen ? 180 : 420;
+      const densityDivisor = isSmallScreen ? 4600 : 3400;
+      const starCount = Math.min(maxStars, Math.floor((width * height) / densityDivisor));
 
       if (rebuild || !stars.length) {
+        linkTrails.clear();
         stars = Array.from({ length: starCount }, (_, id) => {
           const twinkles = Math.random() < 0.38;
           const depth = Math.random() * 0.8 + 0.2;
@@ -1299,14 +1334,16 @@
             id,
             x: Math.random() * width,
             y: Math.random() * height,
-            r: (Math.random() * 1.1 + 0.35) * (0.6 + depth * 0.6),
+            r: (Math.random() * 1.1 + 0.42) * (0.62 + depth * 0.55),
             alpha: Math.random() * 0.65 + 0.25,
             minAlpha: Math.random() * 0.2 + 0.15,
             maxAlpha: Math.random() * 0.25 + 0.72,
             delta: twinkles
               ? (Math.random() * 0.0035 + 0.0015) * (Math.random() < 0.5 ? 1 : -1)
               : (Math.random() * 0.0006 + 0.0002) * (Math.random() < 0.5 ? 1 : -1),
-            depth
+            depth,
+            glowStrength: 0,
+            glowRgb: { r: 125, g: 211, b: 252 }
           };
         });
       }
@@ -1359,6 +1396,7 @@
       if (document.hidden) {
         clearShootingSchedule();
         shootingStars = [];
+        linkTrails.clear();
         if (rafId !== null) {
           cancelAnimationFrame(rafId);
           rafId = null;
@@ -1376,8 +1414,15 @@
       if (event.pointerType === "touch") return;
       pointerX = event.clientX;
       pointerY = event.clientY;
-      targetX = (event.clientX - width / 2) * 0.018;
-      targetY = (event.clientY - height / 2) * 0.018;
+      targetX = Math.max(-28, Math.min(28, (event.clientX - width / 2) * 0.014));
+      targetY = Math.max(-28, Math.min(28, (event.clientY - height / 2) * 0.014));
+    }, { passive: true });
+
+    window.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "touch") {
+        pointerX = -9999;
+        pointerY = -9999;
+      }
     }, { passive: true });
 
     document.documentElement.addEventListener("pointerleave", () => {
@@ -1447,6 +1492,25 @@
       };
     }
 
+    function drawRoundStar(x, y, radius, r, g, b, alpha, haloStrength = 0) {
+      if (haloStrength > 0.008) {
+        const haloRadius = radius * 3.8;
+        const halo = ctx.createRadialGradient(x, y, radius * 0.25, x, y, haloRadius);
+        halo.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(alpha * haloStrength * 0.34).toFixed(3)})`);
+        halo.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(alpha * haloStrength * 0.1).toFixed(3)})`);
+        halo.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        ctx.beginPath();
+        ctx.arc(x, y, haloRadius, 0, Math.PI * 2);
+        ctx.fillStyle = halo;
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+      ctx.fill();
+    }
+
     function draw(now = performance.now()) {
       const rawDt = (now - lastFrameTime) / 1000;
       lastFrameTime = now;
@@ -1467,112 +1531,172 @@
       const nearMouseStars = [];
       const mouseRadius = isMobile ? 120 : 175;
       const linkDist = isMobile ? 95 : 135;
-      const starLinkStrength = new Map();
+      const posById = new Map();
 
-      const starPositions = stars.map((s) => {
+      for (const s of stars) {
         s.alpha += s.delta * frameScale;
         if (s.alpha <= s.minAlpha || s.alpha >= s.maxAlpha) {
           s.alpha = Math.min(s.maxAlpha, Math.max(s.minAlpha, s.alpha));
           s.delta *= -1;
         }
 
-        const drawX = (s.x - mouseX * s.depth + width) % width;
-        const drawY = (s.y - mouseY * s.depth + height) % height;
+        const drawX = wrapMod(s.x - mouseX * s.depth, width);
+        const drawY = wrapMod(s.y - mouseY * s.depth, height);
         const distToMouse = Math.hypot(drawX - pointerX, drawY - pointerY);
         const proximity = distToMouse < mouseRadius ? 1 - distToMouse / mouseRadius : 0;
 
+        const item = { s, drawX, drawY, proximity };
+        posById.set(s.id, item);
+
         if (proximity > 0) {
-          nearMouseStars.push({
-            id: s.id,
-            x: drawX,
-            y: drawY,
-            proximity
-          });
+          nearMouseStars.push(item);
         }
+      }
 
-        return { s, drawX, drawY };
-      });
+      const activePairs = new Set();
+      const activeStarTarget = new Map();
+      const trailFadeInRate = 1 - Math.pow(0.015, dt * 5);
 
-      const candidateLinks = [];
       if (nearMouseStars.length > 1) {
         for (let i = 0; i < nearMouseStars.length; i++) {
           for (let j = i + 1; j < nearMouseStars.length; j++) {
             const a = nearMouseStars[i];
             const b = nearMouseStars[j];
-            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (Math.abs(a.drawY - b.drawY) > linkDist || Math.abs(a.drawX - b.drawX) > linkDist) continue;
+            const dist = Math.hypot(a.drawX - b.drawX, a.drawY - b.drawY);
 
             if (dist < linkDist) {
               const distFade = Math.pow(1 - dist / linkDist, 1.5);
               const cursorFade = Math.pow(Math.min(a.proximity, b.proximity), 0.85);
-              const strength = distFade * cursorFade;
-              const opacity = strength * 0.58;
+              const targetStrength = distFade * cursorFade;
+              if (targetStrength <= 0.006) continue;
 
-              if (opacity <= 0.008) continue;
+              const minId = Math.min(a.s.id, b.s.id);
+              const maxId = Math.max(a.s.id, b.s.id);
+              const key = `${minId}:${maxId}`;
+              activePairs.add(key);
 
-              candidateLinks.push({ a, b, distFade, opacity, strength });
-              starLinkStrength.set(a.id, Math.max(starLinkStrength.get(a.id) || 0, strength));
-              starLinkStrength.set(b.id, Math.max(starLinkStrength.get(b.id) || 0, strength));
+              const midX = (a.drawX + b.drawX) * 0.5;
+              const midY = (a.drawY + b.drawY) * 0.5;
+              const cA = sampleBackgroundRgbAt(a.drawX, a.drawY, cyanBlob, violetBlob);
+              const cMid = sampleBackgroundRgbAt(midX, midY, cyanBlob, violetBlob);
+              const cB = sampleBackgroundRgbAt(b.drawX, b.drawY, cyanBlob, violetBlob);
+
+              let entry = linkTrails.get(key);
+              if (!entry) {
+                entry = {
+                  aId: a.s.id,
+                  bId: b.s.id,
+                  strength: targetStrength * 0.45,
+                  distFade,
+                  cA,
+                  cMid,
+                  cB
+                };
+                linkTrails.set(key, entry);
+              } else {
+                entry.aId = a.s.id;
+                entry.bId = b.s.id;
+                entry.distFade = distFade;
+                entry.cA = cA;
+                entry.cMid = cMid;
+                entry.cB = cB;
+                if (targetStrength >= entry.strength) {
+                  entry.strength += (targetStrength - entry.strength) * trailFadeInRate;
+                } else {
+                  entry.strength = Math.max(targetStrength, entry.strength - dt * 0.35);
+                }
+              }
+
+              activeStarTarget.set(a.s.id, Math.max(activeStarTarget.get(a.s.id) || 0, entry.strength));
+              activeStarTarget.set(b.s.id, Math.max(activeStarTarget.get(b.s.id) || 0, entry.strength));
             }
           }
         }
       }
 
-      for (const item of starPositions) {
-        const { s, drawX, drawY } = item;
-        const linkStrength = starLinkStrength.get(s.id) || 0;
+      const lineFadeOutRate = dt / 2.0;
+      const visibleTrails = [];
 
-        if (linkStrength > 0.01) {
-          const { r, g, b } = sampleBackgroundRgbAt(drawX, drawY, cyanBlob, violetBlob);
-          const blend = Math.min(1, linkStrength * 1.4);
+      for (const [key, entry] of linkTrails.entries()) {
+        if (!activePairs.has(key)) {
+          entry.strength = Math.max(0, entry.strength - lineFadeOutRate * (0.55 + entry.strength * 0.65));
+        }
+
+        if (entry.strength <= 0.003) {
+          linkTrails.delete(key);
+          continue;
+        }
+
+        const pA = posById.get(entry.aId);
+        const pB = posById.get(entry.bId);
+        if (!pA || !pB || Math.hypot(pA.drawX - pB.drawX, pA.drawY - pB.drawY) > linkDist * 1.45) {
+          linkTrails.delete(key);
+          continue;
+        }
+
+        const softStrength = Math.pow(entry.strength, 0.85);
+        const opacity = softStrength * 0.58;
+        if (opacity > 0.004) {
+          visibleTrails.push({ pA, pB, entry, opacity });
+        }
+
+        activeStarTarget.set(entry.aId, Math.max(activeStarTarget.get(entry.aId) || 0, softStrength));
+        activeStarTarget.set(entry.bId, Math.max(activeStarTarget.get(entry.bId) || 0, softStrength));
+      }
+
+      const glowFadeOutRate = dt / 2.0;
+      const glowFadeInRate = 1 - Math.pow(0.02, dt * 4);
+
+      for (const item of posById.values()) {
+        const { s, drawX, drawY } = item;
+        const targetLink = activeStarTarget.get(s.id) || 0;
+
+        if (targetLink > 0.005) {
+          const sampled = sampleBackgroundRgbAt(drawX, drawY, cyanBlob, violetBlob);
+          s.glowRgb.r = sampled.r;
+          s.glowRgb.g = sampled.g;
+          s.glowRgb.b = sampled.b;
+          if (targetLink >= s.glowStrength) {
+            s.glowStrength += (targetLink - s.glowStrength) * glowFadeInRate;
+          } else {
+            s.glowStrength = Math.max(targetLink, s.glowStrength - glowFadeOutRate * 0.5);
+          }
+        } else if (s.glowStrength > 0) {
+          s.glowStrength = Math.max(0, s.glowStrength - glowFadeOutRate * (0.65 + s.glowStrength * 0.5));
+        }
+
+        const effectiveGlow = s.glowStrength;
+        const baseHalo = (isMobile && s.r > 0.85) ? 0.55 : (s.r > 1.25 ? 0.35 : 0);
+
+        if (effectiveGlow > 0.004) {
+          const { r, g, b } = s.glowRgb;
+          const blend = Math.min(1, effectiveGlow * 1.35);
           const sr = Math.round(255 + (r - 255) * blend);
           const sg = Math.round(255 + (g - 255) * blend);
           const sb = Math.round(255 + (b - 255) * blend);
-          const starAlpha = Math.min(1, s.alpha + blend * 0.3);
-          const starRadius = s.r + blend * 0.85;
-
-          ctx.beginPath();
-          ctx.arc(drawX, drawY, starRadius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${sr}, ${sg}, ${sb}, ${starAlpha.toFixed(3)})`;
-          ctx.fill();
+          const starAlpha = Math.min(1, s.alpha + blend * 0.25);
+          const starRadius = s.r + blend * 0.8;
+          drawRoundStar(drawX, drawY, starRadius, sr, sg, sb, starAlpha, Math.max(baseHalo, blend * 0.85));
         } else {
-          ctx.beginPath();
-          ctx.arc(drawX, drawY, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha.toFixed(3)})`;
-          ctx.fill();
-        }
-
-        if (isMobile && s.r > 0.85) {
-          const glowColor = s.id % 2 === 0
-            ? `rgba(56, 189, 248, ${(s.alpha * 0.14).toFixed(3)})`
-            : `rgba(168, 85, 247, ${(s.alpha * 0.14).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(drawX, drawY, s.r * 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = glowColor;
-          ctx.fill();
+          drawRoundStar(drawX, drawY, s.r, 255, 255, 255, s.alpha, baseHalo);
         }
       }
 
-      if (candidateLinks.length > 0) {
+      if (visibleTrails.length > 0) {
         ctx.save();
         ctx.lineCap = "round";
 
-        for (const link of candidateLinks) {
-          const { a, b, distFade, opacity } = link;
-          const midX = (a.x + b.x) * 0.5;
-          const midY = (a.y + b.y) * 0.5;
-
-          const cA = sampleBackgroundRgbAt(a.x, a.y, cyanBlob, violetBlob);
-          const cMid = sampleBackgroundRgbAt(midX, midY, cyanBlob, violetBlob);
-          const cB = sampleBackgroundRgbAt(b.x, b.y, cyanBlob, violetBlob);
-
-          const lineGrad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+        for (const { pA, pB, entry, opacity } of visibleTrails) {
+          const { cA, cMid, cB, distFade } = entry;
+          const lineGrad = ctx.createLinearGradient(pA.drawX, pA.drawY, pB.drawX, pB.drawY);
           lineGrad.addColorStop(0, `rgba(${cA.r}, ${cA.g}, ${cA.b}, ${(opacity * 0.72).toFixed(3)})`);
           lineGrad.addColorStop(0.5, `rgba(${cMid.r}, ${cMid.g}, ${cMid.b}, ${opacity.toFixed(3)})`);
           lineGrad.addColorStop(1, `rgba(${cB.r}, ${cB.g}, ${cB.b}, ${(opacity * 0.72).toFixed(3)})`);
 
           ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
+          ctx.moveTo(pA.drawX, pA.drawY);
+          ctx.lineTo(pB.drawX, pB.drawY);
           ctx.strokeStyle = lineGrad;
           ctx.lineWidth = 0.65 + distFade * 0.65;
           ctx.stroke();
@@ -1609,7 +1733,7 @@
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(st.x, st.y, 1.6, 0, Math.PI * 2);
+        ctx.arc(st.x, st.y, 1.75, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255, 255, 255, ${st.life.toFixed(2)})`;
         ctx.fill();
       }
