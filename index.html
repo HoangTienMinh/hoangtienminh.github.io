@@ -40,15 +40,6 @@
       100% { --music-ring-angle: 360deg; }
     }
 
-    @keyframes breatheMusicHalo {
-      0%, 100% {
-        opacity: 0.78;
-      }
-      50% {
-        opacity: 1;
-      }
-    }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
     *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -587,36 +578,18 @@
     .card:has(.copy-btn:active) { transform: none; }
     .card:active::before, .ctrl-btn:active::before, .copy-btn:active::before { opacity: 1; }
 
-    /* --- NÚT NHẠC ĐANG PHÁT: CẦU VỒNG CỰC QUANG HÒA MÀU + PHÁT SÁNG MƯỢT KHÔNG KHỰNG --- */
+    /* --- NÚT NHẠC ĐANG PHÁT: CẦU VỒNG CỰC QUANG HÒA MÀU + PHÁT SÁNG BÊN NGOÀI GIỮ TRONG SUỐT --- */
     .ctrl-btn.playing {
       --glow: 125, 211, 252;
       color: #f0f9ff;
-      text-shadow:
-        0 0 9px rgba(125, 211, 252, 0.45),
-        0 1px 3px rgba(0, 0, 0, 0.6);
       --shadow-glow:
-        0 0 12px rgba(125, 211, 252, 0.34),
-        0 0 24px rgba(168, 85, 247, 0.22);
+        0 0 14px rgba(125, 211, 252, 0.42),
+        0 0 28px rgba(168, 85, 247, 0.28),
+        0 0 38px rgba(110, 231, 183, 0.14);
     }
 
     .ctrl-btn.playing::before {
-      opacity: 0.85;
-      will-change: opacity;
-      background:
-        radial-gradient(
-          var(--glow-size) circle at var(--mx) var(--my),
-          rgba(125, 211, 252, 0.26),
-          rgba(192, 132, 252, 0.12) 52%,
-          transparent 78%
-        ),
-        radial-gradient(
-          ellipse 125% 145% at 50% 50%,
-          rgba(125, 211, 252, 0.22),
-          rgba(168, 85, 247, 0.16) 58%,
-          rgba(110, 231, 183, 0.1) 82%,
-          transparent 100%
-        );
-      animation: breatheMusicHalo 3.4s ease-in-out infinite;
+      opacity: 0.35;
     }
 
     .ctrl-btn.playing:hover::before,
@@ -628,8 +601,9 @@
     @media (hover: hover) and (pointer: fine) {
       .ctrl-btn.playing:hover {
         --shadow-glow:
-          0 0 16px rgba(125, 211, 252, 0.44),
-          0 0 28px rgba(192, 132, 252, 0.28);
+          0 0 18px rgba(125, 211, 252, 0.52),
+          0 0 32px rgba(192, 132, 252, 0.34),
+          0 0 42px rgba(110, 231, 183, 0.18);
       }
     }
 
@@ -671,8 +645,10 @@
     @media (pointer: coarse) {
       .ctrl-btn { min-height: 44px; padding: 8px 14px; }
       .copy-btn { min-height: 40px; min-width: 56px; padding: 6px 12px; }
-      .ctrl-btn.playing::before {
-        opacity: 0.92;
+      .ctrl-btn.playing {
+        --shadow-glow:
+          0 0 16px rgba(125, 211, 252, 0.46),
+          0 0 30px rgba(168, 85, 247, 0.3);
       }
     }
 
