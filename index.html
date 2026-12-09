@@ -578,56 +578,70 @@
     .card:has(.copy-btn:active) { transform: none; }
     .card:active::before, .ctrl-btn:active::before, .copy-btn:active::before { opacity: 1; }
 
-    /* --- NÚT NHẠC ĐANG PHÁT: VỆT SÁNG XOAY QUANH VIỀN + PHA MÀU CHUYỂN TIẾP MƯỢT --- */
+    /* --- NÚT NHẠC ĐANG PHÁT: CẦU VỒNG ĐA SẮC XOAY QUANH VIỀN + PHA MÀU MƯỢT --- */
     #music-btn {
       --spot-rgb: 125, 211, 252;
-      --spot-lead-rgb: 192, 132, 252;
+      --spot-mid-rgb: 192, 132, 252;
+      --spot-lead-rgb: 244, 114, 182;
     }
 
     .ctrl-btn.playing {
       --glow: var(--spot-rgb);
-      color: #f0f9ff;
+      color: #f8fafc;
       --shadow-glow:
-        0 0 14px rgba(var(--spot-rgb), 0.38),
-        0 0 28px rgba(var(--spot-lead-rgb), 0.22);
+        0 0 14px rgba(var(--spot-rgb), 0.42),
+        0 0 24px rgba(var(--spot-mid-rgb), 0.28),
+        0 0 36px rgba(var(--spot-lead-rgb), 0.18);
     }
 
     .ctrl-btn.playing::before {
-      opacity: 0.36;
-      background: radial-gradient(
-        115px circle at var(--mx) var(--my),
-        rgba(var(--spot-rgb), 0.28),
-        rgba(var(--spot-lead-rgb), 0.08) 55%,
-        transparent 78%
-      );
+      opacity: 0.48;
+      background:
+        radial-gradient(
+          115px circle at var(--mx) var(--my),
+          rgba(var(--spot-rgb), 0.34),
+          rgba(var(--spot-mid-rgb), 0.14) 48%,
+          rgba(var(--spot-lead-rgb), 0.05) 72%,
+          transparent 85%
+        ),
+        linear-gradient(
+          125deg,
+          rgba(var(--spot-rgb), 0.12),
+          rgba(var(--spot-mid-rgb), 0.1),
+          rgba(var(--spot-lead-rgb), 0.12)
+        );
     }
 
     @media (hover: hover) and (pointer: fine) {
       .ctrl-btn.playing:hover::before {
-        opacity: 0.92;
+        opacity: 0.95;
       }
       .ctrl-btn.playing:hover {
         --shadow-glow:
-          0 0 18px rgba(var(--spot-rgb), 0.5),
-          0 0 34px rgba(var(--spot-lead-rgb), 0.28);
+          0 0 18px rgba(var(--spot-rgb), 0.55),
+          0 0 30px rgba(var(--spot-mid-rgb), 0.36),
+          0 0 44px rgba(var(--spot-lead-rgb), 0.22);
       }
     }
 
     @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
       .ctrl-btn.playing::after {
-        padding: 1.5px;
-        opacity: 0.96;
+        padding: 1.75px;
+        opacity: 0.98;
         will-change: --music-ring-angle;
         background: conic-gradient(
           from var(--music-ring-angle),
-          rgba(var(--spot-rgb), 0.95) 0deg,
-          rgba(var(--spot-lead-rgb), 0.75) 48deg,
-          rgba(255, 255, 255, 0.16) 115deg,
-          rgba(255, 255, 255, 0.08) 255deg,
-          rgba(var(--spot-rgb), 0.35) 325deg,
-          rgba(var(--spot-rgb), 0.95) 360deg
+          rgba(var(--spot-rgb), 0.98) 0deg,
+          rgba(var(--spot-mid-rgb), 0.94) 45deg,
+          rgba(var(--spot-lead-rgb), 0.94) 90deg,
+          rgba(251, 146, 60, 0.9) 135deg,
+          rgba(250, 204, 21, 0.88) 180deg,
+          rgba(52, 211, 153, 0.92) 225deg,
+          rgba(56, 189, 248, 0.95) 270deg,
+          rgba(168, 85, 247, 0.94) 315deg,
+          rgba(var(--spot-rgb), 0.98) 360deg
         );
-        animation: spinMusicRing 3.6s linear infinite;
+        animation: spinMusicRing 4.2s linear infinite;
       }
     }
 
@@ -652,8 +666,9 @@
       .copy-btn { min-height: 38px; min-width: 56px; padding: 6px 12px; }
       .ctrl-btn.playing {
         --shadow-glow:
-          0 0 16px rgba(var(--spot-rgb), 0.44),
-          0 0 30px rgba(var(--spot-lead-rgb), 0.24);
+          0 0 16px rgba(var(--spot-rgb), 0.48),
+          0 0 28px rgba(var(--spot-mid-rgb), 0.3),
+          0 0 38px rgba(var(--spot-lead-rgb), 0.2);
       }
     }
 
@@ -1001,11 +1016,11 @@
       });
     });
 
-    // --- PHA MÀU PHÁT SÁNG CHUYỂN TIẾP MƯỢT CHO NÚT NHẠC ---
+    // --- PHA MÀU CẦU VỒNG CHUYỂN TIẾP SIÊU MƯỢT CHO NÚT NHẠC ---
     const musicBtn = document.getElementById("music-btn");
-    const PALETTE_HUES = [198, 272, 326, 158, 42, 224, 290, 348];
+    const PALETTE_HUES = [195, 225, 265, 295, 328, 355, 24, 48, 92, 148, 174, 210];
 
-    function hslToRgb(h, s = 0.88, l = 0.68) {
+    function hslToRgb(h, s = 0.92, l = 0.66) {
       const hue = ((h % 360) + 360) % 360;
       const c = (1 - Math.abs(2 * l - 1)) * s;
       const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
@@ -1035,7 +1050,7 @@
     let targetHue = PALETTE_HUES[1];
     let lastHueIndex = 0;
     let morphElapsed = 0;
-    const MORPH_DURATION = 1.85;
+    const MORPH_DURATION = 2.4;
     let colorRafId = null;
     let colorLastTime = performance.now();
 
@@ -1055,9 +1070,11 @@
     }
 
     function applyBlendedColor(hue) {
-      const [r, g, b] = hslToRgb(hue, 0.88, 0.68);
-      const [lr, lg, lb] = hslToRgb(hue + 28, 0.9, 0.72);
+      const [r, g, b] = hslToRgb(hue, 0.92, 0.66);
+      const [mr, mg, mb] = hslToRgb(hue + 48, 0.92, 0.68);
+      const [lr, lg, lb] = hslToRgb(hue + 96, 0.92, 0.7);
       musicBtn.style.setProperty("--spot-rgb", `${r}, ${g}, ${b}`);
+      musicBtn.style.setProperty("--spot-mid-rgb", `${mr}, ${mg}, ${mb}`);
       musicBtn.style.setProperty("--spot-lead-rgb", `${lr}, ${lg}, ${lb}`);
     }
 
@@ -1072,9 +1089,10 @@
 
       morphElapsed += dt;
       const rawT = Math.min(1, morphElapsed / MORPH_DURATION);
+      // Đường cong Quintic ease-in-out chuyển sắc cực êm
       const easedT = rawT < 0.5
-        ? 4 * rawT * rawT * rawT
-        : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+        ? 16 * rawT * rawT * rawT * rawT * rawT
+        : 1 - Math.pow(-2 * rawT + 2, 5) / 2;
 
       currentHue = fromHue + shortestHueDelta(fromHue, targetHue) * easedT;
       applyBlendedColor(currentHue);
@@ -1104,7 +1122,7 @@
       }
     }
 
-    // --- ĐIỀU KHIỂN NHẠC NỀN: CHỐT FADE NGAY KHI ĐỔI TAB NHANH + TỐI ƯU HIỆU NĂNG ---
+    // --- ĐIỀU KHIỂN NHẠC NỀN: FADE KIỂU APP MP3 + CHỐNG LẶP BÀI TUYỆT ĐỐI ---
     const bgMusic = document.getElementById("bg-music");
     const switchMusicBtn = document.getElementById("switch-music-btn");
 
@@ -1127,7 +1145,12 @@
       "ChiaTayTrongMưaGTA6.mp3",
     ];
 
+    // Nhịp fade mượt kiểu app nghe nhạc MP3
+    const FADE_IN_MS = 1450;
+    const FADE_OUT_MS = 1800;
+    const SWITCH_FADE_OUT_MS = 1800;
     const TARGET_VOLUME = 1;
+
     const VOLUME_SUPPORTED = (() => {
       try {
         const a = new Audio();
@@ -1137,134 +1160,155 @@
         return false;
       }
     })();
+
     const prettyName = (f) => f.replace(/\.mp3$/i, "").replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ");
     const hasMediaSession = "mediaSession" in navigator && typeof MediaMetadata !== "undefined";
 
     let playQueue = [];
+    let recentTracks = []; // Lưu lịch sử bài gần nhất để chống lặp lại khi bắt đầu vòng mới
     let currentTrack = "";
     let pendingNext = "";
-    let fadeRafId = null;
+    let fadeTimerId = null;
     let fadeToken = 0;
-    let activeFadeTarget = null;
-    let activeFadeCallback = null;
     let playToken = 0;
     let isSwitching = false;
-    let userPausedManually = false;
+    let nearEndTriggered = false;
+    let userPausedManually = true;
     let failStreak = 0;
     let lastFailedSource = "";
     let prevActiveState = false;
 
-    const canFade = () => VOLUME_SUPPORTED && !document.hidden;
-    const isActive = () => isSwitching || (!bgMusic.paused && !userPausedManually);
+    const MAX_RECENT_GUARD = Math.max(1, Math.min(4, Math.floor(randomPlaylist.length / 2)));
+    const isActive = () => !userPausedManually && (isSwitching || !bgMusic.paused);
 
-    function refillQueue(avoidTrack = currentTrack) {
+    function clampVol(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+
+    function setAudioVolume(v) {
+      if (!VOLUME_SUPPORTED) return;
+      try {
+        bgMusic.volume = clampVol(v);
+      } catch {}
+    }
+
+    function recordPlayedTrack(track) {
+      if (!track) return;
+      recentTracks = recentTracks.filter((item) => item !== track);
+      recentTracks.push(track);
+      if (recentTracks.length > MAX_RECENT_GUARD) {
+        recentTracks.shift();
+      }
+    }
+
+    // Xáo trộn Fisher-Yates đầy đủ 100% danh sách (Shuffle Bag) và đẩy các bài vừa nghe xuống cuối túi
+    function refillQueue() {
       const list = [...randomPlaylist];
       for (let i = list.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [list[i], list[j]] = [list[j], list[i]];
       }
-      if (list.length > 1 && list[0] === avoidTrack) {
-        const swapIdx = 1 + Math.floor(Math.random() * (list.length - 1));
-        [list[0], list[swapIdx]] = [list[swapIdx], list[0]];
+
+      if (list.length > 1) {
+        const recentSet = new Set(recentTracks);
+        if (currentTrack) recentSet.add(currentTrack);
+        if (pendingNext) recentSet.add(pendingNext);
+
+        const fresh = list.filter((t) => !recentSet.has(t));
+        const recent = list.filter((t) => recentSet.has(t));
+
+        // Đảm bảo bài đầu tiên của vòng mới không trùng bài ngay trước đó
+        if (fresh.length > 0) {
+          if (recent.length > 1 && recent[0] === currentTrack) {
+            [recent[0], recent[recent.length - 1]] = [recent[recent.length - 1], recent[0]];
+          }
+          playQueue = [...fresh, ...recent];
+        } else {
+          if (list[0] === currentTrack) {
+            const swapIdx = 1 + Math.floor(Math.random() * (list.length - 1));
+            [list[0], list[swapIdx]] = [list[swapIdx], list[0]];
+          }
+          playQueue = list;
+        }
+      } else {
+        playQueue = list;
       }
-      playQueue = list;
     }
 
+    // Lấy bài tiếp theo: không bao giờ lặp lại bất kỳ bài nào trong cùng 1 vòng playlist
     function pickNextTrack() {
       if (!randomPlaylist.length) return "";
-      if (playQueue.length === 0) refillQueue(currentTrack);
-      const next = playQueue.shift();
-      if (next === currentTrack && randomPlaylist.length > 1) {
-        if (playQueue.length === 0) refillQueue(currentTrack);
+      if (playQueue.length === 0) {
+        refillQueue();
+      }
+      let next = playQueue.shift();
+      if ((next === currentTrack || next === pendingNext) && randomPlaylist.length > 1) {
+        if (playQueue.length === 0) refillQueue();
         const alt = playQueue.shift();
-        playQueue.unshift(next);
-        return alt;
+        if (alt && alt !== next) {
+          playQueue.push(next);
+          next = alt;
+        }
       }
       return next;
     }
 
     function cancelVolumeFade() {
       fadeToken += 1;
-      activeFadeTarget = null;
-      activeFadeCallback = null;
-      if (fadeRafId !== null) {
-        cancelAnimationFrame(fadeRafId);
-        fadeRafId = null;
+      if (fadeTimerId !== null) {
+        clearInterval(fadeTimerId);
+        fadeTimerId = null;
       }
       return fadeToken;
     }
 
-    // Chốt ngay fade đang chạy khi chuyển tab sang ẩn để không bị kẹt nửa chừng
-    function settleFadeOnTabHidden() {
-      if (fadeRafId === null && activeFadeTarget === null) return;
-      const targetVol = activeFadeTarget;
-      const onComplete = activeFadeCallback;
-      cancelVolumeFade();
-
-      if (VOLUME_SUPPORTED && typeof targetVol === "number") {
-        bgMusic.volume = Math.max(0, Math.min(1, targetVol));
-      }
-      if (typeof onComplete === "function") {
-        onComplete();
-      } else if (userPausedManually) {
-        if (!bgMusic.paused) bgMusic.pause();
-        bgMusic.volume = TARGET_VOLUME;
-        syncPlayState();
-      }
+    function easeInOutQuad(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     }
 
-    function fadeVolumeTo(targetVol, durationMs = 1100, onComplete) {
+    // Fade âm lượng theo đồng hồ thực (performance.now) nên chạy trọn vẹn kể cả khi đổi tab/app ngay lập tức
+    function fadeVolumeTo(targetVol, durationMs, onComplete) {
       const token = cancelVolumeFade();
-      const startVol = Math.max(0, Math.min(1, bgMusic.volume));
-      const diff = targetVol - startVol;
+      const clampedTarget = clampVol(targetVol);
+      const startVol = VOLUME_SUPPORTED ? clampVol(bgMusic.volume) : clampedTarget;
+      const diff = clampedTarget - startVol;
 
-      if (!VOLUME_SUPPORTED || durationMs <= 0 || Math.abs(diff) < 0.005 || document.hidden) {
-        if (VOLUME_SUPPORTED) bgMusic.volume = targetVol;
-        if (onComplete && token === fadeToken) onComplete();
+      if (!VOLUME_SUPPORTED || durationMs <= 0 || Math.abs(diff) < 0.004) {
+        setAudioVolume(clampedTarget);
+        if (typeof onComplete === "function" && token === fadeToken) onComplete();
         return;
       }
 
-      activeFadeTarget = targetVol;
-      activeFadeCallback = onComplete || null;
       const startTime = performance.now();
-      let lastAppliedVol = -1;
+      let completed = false;
 
-      const step = (now) => {
-        if (token !== fadeToken) {
-          fadeRafId = null;
-          return;
-        }
+      const tick = () => {
+        if (token !== fadeToken || completed) return;
 
-        if (document.hidden) {
-          settleFadeOnTabHidden();
-          return;
-        }
+        const elapsed = performance.now() - startTime;
+        const progress = Math.min(1, Math.max(0, elapsed / durationMs));
+        const eased = easeInOutQuad(progress);
+        const nextVol = startVol + diff * eased;
 
-        const progress = Math.min(1, (now - startTime) / durationMs);
-        const eased = progress < 0.5
-          ? 2 * progress * progress
-          : 1 - Math.pow(-2 * progress + 2, 2) / 2;
-
-        const nextVol = Math.max(0, Math.min(1, startVol + diff * eased));
-        const quantizedVol = Math.round(nextVol * 200) / 200;
-        if (quantizedVol !== lastAppliedVol) {
-          bgMusic.volume = quantizedVol;
-          lastAppliedVol = quantizedVol;
-        }
+        setAudioVolume(Math.round(nextVol * 200) / 200);
 
         if (progress >= 1) {
-          fadeRafId = null;
-          activeFadeTarget = null;
-          activeFadeCallback = null;
-          bgMusic.volume = targetVol;
-          if (onComplete && token === fadeToken) onComplete();
-          return;
+          completed = true;
+          if (fadeTimerId !== null) {
+            clearInterval(fadeTimerId);
+            fadeTimerId = null;
+          }
+          setAudioVolume(clampedTarget);
+          if (typeof onComplete === "function" && token === fadeToken) {
+            onComplete();
+          }
         }
-
-        fadeRafId = requestAnimationFrame(step);
       };
 
-      fadeRafId = requestAnimationFrame(step);
+      tick();
+      if (!completed && token === fadeToken) {
+        fadeTimerId = setInterval(tick, 25);
+      }
     }
 
     function updateMediaSession(fileName) {
@@ -1282,13 +1326,17 @@
       const active = isActive();
       musicBtn.textContent = active ? "⏸️ Tắt nhạc" : "🎵 Bật nhạc";
       musicBtn.classList.toggle("playing", active);
+
       if (active !== prevActiveState) {
         prevActiveState = active;
         if (active) startColorBlend();
         else stopColorBlend();
       }
+
       if (hasMediaSession) {
-        try { navigator.mediaSession.playbackState = active ? "playing" : "paused"; } catch {}
+        try {
+          navigator.mediaSession.playbackState = active ? "playing" : "paused";
+        } catch {}
       }
     }
 
@@ -1297,36 +1345,46 @@
       const token = ++playToken;
       cancelVolumeFade();
       pendingNext = "";
+      nearEndTriggered = false;
       userPausedManually = false;
       isSwitching = true;
       currentTrack = fileName;
+      recordPlayedTrack(fileName);
       bgMusic.dataset.started = "1";
 
-      const useFade = fadeIn && canFade();
-      bgMusic.src = `${MUSIC_DIR}${encodeURIComponent(fileName)}`;
+      setAudioVolume(fadeIn ? 0 : TARGET_VOLUME);
       lastFailedSource = "";
-      if (VOLUME_SUPPORTED) {
-        bgMusic.volume = useFade ? 0.02 : TARGET_VOLUME;
-      }
+      bgMusic.src = `${MUSIC_DIR}${encodeURIComponent(fileName)}`;
       updateMediaSession(fileName);
       syncPlayState();
 
       bgMusic.play().then(() => {
-        if (token !== playToken) return;
+        if (token !== playToken || userPausedManually) return;
         isSwitching = false;
         failStreak = 0;
         syncPlayState();
-        if (useFade && !document.hidden) {
-          fadeVolumeTo(TARGET_VOLUME, 1200);
-        } else if (VOLUME_SUPPORTED) {
-          bgMusic.volume = TARGET_VOLUME;
+
+        if (fadeIn) {
+          fadeVolumeTo(TARGET_VOLUME, FADE_IN_MS);
+        } else {
+          setAudioVolume(TARGET_VOLUME);
         }
-        if (announce && !document.hidden) showToast(`Đang phát: ${prettyName(fileName)}`);
+
+        if (announce && !document.hidden) {
+          showToast(`Đang phát: ${prettyName(fileName)}`);
+        }
       }).catch((error) => {
         if (token !== playToken || (error && error.name === "AbortError")) return;
         isSwitching = false;
-        if (VOLUME_SUPPORTED) bgMusic.volume = TARGET_VOLUME;
+        setAudioVolume(TARGET_VOLUME);
+
+        if (userPausedManually) {
+          syncPlayState();
+          return;
+        }
+
         if (error && error.name === "NotAllowedError") {
+          userPausedManually = true;
           syncPlayState();
           if (!document.hidden) showToast("Trình duyệt đang chặn tự phát. Hãy bấm “Bật nhạc”.");
         } else {
@@ -1339,13 +1397,17 @@
       if (expectedToken !== playToken || userPausedManually || !currentTrack) return;
       if (failedSource && lastFailedSource === failedSource) return;
       if (failedSource) lastFailedSource = failedSource;
+
       isSwitching = false;
       failStreak += 1;
+
       if (failStreak < randomPlaylist.length) {
         if (!document.hidden) showToast(`Không phát được ${prettyName(currentTrack)}, chuyển bài khác...`);
-        startTrack(pickNextTrack(), { fadeIn: false, announce: false });
+        startTrack(pickNextTrack(), { fadeIn: true, announce: false });
       } else {
         failStreak = 0;
+        userPausedManually = true;
+        setAudioVolume(TARGET_VOLUME);
         syncPlayState();
         if (!document.hidden) showToast("Không phát được bài nào. Hãy kiểm tra thư mục music/.");
       }
@@ -1353,24 +1415,40 @@
 
     function switchTrack(fileName, { announce = true } = {}) {
       if (!randomPlaylist.length) return;
-      const nextFile = fileName || pickNextTrack();
-      cancelVolumeFade();
-      const audible = !bgMusic.paused && bgMusic.currentTime > 0 && bgMusic.volume > 0.02;
+      // Nếu người dùng bấm "Đổi nhạc" liên tục trong lúc đang fade chuyển bài, cập nhật ngay bài đích mới
+      if (isSwitching && pendingNext) {
+        const overrideFile = fileName || pickNextTrack();
+        pendingNext = overrideFile;
+        recordPlayedTrack(overrideFile);
+        if (announce && !document.hidden) {
+          showToast(`Đang đổi bài: ${prettyName(overrideFile)}...`);
+        }
+        return;
+      }
 
-      if (audible && !isSwitching && canFade()) {
+      const nextFile = fileName || pickNextTrack();
+      const audible = !bgMusic.paused && bgMusic.currentTime > 0 && (!VOLUME_SUPPORTED || bgMusic.volume > 0.02);
+
+      if (audible && !isSwitching) {
         const token = ++playToken;
         isSwitching = true;
+        nearEndTriggered = true;
         userPausedManually = false;
         pendingNext = nextFile;
+        recordPlayedTrack(nextFile);
         syncPlayState();
-        if (announce && !document.hidden) showToast(`Đang đổi bài: ${prettyName(nextFile)}...`);
-        fadeVolumeTo(0, 1400, () => {
-          if (token !== playToken) return;
+
+        if (announce && !document.hidden) {
+          showToast(`Đang đổi bài: ${prettyName(nextFile)}...`);
+        }
+
+        fadeVolumeTo(0, SWITCH_FADE_OUT_MS, () => {
+          if (token !== playToken || userPausedManually) return;
           const target = pendingNext || nextFile;
-          startTrack(target, { fadeIn: !document.hidden, announce: !document.hidden });
+          startTrack(target, { fadeIn: true, announce: !document.hidden });
         });
       } else {
-        startTrack(nextFile, { fadeIn: !document.hidden, announce: !document.hidden && announce });
+        startTrack(nextFile, { fadeIn: true, announce: !document.hidden && announce });
       }
     }
 
@@ -1378,51 +1456,58 @@
       userPausedManually = true;
       playToken += 1;
       pendingNext = "";
+      nearEndTriggered = false;
       isSwitching = false;
-      cancelVolumeFade();
+      syncPlayState();
 
-      const finish = () => {
-        bgMusic.pause();
-        if (VOLUME_SUPPORTED) bgMusic.volume = TARGET_VOLUME;
+      const finalizePause = () => {
+        cancelVolumeFade();
+        try {
+          if (!bgMusic.paused) bgMusic.pause();
+        } catch {}
+        setAudioVolume(TARGET_VOLUME);
         syncPlayState();
       };
 
-      syncPlayState();
-      if (!bgMusic.paused && bgMusic.currentTime > 0 && canFade() && bgMusic.volume > 0.05) {
-        fadeVolumeTo(0, 1000, finish);
+      const canFadeOut = VOLUME_SUPPORTED && !bgMusic.paused && bgMusic.currentTime > 0 && bgMusic.volume > 0.01;
+      if (canFadeOut) {
+        fadeVolumeTo(0, FADE_OUT_MS, finalizePause);
       } else {
-        finish();
+        finalizePause();
       }
     }
 
     function resumeMusic() {
       userPausedManually = false;
-      cancelVolumeFade();
+      nearEndTriggered = false;
 
       if (!bgMusic.dataset.started || !currentTrack || bgMusic.ended || bgMusic.error) {
-        startTrack(pickNextTrack(), { fadeIn: !document.hidden, announce: !document.hidden });
+        startTrack(pickNextTrack(), { fadeIn: true, announce: !document.hidden });
         return;
       }
+
       if (!bgMusic.paused) {
         syncPlayState();
-        if (!document.hidden) fadeVolumeTo(TARGET_VOLUME, 900);
-        else if (VOLUME_SUPPORTED) bgMusic.volume = TARGET_VOLUME;
+        fadeVolumeTo(TARGET_VOLUME, FADE_IN_MS);
         return;
       }
 
       const token = ++playToken;
-      if (VOLUME_SUPPORTED) {
-        bgMusic.volume = canFade() ? 0.02 : TARGET_VOLUME;
-      }
+      setAudioVolume(0);
       syncPlayState();
+
       bgMusic.play().then(() => {
-        if (token !== playToken) return;
+        if (token !== playToken || userPausedManually) return;
         syncPlayState();
-        if (!document.hidden) fadeVolumeTo(TARGET_VOLUME, 900);
-        else if (VOLUME_SUPPORTED) bgMusic.volume = TARGET_VOLUME;
+        fadeVolumeTo(TARGET_VOLUME, FADE_IN_MS);
       }).catch((error) => {
         if (token !== playToken || (error && error.name === "AbortError")) return;
-        startTrack(pickNextTrack(), { fadeIn: !document.hidden, announce: !document.hidden });
+        setAudioVolume(TARGET_VOLUME);
+        if (userPausedManually) {
+          syncPlayState();
+          return;
+        }
+        startTrack(pickNextTrack(), { fadeIn: true, announce: !document.hidden });
       });
     }
 
@@ -1441,37 +1526,46 @@
     });
 
     bgMusic.addEventListener("ended", () => {
-      if (userPausedManually) return;
+      nearEndTriggered = false;
+      if (userPausedManually) {
+        setAudioVolume(TARGET_VOLUME);
+        syncPlayState();
+        return;
+      }
       if (pendingNext) {
-        startTrack(pendingNext, { fadeIn: !document.hidden, announce: !document.hidden });
+        startTrack(pendingNext, { fadeIn: true, announce: !document.hidden });
       } else if (!isSwitching) {
-        startTrack(pickNextTrack(), { fadeIn: !document.hidden, announce: !document.hidden });
+        startTrack(pickNextTrack(), { fadeIn: true, announce: !document.hidden });
       }
     });
 
     bgMusic.addEventListener("error", () => {
       onTrackFailed(playToken, bgMusic.currentSrc || bgMusic.src);
     });
-    bgMusic.addEventListener("play", syncPlayState);
-    bgMusic.addEventListener("pause", () => { if (!bgMusic.ended) syncPlayState(); });
+
+    bgMusic.addEventListener("play", () => {
+      if (!userPausedManually) {
+        nearEndTriggered = false;
+        syncPlayState();
+      }
+    });
+
+    bgMusic.addEventListener("pause", () => {
+      if (!bgMusic.ended) syncPlayState();
+    });
 
     bgMusic.addEventListener("timeupdate", () => {
-      if (userPausedManually || bgMusic.paused || isSwitching || document.hidden || !VOLUME_SUPPORTED) return;
+      if (userPausedManually || bgMusic.paused || isSwitching || nearEndTriggered || !VOLUME_SUPPORTED) return;
       const d = bgMusic.duration;
-      if (Number.isFinite(d) && d > 4 && d - bgMusic.currentTime <= 1.7) {
+      if (Number.isFinite(d) && d > 5 && d - bgMusic.currentTime <= 0.5) {
+        nearEndTriggered = true;
         switchTrack(pickNextTrack(), { announce: true });
       }
     });
 
     function handleTabHidden() {
       stopColorBlend();
-      settleFadeOnTabHidden();
-      if (userPausedManually) {
-        if (!bgMusic.paused) bgMusic.pause();
-        if (VOLUME_SUPPORTED) bgMusic.volume = TARGET_VOLUME;
-      } else if (VOLUME_SUPPORTED && !bgMusic.paused) {
-        bgMusic.volume = TARGET_VOLUME;
-      }
+      // Giữ nguyên fadeTimerId đang chạy theo đồng hồ thực để âm thanh fade-in / fade-out trọn vẹn
       syncPlayState();
     }
 
@@ -1735,8 +1829,8 @@
           s.delta *= -1;
         }
 
-        const drawX = (s.x - mouseX * s.depth + width) % width;
-        const drawY = (s.y - mouseY * s.depth + height) % height;
+        const drawX = (((s.x - mouseX * s.depth) % width) + width) % width;
+        const drawY = (((s.y - mouseY * s.depth) % height) + height) % height;
         const distToMouse = Math.hypot(drawX - pointerX, drawY - pointerY);
         const proximity = distToMouse < mouseRadius ? 1 - distToMouse / mouseRadius : 0;
 
@@ -1809,7 +1903,6 @@
         }
       }
 
-      // Trang chính để ~2.4s để đường nối và màu phát sáng trên sao tan mượt khi rê chuột nhanh
       const lineFadeOutRate = dt / 2.4;
       const visibleTrails = [];
 
@@ -1942,7 +2035,7 @@
 
     let lastW = window.innerWidth;
     window.addEventListener("resize", () => {
-      const rebuild = window.innerWidth !== lastW || Math.abs(window.innerHeight - height) > 160;
+      const rebuild = window.innerWidth !== lastW;
       lastW = window.innerWidth;
       resize(rebuild);
       if (prefersReducedMotion && !document.hidden) draw();
