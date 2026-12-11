@@ -578,70 +578,56 @@
     .card:has(.copy-btn:active) { transform: none; }
     .card:active::before, .ctrl-btn:active::before, .copy-btn:active::before { opacity: 1; }
 
-    /* --- NÚT NHẠC ĐANG PHÁT: CẦU VỒNG ĐA SẮC XOAY QUANH VIỀN + PHA MÀU MƯỢT --- */
+    /* --- NÚT NHẠC ĐANG PHÁT: ÁNH SÁNG ĐI TỚI ĐÂU SÁNG TỚI ĐÓ + CHUYỂN MÀU MƯỢT --- */
     #music-btn {
       --spot-rgb: 125, 211, 252;
-      --spot-mid-rgb: 192, 132, 252;
-      --spot-lead-rgb: 244, 114, 182;
+      --spot-lead-rgb: 192, 132, 252;
     }
 
     .ctrl-btn.playing {
       --glow: var(--spot-rgb);
-      color: #f8fafc;
+      color: #f0f9ff;
       --shadow-glow:
-        0 0 14px rgba(var(--spot-rgb), 0.42),
-        0 0 24px rgba(var(--spot-mid-rgb), 0.28),
-        0 0 36px rgba(var(--spot-lead-rgb), 0.18);
+        0 0 14px rgba(var(--spot-rgb), 0.38),
+        0 0 28px rgba(var(--spot-lead-rgb), 0.22);
     }
 
     .ctrl-btn.playing::before {
-      opacity: 0.48;
-      background:
-        radial-gradient(
-          115px circle at var(--mx) var(--my),
-          rgba(var(--spot-rgb), 0.34),
-          rgba(var(--spot-mid-rgb), 0.14) 48%,
-          rgba(var(--spot-lead-rgb), 0.05) 72%,
-          transparent 85%
-        ),
-        linear-gradient(
-          125deg,
-          rgba(var(--spot-rgb), 0.12),
-          rgba(var(--spot-mid-rgb), 0.1),
-          rgba(var(--spot-lead-rgb), 0.12)
-        );
+      opacity: 0.36;
+      background: radial-gradient(
+        115px circle at var(--mx) var(--my),
+        rgba(var(--spot-rgb), 0.28),
+        rgba(var(--spot-lead-rgb), 0.08) 55%,
+        transparent 78%
+      );
     }
 
     @media (hover: hover) and (pointer: fine) {
       .ctrl-btn.playing:hover::before {
-        opacity: 0.95;
+        opacity: 0.92;
       }
       .ctrl-btn.playing:hover {
         --shadow-glow:
-          0 0 18px rgba(var(--spot-rgb), 0.55),
-          0 0 30px rgba(var(--spot-mid-rgb), 0.36),
-          0 0 44px rgba(var(--spot-lead-rgb), 0.22);
+          0 0 18px rgba(var(--spot-rgb), 0.5),
+          0 0 34px rgba(var(--spot-lead-rgb), 0.28);
       }
     }
 
     @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
       .ctrl-btn.playing::after {
-        padding: 1.75px;
-        opacity: 0.98;
+        padding: 1.5px;
+        opacity: 0.96;
         will-change: --music-ring-angle;
         background: conic-gradient(
           from var(--music-ring-angle),
           rgba(var(--spot-rgb), 0.98) 0deg,
-          rgba(var(--spot-mid-rgb), 0.94) 45deg,
-          rgba(var(--spot-lead-rgb), 0.94) 90deg,
-          rgba(251, 146, 60, 0.9) 135deg,
-          rgba(250, 204, 21, 0.88) 180deg,
-          rgba(52, 211, 153, 0.92) 225deg,
-          rgba(56, 189, 248, 0.95) 270deg,
-          rgba(168, 85, 247, 0.94) 315deg,
+          rgba(var(--spot-lead-rgb), 0.78) 46deg,
+          rgba(255, 255, 255, 0.16) 115deg,
+          rgba(255, 255, 255, 0.08) 255deg,
+          rgba(var(--spot-rgb), 0.32) 325deg,
           rgba(var(--spot-rgb), 0.98) 360deg
         );
-        animation: spinMusicRing 4.2s linear infinite;
+        animation: spinMusicRing 3.6s linear infinite;
       }
     }
 
@@ -666,9 +652,8 @@
       .copy-btn { min-height: 38px; min-width: 56px; padding: 6px 12px; }
       .ctrl-btn.playing {
         --shadow-glow:
-          0 0 16px rgba(var(--spot-rgb), 0.48),
-          0 0 28px rgba(var(--spot-mid-rgb), 0.3),
-          0 0 38px rgba(var(--spot-lead-rgb), 0.2);
+          0 0 16px rgba(var(--spot-rgb), 0.44),
+          0 0 30px rgba(var(--spot-lead-rgb), 0.24);
       }
     }
 
@@ -1016,11 +1001,11 @@
       });
     });
 
-    // --- PHA MÀU CẦU VỒNG CHUYỂN TIẾP SIÊU MƯỢT CHO NÚT NHẠC ---
+    // --- PHA MÀU PHÁT SÁNG CHUYỂN TIẾP MƯỢT CHO NÚT NHẠC ---
     const musicBtn = document.getElementById("music-btn");
-    const PALETTE_HUES = [195, 225, 265, 295, 328, 355, 24, 48, 92, 148, 174, 210];
+    const PALETTE_HUES = [196, 222, 258, 286, 318, 344, 12, 34, 54, 88, 138, 166, 182, 210];
 
-    function hslToRgb(h, s = 0.92, l = 0.66) {
+    function hslToRgb(h, s = 0.9, l = 0.68) {
       const hue = ((h % 360) + 360) % 360;
       const c = (1 - Math.abs(2 * l - 1)) * s;
       const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
@@ -1050,7 +1035,7 @@
     let targetHue = PALETTE_HUES[1];
     let lastHueIndex = 0;
     let morphElapsed = 0;
-    const MORPH_DURATION = 2.4;
+    const MORPH_DURATION = 2.6;
     let colorRafId = null;
     let colorLastTime = performance.now();
 
@@ -1070,11 +1055,9 @@
     }
 
     function applyBlendedColor(hue) {
-      const [r, g, b] = hslToRgb(hue, 0.92, 0.66);
-      const [mr, mg, mb] = hslToRgb(hue + 48, 0.92, 0.68);
-      const [lr, lg, lb] = hslToRgb(hue + 96, 0.92, 0.7);
+      const [r, g, b] = hslToRgb(hue, 0.9, 0.68);
+      const [lr, lg, lb] = hslToRgb(hue + 34, 0.92, 0.72);
       musicBtn.style.setProperty("--spot-rgb", `${r}, ${g}, ${b}`);
-      musicBtn.style.setProperty("--spot-mid-rgb", `${mr}, ${mg}, ${mb}`);
       musicBtn.style.setProperty("--spot-lead-rgb", `${lr}, ${lg}, ${lb}`);
     }
 
@@ -1089,7 +1072,6 @@
 
       morphElapsed += dt;
       const rawT = Math.min(1, morphElapsed / MORPH_DURATION);
-      // Đường cong Quintic ease-in-out chuyển sắc cực êm
       const easedT = rawT < 0.5
         ? 16 * rawT * rawT * rawT * rawT * rawT
         : 1 - Math.pow(-2 * rawT + 2, 5) / 2;
