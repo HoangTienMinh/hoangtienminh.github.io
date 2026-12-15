@@ -1147,7 +1147,11 @@
       }
     })();
 
-    const prettyName = (f) => f.replace(/\.mp3$/i, "").replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ");
+    const prettyName = (f) => f
+    .replace(/\.mp3$/i, "")
+    .replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ")
+    .replace(/(\p{Lu}{2,})(\p{Lu}\p{Ll})/gu, "$1 $2")
+    .replace(/([A-Z]{2,})(VI|IV|II|III)\b/g, "$1 $2");
     const hasMediaSession = "mediaSession" in navigator && typeof MediaMetadata !== "undefined";
 
     let playQueue = [];
